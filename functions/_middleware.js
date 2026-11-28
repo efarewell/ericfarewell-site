@@ -15,7 +15,10 @@ const PRIVATE_TOOL_PATHS = new Map([
 ]);
 
 function shouldProxy(pathname) {
-  return pathname === '/time-audit'
+  return pathname === '/tools/website-interview'
+    || pathname.startsWith('/tools/website-interview/')
+    || pathname.startsWith('/api/website-interview/')
+    || pathname === '/time-audit'
     || pathname.startsWith('/time-audit/')
     || pathname === '/tools-library'
     || pathname.startsWith('/tools-library/')

@@ -33,7 +33,10 @@
     "/the-values",
     "/the-values.html",
     "/emmavalues",
-    "/emmavalues.html"
+    "/emmavalues.html",
+    "/tools/website-interview",
+    "/tools/website-interview/*",
+    "/api/website-interview/*"
   ],
   "exclude": []
 }
