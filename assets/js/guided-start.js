@@ -19,6 +19,7 @@
     decision:['I know the options and cannot hear my own answer.','I am avoiding a conversation.','I want advice, but I may first need to understand the question.','The decision affects people I care about.'],
     time:['I am working too much.','I do not know where the time is going.','I know I should delegate and cannot see what to move.','My calendar and what I say matters do not match.'],
     ai:['I know AI could help me do more, but I do not know where to begin.','AI helps with small tasks but not the work that matters most.','I want AI to understand my work, priorities, and vision well enough to be useful.','I want to move faster without outsourcing my judgment.'],
+    website:['I have an idea and need to find the offer inside it.','I know what I do, but people don’t understand it from my site.','I have a first draft and want to see where people get stuck.'],
     voice:['I need to explain my offer or get clear about what belongs on my website.','The writing is polished and I do not recognize myself in it.','I want AI to help me create content that still sounds like me.','My team or tools need a clear standard for how I communicate.','I have strong examples but do not know how to turn them into a useful guide.'],
     harvest:['I want one conversation to become content I can use in several places.','The best parts of my calls are not making it into my writing or marketing.','I have more recorded material than I have time to review.','I want to preserve my ideas before deciding where to use them.'],
     values:['I know what matters to me, but I have not named it clearly.','The values on the wall feel aspirational instead of true.','I need clearer standards for who I hire, trust, or keep.','Several values matter, and I cannot tell which one comes first.'],
@@ -74,7 +75,7 @@
     e.preventDefault();
     if(!valid())return;
     const need=selected('primary_need')||'unsure';
-    const websiteClarity=need==='voice'&&selected('need_detail')==='I need to explain my offer or get clear about what belongs on my website.';
+    const websiteClarity=need==='website'||(need==='voice'&&selected('need_detail')==='I need to explain my offer or get clear about what belongs on my website.');
     const rec=websiteClarity?{id:'website-interview',name:'The Website Workbench',reason:'Talk through the work you do, find a clear offer and leave with a website brief and a practical next step.',question:'Who was the last person you were genuinely excited to help?'}:recommendations[need];
     if(!startMeasured){startMeasured=true;measure('guided_start_started')}
     measure('guided_start_completed',rec.id);
@@ -83,7 +84,7 @@
     result.querySelector('[data-result-question]').textContent=rec.question;
     const access=new URL('/auth/sign-in','https://tools.ericfarewell.com');
     access.searchParams.set('tool',rec.id);
-    access.searchParams.set('need',need);
+    access.searchParams.set('need',websiteClarity?'voice':need);
     access.searchParams.set('next','/tools-library');
     access.searchParams.set('source','guided-start');
     result.querySelector('[data-result-link]').setAttribute('href',access.href);
