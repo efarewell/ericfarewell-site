@@ -1,14 +1,16 @@
 'use strict';
 
+// Write studio prompts and examples with the maintained eric-voice skill. Keep learner text in the learner’s own words.
+
 const byId = id => document.getElementById(id);
 const BOOK = 'creative-ai-studio.logbook.v2';
 const DRAFT = 'creative-ai-studio.session.v2';
 const LEGACY = 'creative-ai-studio.walk.v1';
 const steps = ['start', 'notice', 'play', 'kept', 'logbook'];
 const modes = {
-  playful: {label:'More playful', rule:'Give the next line a playful surprise.'},
+  playful: {label:'More playful', rule:'Give me an ending that might make me laugh.'},
   strange: {label:'Stranger', rule:'Let one ordinary thing do something impossible.'},
-  short: {label:'Shorter', rule:'Use as few extra words as you can.'}
+  short: {label:'Shorter', rule:'Cut a few words and see if the line still works out loud.'}
 };
 const scenes = {
   peak: {
@@ -33,8 +35,8 @@ const scenes = {
 const endings = {
   game: {
     playful:['Now give it a name a pirate would envy.', 'Give yourself a point if your next clue makes you laugh.'],
-    strange:['Find its long-lost cousin in something a tenth its size.', 'Play the next round from the point of view of a passing crow.'],
-    short:['Look away. Find it again.', 'One clue. One guess.']
+    strange:['Find something small enough to fit in your hand that has the same shape.', 'Play the next round from the point of view of a passing crow.'],
+    short:['Look away. Find it again.', 'Give me one clue and let me guess.']
   },
   story: {
     playful:['It looked especially pleased with itself.', 'Naturally, nobody had told it there was a dress code.'],
@@ -131,8 +133,8 @@ function fillNotice() {
 function startsFor() {
   if (Object.hasOwn(scenes, state.sample)) return scenes[state.sample][state.kind];
   const detail = state.detail.replace(/[.!?]+$/, '');
-  if (state.kind === 'game') return ['Your first clue: ' + detail + '.', 'Find a cousin for this detail: ' + detail + '.'];
-  return [detail + '. That was the part I almost missed.', 'Of all the things I could have noticed, this stayed with me: ' + detail + '.'];
+  if (state.kind === 'game') return [detail + '. Look away. Could you find it again by sound or shape?', detail + '. What else around here belongs in the same family?'];
+  return [detail + '. That was the part I almost missed.', detail + '. I went back for another look.'];
 }
 function makeButton(label, className, action) {
   const el = document.createElement('button');
@@ -144,7 +146,7 @@ function line(tag, content, className='') {
   const el = document.createElement(tag); el.className = className; el.textContent = content; return el;
 }
 function suggestedRule() {
-  return 'Keep my favorite line word for word. ' + modes[state.tone].rule;
+  return 'Keep the line I picked just as I wrote it. ' + modes[state.tone].rule;
 }
 function suggestedTitle() {
   if (Object.hasOwn(scenes,state.sample)) return scenes[state.sample].name;
@@ -171,10 +173,11 @@ function chooseStart(index) {
 }
 function aiRequest() {
   const format = state.kind === 'game' ? 'a tiny game with a playable clue' : 'a tiny fictional story';
-  return ['I noticed this: ' + state.detail, 'Help me make ' + format + '.',
-    'Keep this line exactly: “' + state.anchor + '”', 'My direction: ' + state.rule,
+  return ['Here’s the detail I noticed.\n' + state.detail, 'Help me turn it into ' + format + '.',
+    'Keep this line exactly as I wrote it.\n“' + state.anchor + '”', state.rule,
     ...(state.customRule ? ['For this variation: ' + modes[state.tone].rule] : []),
-    'Give me two different versions, each under 45 words. Let me choose.'].join('\n\n');
+    'Give me two versions under 45 words each, with a different ending for each one. Stick close to the words I gave you. Let me choose which one sounds like me.',
+    'If you need something else from me, ask one plain question. Leave out em dashes and emojis.'].join('\n\n');
 }
 function refreshTurn() {
   byId('anchor').value = state.anchor; byId('version').value = state.version;
@@ -202,8 +205,8 @@ function playCard(entry) {
   game.append(line('h3','Play three rounds'),line('p','Open one round at a time. Play from where you are.','game-help'));
   const rounds = [
     ['1. Find it', entry.version],
-    ['2. Find its cousin', 'Look or listen for something that shares one feature with your first find. You get to decide what makes them cousins.'],
-    ['3. Make the next clue', 'Give your second find a clue of its own. Leave its name out. Can you still picture it when you close your eyes?']
+    ['2. Find its cousin', 'Look for a shape, a color, or a sound your two finds have in common. What makes them cousins?'],
+    ['3. Make the next clue', 'Make up a clue for the second thing you found. Leave out its name. What would give it away?']
   ];
   rounds.forEach(([title, text])=>{
     const fold = document.createElement('details');
@@ -216,11 +219,11 @@ function drawPiece(entry, node) {
   node.replaceChildren(line('span',entry.kind === 'game' ? 'Pocket game' : 'Tiny story','micro'),
     line('h2',entry.title), line('p',entry.version,'finished-words'));
   if (entry.kind === 'game') node.append(playCard(entry));
-  if (entry.rule) node.append(line('h3','A direction to keep'),line('p',entry.rule,'saved-rule'));
+  if (entry.rule) node.append(line('h3','What I’d ask for again'),line('p',entry.rule,'saved-rule'));
 }
 function fillKept() {
   drawPiece(current,byId('finished'));
-  byId('kept-intro').textContent = current.kind === 'game' ? 'Try your game right where you are. Would you play a second round?' : 'Read it aloud once. Which line sounds like something only you would have kept?';
+  byId('kept-intro').textContent = current.kind === 'game' ? 'Give the first round a try from where you’re sitting or standing. If the clue gives the whole game away, you can come back and change it.' : 'Read it aloud once more. If you stumble over a word, try saying the line the way it comes out of your mouth.';
   byId('save-info').textContent = stored ? 'Your piece is in this browser’s logbook. Download a copy to keep or print.' : 'Browser saving is unavailable. Download your piece before closing this tab.';
 }
 function fillBook() {
@@ -228,7 +231,7 @@ function fillBook() {
   updateCount();
   const container = byId('entries');
   container.replaceChildren();
-  if (!entries.length) { container.append(line('p','Your first page is still blank. Start a walk and bring back something worth keeping.')); return; }
+  if (!entries.length) { container.append(line('p','There’s room for your first piece here. Start with the walk or the mountain photograph.')); return; }
   entries.forEach(entry=>{
     const row = document.createElement('article'); row.className = 'book-row';
     const open = makeButton(entry.title,'entry-link',()=>{current=entry; state={...cleanDraft(),...entry};persistDraft();go('kept');});
@@ -249,7 +252,7 @@ function escapeHtml(value) {
 function downloadPiece(entry) {
   const text = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+
     escapeHtml(entry.title)+'</title><style>body{background:#f5efe3;color:#10262c;max-width:36rem;margin:8vh auto;padding:24px;font:19px/1.6 Georgia,serif}h1{font-size:2.6em;line-height:1.1}p{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#6d542c}summary{cursor:pointer;font-weight:bold;padding:8px 0}details{border-bottom:1px solid #c6a15b77}hr{border:0;border-top:1px solid #c6a15b}</style><main><small>ERIC FAREWELL · CREATIVE AI STUDIO</small><h1>'+
-    escapeHtml(entry.title)+'</h1><p>'+escapeHtml(entry.version)+'</p>'+(entry.kind === 'game' ? playCard(entry).outerHTML : '')+'<hr><h2>My direction</h2><p>'+escapeHtml(entry.rule || '')+'</p></main></html>';
+    escapeHtml(entry.title)+'</h1><p>'+escapeHtml(entry.version)+'</p>'+(entry.kind === 'game' ? playCard(entry).outerHTML : '')+'<hr><h2>What I’d ask for again</h2><p>'+escapeHtml(entry.rule || '')+'</p></main></html>';
   const url = URL.createObjectURL(new Blob([text],{type:'text/html;charset=utf-8'}));
   const a=document.createElement('a'); a.href=url; a.download=(entry.title.replace(/[^\p{L}\p{N} -]/gu,'').trim().slice(0,70)||'My studio piece')+'.html';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
