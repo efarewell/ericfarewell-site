@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const BOOK = 'creative-ai-studio.logbook.v2';
 const DRAFT = 'creative-ai-studio.session.v2';
 const LEGACY = 'creative-ai-studio.walk.v1';
-const steps = ['start', 'notice', 'play', 'kept', 'logbook'];
+const steps = ['start', 'context', 'notice', 'play', 'kept', 'logbook'];
 const modes = {
   playful: {label:'More playful', rule:'Give me an ending that might make me laugh.'},
   strange: {label:'Stranger', rule:'Let one ordinary thing do something impossible.'},
@@ -38,6 +38,11 @@ const endings = {
     strange:['Find something small enough to fit in your hand that has the same shape.', 'Play the next round from the point of view of a passing crow.'],
     short:['Look away. Find it again.', 'Give me one clue and let me guess.']
   },
+  note: {
+    playful:['If you spot it again, give it a better name.', 'I’d love to hear what you notice first.'],
+    strange:['Picture it from the other side of the glass.', 'I wonder how it would look from the height of a sparrow.'],
+    short:['Worth another look.', 'Start there.']
+  },
   story: {
     playful:['It looked especially pleased with itself.', 'Naturally, nobody had told it there was a dress code.'],
     strange:['By morning, its shadow had started a life of its own.', 'That evening a postcard arrived in its handwriting.'],
@@ -46,7 +51,7 @@ const endings = {
 };
 
 function cleanDraft() {
-  return {id:'', detail:'', kind:'game', sample:'', pick:null, anchor:'', tone:'playful',
+  return {id:'', brief:null, includeContext:false, detail:'', kind:'game', sample:'', pick:null, anchor:'', tone:'playful',
     version:'', title:'', rule:'', carry:'', customRule:false, edited:false};
 }
 function read(store, key, fallback) {
@@ -61,7 +66,7 @@ function write(store, key, value) {
 }
 function validEntry(entry) {
   return entry && typeof entry.id === 'string' && typeof entry.title === 'string' &&
-    typeof entry.version === 'string' && ['game','story'].includes(entry.kind);
+    typeof entry.version === 'string' && ['game','story','note'].includes(entry.kind);
 }
 function loadEntries() {
   const list = read('localStorage', BOOK, null);
@@ -76,13 +81,16 @@ let volatileBook = false;
 let current = null;
 let state = cleanDraft();
 const storedDraft = read('sessionStorage', DRAFT, null);
-if (storedDraft && ['game','story'].includes(storedDraft.kind) && typeof storedDraft.detail === 'string' &&
+if (storedDraft && ['game','story','note'].includes(storedDraft.kind) && typeof storedDraft.detail === 'string' &&
     Object.hasOwn(modes, storedDraft.tone)) state = {...state, ...storedDraft};
 let active = '';
 let stored = true;
 function persistDraft() { write('sessionStorage', DRAFT, state); }
-function resetDraft(carry='', tone='playful') {
-  state = {...cleanDraft(), carry, tone, rule:carry, customRule:Boolean(carry)};
+function resetDraft(carry='', tone='playful', brief=null) {
+  state = {...cleanDraft(), carry, tone, rule:carry, customRule:Boolean(carry), brief:brief ? {...brief} : null};
+  byId('ai-panel').open = false;
+  byId('walk-brief').querySelector('details').open = false;
+  byId('kept-context').open = false;
   persistDraft();
 }
 function updateBook(update) {
@@ -96,21 +104,26 @@ function updateBook(update) {
 }
 function updateCount() { byId('count').textContent = entries.length ? '(' + entries.length + ')' : ''; }
 function go(page) {
-  if (location.hash === '#' + page) show();
-  else location.hash = page;
+  if (location.hash !== '#' + page) history.pushState(null, '', '#' + page);
+  show();
 }
 function scrolledFocus(el) { el.focus({preventScroll:true}); }
 function show() {
   let page = location.hash.slice(1) || 'start';
   page = ({observation:'notice', invitation:'play', card:'kept'})[page] || page;
+  const contextRoute = /^context-([123])$/.exec(page);
+  if (contextRoute) page = 'context';
+  if (page === 'context' && !state.brief) page = 'start';
   if (!steps.includes(page)) page = 'start';
   if (page === 'play' && !state.detail.trim()) page = 'notice';
+  if (page === 'notice' && !state.brief?.ready && !state.detail) page = state.brief ? 'context' : 'start';
   if (page === 'kept') {
     current = entries.find(row=>row.id === state.id) || current || entries[0];
     if (!current) page = 'logbook';
   }
   steps.forEach(id=>{byId(id).hidden = id !== page;});
-  byId('resume-draft').hidden = !state.detail || Boolean(state.id);
+  byId('resume-draft').hidden = (!state.detail && !state.brief) || Boolean(state.id);
+  if (page === 'context') fillContext(contextRoute ? Number(contextRoute[1])-1 : state.brief.step || 0);
   if (page === 'notice') fillNotice();
   if (page === 'play') fillPlay();
   if (page === 'kept') fillKept();
@@ -119,18 +132,84 @@ function show() {
   active = page;
   window.scrollTo(0,0);
 }
-function begin(photo=false, carry='', tone='playful') {
-  resetDraft(carry,tone);
-  go('notice');
-  if (photo) requestAnimationFrame(()=>byId('notice-photo').querySelector('button').focus());
+function startPath(path) {
+  if (state.brief?.path === path && !state.id) { go('context-' + ((state.brief.step || 0) + 1)); return; }
+  if (!state.id && (state.detail || contextRows(state.brief).length) &&
+      !window.confirm('Start a fresh draft for this path? Your saved logbook pieces will stay here.')) return;
+  resetDraft(state.id ? '' : state.carry, state.id ? 'playful' : state.tone);
+  state.brief = {path, step:0, ready:false};
+  state.kind = path === 'self' ? 'game' : 'note';
+  persistDraft();
+  go('context-1');
+}
+function fillContext(step) {
+  const brief = state.brief;
+  brief.step = step;
+  const route = adventures[brief.path];
+  byId('context-progress').textContent = 'Your context · ' + (step + 1) + ' of 3';
+  byId('context-heading').textContent = route.headings[step];
+  byId('context-path-name').textContent = route.name;
+  byId('context-purpose').textContent = route.purpose;
+  ['first','second'].forEach((field, column) => {
+    const index = step * 2 + column;
+    const input = byId('context-' + field);
+    byId('label-' + field).textContent = route.questions[index];
+    input.value = brief[contextKeys[index]] || '';
+    input.placeholder = route.example[index];
+  });
+  byId('context-back').textContent = step ? 'Back' : 'Change my path';
+  byId('context-next').textContent = step === 2 ? 'Take this on the walk' : 'Continue';
+  byId('context-example').open = false;
+  byId('example-copy').textContent = route.example.join(' ');
+  persistDraft();
+}
+function recordContext() {
+  const brief = state.brief;
+  const offset = brief.step * 2;
+  brief[contextKeys[offset]] = byId('context-first').value;
+  brief[contextKeys[offset + 1]] = byId('context-second').value;
+  state.includeContext = false;
+  persistDraft();
+}
+function describeBrief(brief, container) {
+  container.replaceChildren(line('dt','My starting point'), line('dd',adventures[brief.path].name));
+  contextRows(brief).forEach(([question, answer]) => container.append(line('dt',question), line('dd',answer)));
+}
+function pieceName(piece) {
+  if (piece.kind === 'note') return adventures[piece.brief?.path]?.noteName || 'A note';
+  return piece.kind === 'game' ? 'Pocket game' : 'Tiny story';
+}
+function pieceGoal() {
+  if (state.kind === 'note') return adventures[state.brief?.path]?.noteGoal || 'a short note';
+  return state.kind === 'game' ? 'a tiny game with a playable clue' : 'a tiny fictional story';
 }
 function fillNotice() {
+  const route = adventures[state.brief?.path];
+  byId('walk-brief').hidden = !route;
+  byId('note-option').hidden = !route;
+  if (route) {
+    byId('walk-brief').querySelector('.walk-lens').textContent = route.lens;
+    describeBrief(state.brief, byId('brief-fields'));
+    byId('second-look').textContent = state.brief.wish?.trim()
+      ? 'You wrote, “' + state.brief.wish.trim() + '” What catches your attention with that in mind?'
+      : 'What did you see or hear on your second look?';
+    byId('note-name').textContent = route.noteName;
+    byId('note-help').textContent = route.noteHelp;
+    byId('context-copy-status').textContent = '';
+  } else {
+    byId('second-look').textContent = 'What turned up the second time? It might be a bird you could only hear once the car went by.';
+  }
   byId('detail').value = state.detail;
   document.querySelector('input[name=kind][value="'+state.kind+'"]').checked = true;
   byId('carry-hint').textContent = state.carry ? 'From your logbook: ' + state.carry : '';
   byId('carry-hint').hidden = !state.carry;
 }
 function startsFor() {
+  if (state.kind === 'note') {
+    const route = adventures[state.brief?.path] || adventures.self;
+    const detail = state.detail.replace(/[.!?]+$/, '') + '.';
+    return route.noteStarts.map(opening => opening + ' ' + detail);
+  }
   if (Object.hasOwn(scenes, state.sample)) return scenes[state.sample][state.kind];
   const detail = state.detail.replace(/[.!?]+$/, '');
   if (state.kind === 'game') return [detail + '. Look away. Could you find it again by sound or shape?', detail + '. What else around here belongs in the same family?'];
@@ -172,8 +251,9 @@ function chooseStart(index) {
   byId('turn').scrollIntoView({block:'start'});
 }
 function aiRequest() {
-  const format = state.kind === 'game' ? 'a tiny game with a playable clue' : 'a tiny fictional story';
-  return ['Here’s the detail I noticed.\n' + state.detail, 'Help me turn it into ' + format + '.',
+  const context = state.includeContext && state.brief ? ['Here’s the context I chose to share.\n' + contextText(state.brief),
+    'Use this to shape who the piece is for and what it should make possible. Leave details I haven’t given you open.'] : [];
+  return [...context,'Here’s the detail I noticed.\n' + state.detail, 'Help me turn it into ' + pieceGoal() + '.',
     'Keep this line exactly as I wrote it.\n“' + state.anchor + '”', state.rule,
     ...(state.customRule ? ['For this variation: ' + modes[state.tone].rule] : []),
     'Give me two versions under 45 words each, with a different ending for each one. Stick close to the words I gave you. Let me choose which one sounds like me.',
@@ -183,11 +263,17 @@ function refreshTurn() {
   byId('anchor').value = state.anchor; byId('version').value = state.version;
   byId('piece-title').value = state.title; byId('rule').value = state.rule;
   byId('ai-request').value = aiRequest();
-  byId('preview-title').textContent = state.kind === 'game' ? 'Your pocket game' : 'Your tiny story';
+  byId('preview-title').textContent = state.kind === 'note' ? pieceName(state) : (state.kind === 'game' ? 'Your pocket game' : 'Your tiny story');
+  byId('context-consent').hidden = !state.brief;
+  byId('use-context-in-ai').checked = Boolean(state.brief && state.includeContext);
   byId('copy-status').textContent = '';
   Array.from(byId('tones').children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tone === state.tone)));
 }
 function fillPlay() {
+  const compass = byId('creative-compass');
+  const intention = state.brief?.values?.trim() || state.brief?.wish?.trim();
+  compass.hidden = !intention;
+  compass.textContent = intention ? 'You wanted to keep this in mind: “' + intention + '” Which start fits?' : '';
   byId('play-detail').textContent = state.detail;
   const options = startsFor().map((wording,index)=>{
     const button = makeButton('', 'start-card', ()=>chooseStart(index));
@@ -216,14 +302,17 @@ function playCard(entry) {
   return game;
 }
 function drawPiece(entry, node) {
-  node.replaceChildren(line('span',entry.kind === 'game' ? 'Pocket game' : 'Tiny story','micro'),
+  node.replaceChildren(line('span',pieceName(entry),'micro'),
     line('h2',entry.title), line('p',entry.version,'finished-words'));
   if (entry.kind === 'game') node.append(playCard(entry));
   if (entry.rule) node.append(line('h3','What I’d ask for again'),line('p',entry.rule,'saved-rule'));
 }
 function fillKept() {
   drawPiece(current,byId('finished'));
+  byId('kept-context').hidden = !current.brief;
+  if (current.brief) describeBrief(current.brief, byId('kept-fields'));
   byId('kept-intro').textContent = current.kind === 'game' ? 'Give the first round a try from where you’re sitting or standing. If the clue gives the whole game away, you can come back and change it.' : 'Read it aloud once more. If you stumble over a word, try saying the line the way it comes out of your mouth.';
+  if (current.kind === 'note') byId('kept-intro').textContent = 'Read the note aloud with its reader in mind. Is there a line you’d say differently if the two of you were sitting together?';
   byId('save-info').textContent = stored ? 'Your piece is in this browser’s logbook. Download a copy to keep or print.' : 'Browser saving is unavailable. Download your piece before closing this tab.';
 }
 function fillBook() {
@@ -234,7 +323,7 @@ function fillBook() {
   if (!entries.length) { container.append(line('p','There’s room for your first piece here. Start with the walk or the mountain photograph.')); return; }
   entries.forEach(entry=>{
     const row = document.createElement('article'); row.className = 'book-row';
-    const open = makeButton(entry.title,'entry-link',()=>{current=entry; state={...cleanDraft(),...entry};persistDraft();go('kept');});
+    const open = makeButton(entry.title,'entry-link',()=>{current=entry; state={...cleanDraft(),...entry, brief:entry.brief ? {...entry.brief} : null, includeContext:false};persistDraft();go('kept');});
     const remove = makeButton('Remove','text-link',()=>{
       if (!window.confirm('Remove “'+entry.title+'” from this browser’s logbook?')) return;
       updateBook(list=>list.filter(item=>item.id!==entry.id));
@@ -242,7 +331,7 @@ function fillBook() {
       if (current?.id === entry.id) current = null;
       fillBook(); scrolledFocus(byId('logbook').querySelector('h1'));
     });
-    row.append(open,line('span',entry.kind==='game'?'Pocket game':'Tiny story','entry-kind'),remove);
+    row.append(open,line('span',pieceName(entry),'entry-kind'),remove);
     container.append(row);
   });
 }
@@ -257,13 +346,60 @@ function downloadPiece(entry) {
   const a=document.createElement('a'); a.href=url; a.download=(entry.title.replace(/[^\p{L}\p{N} -]/gu,'').trim().slice(0,70)||'My studio piece')+'.html';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-byId('begin').addEventListener('click',()=>begin());
-byId('photo-start').addEventListener('click',()=>begin(true));
-byId('resume-draft').addEventListener('click',()=>go(state.detail.trim() ? 'play' : 'notice'));
-byId('book-start').addEventListener('click',()=>begin());
+document.querySelectorAll('[data-path]').forEach(button=>{
+  button.addEventListener('click',()=>startPath(button.dataset.path));
+});
+byId('context-form').addEventListener('input',recordContext);
+byId('context-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  recordContext();
+  if (state.brief.step < 2) {
+    go('context-' + (state.brief.step + 2));
+  } else {
+    state.brief.ready = true; persistDraft(); go('notice');
+  }
+});
+byId('context-back').addEventListener('click',()=>go(state.brief.step ? 'context-' + state.brief.step : 'start'));
+byId('use-example').addEventListener('click',()=>{
+  if (contextRows(state.brief).length && !window.confirm('Replace these context answers with the fictional example?')) return;
+  const route = adventures[state.brief.path];
+  contextKeys.forEach((key, index)=>{state.brief[key] = route.example[index];});
+  state.includeContext = false;
+  fillContext(state.brief.step);
+  byId('context-first').focus();
+});
+byId('edit-context').addEventListener('click',()=>go('context-1'));
+byId('copy-context').addEventListener('click',async()=>{
+  const text = contextText(state.brief);
+  try {
+    await navigator.clipboard.writeText(text);
+    byId('context-copy-status').textContent = 'Copied. You can take these words into another project.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(byId('brief-fields'));
+    const selection = window.getSelection();
+    selection.removeAllRanges(); selection.addRange(range);
+    byId('context-copy-status').textContent = 'Your card is selected. Choose Copy on your device.';
+  }
+});
+byId('use-context-in-ai').addEventListener('change',()=>{
+  state.includeContext = byId('use-context-in-ai').checked;
+  byId('ai-request').value = aiRequest();
+  byId('copy-status').textContent = ''; persistDraft();
+});
+byId('resume-draft').addEventListener('click',()=>{
+  if (state.brief && !state.brief.ready) go('context-' + (state.brief.step + 1));
+  else go(state.detail.trim() ? 'play' : 'notice');
+});
+byId('book-start').addEventListener('click',()=>go('start'));
 byId('back-notice').addEventListener('click',()=>go('notice'));
-byId('again').addEventListener('click',()=>begin(false,current.rule || '',current.tone || 'playful'));
-byId('edit').addEventListener('click',()=>{state={...cleanDraft(),...current};persistDraft();go('play');});
+byId('again').addEventListener('click',()=>{
+  resetDraft(current.rule || '',current.tone || 'playful',current.brief);
+  if (current.brief) {
+    state.kind = current.kind; persistDraft(); go('notice');
+  } else go('start');
+});
+byId('edit').addEventListener('click',()=>{state={...cleanDraft(),...current, brief:current.brief ? {...current.brief} : null, includeContext:false};persistDraft();go('play');});
 byId('download').addEventListener('click',()=>downloadPiece(current));
 document.querySelectorAll('[data-detail]').forEach(btn=>btn.addEventListener('click',()=>{
   byId('detail').value=scenes[btn.dataset.detail].detail;
@@ -273,8 +409,8 @@ byId('notice-form').addEventListener('input',()=>{
   const detail=byId('detail').value;
   const kind=document.querySelector('input[name=kind]:checked').value;
   if (detail !== state.detail || kind !== state.kind) {
-    const id=state.id, carry=state.carry, tone=state.tone;
-    state={...cleanDraft(), id, carry, tone, rule:carry, customRule:Boolean(carry), detail, kind};
+    const {id, carry, tone, brief, includeContext} = state;
+    state={...cleanDraft(), id, carry, tone, brief, includeContext, rule:carry, customRule:Boolean(carry), detail, kind};
     state.sample=Object.keys(scenes).find(key=>scenes[key].detail===detail.trim()) || '';
   }
   byId('detail').setCustomValidity('');persistDraft();
@@ -313,7 +449,7 @@ byId('keep-form').addEventListener('submit',event=>{
   }
   state.title=state.title.trim();state.version=state.version.trim();
   if (!state.id) state.id=typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
-  current={...state};
+  current={...state, brief:state.brief ? {...state.brief} : null, includeContext:false};
   updateBook(list=>[current,...list.filter(item=>item.id!==current.id)]);
   persistDraft();go('kept');
 });

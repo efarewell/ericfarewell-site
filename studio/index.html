@@ -4,10 +4,10 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#08171b">
-  <meta name="description" content="Take a noticing walk with Eric Farewell. Turn one detail into a pocket game or tiny story, play with AI, and keep what you make.">
-  <title>The noticing walk | Eric Farewell’s Creative AI Studio</title>
+  <meta name="description" content="Choose a person, a business, or an idea to build around. Take a noticing walk with Eric Farewell and bring that context into your first creation with AI.">
+  <title>Creative AI Studio | Eric Farewell</title>
   <link rel="stylesheet" href="/assets/css/tokens.css"><link rel="stylesheet" href="studio.css">
-  <link rel="stylesheet" href="walk.css"><script defer src="studio.js"></script>
+  <link rel="stylesheet" href="walk.css"><script defer src="adventures.js"></script><script defer src="studio.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the studio</a>
@@ -20,46 +20,70 @@
 <section id="start" class="view" aria-labelledby="home-title">
   <div class="hero shell"><div class="hero-copy">
     <div class="eyebrow">Creative practice with Eric Farewell</div>
-    <h1 id="home-title" tabindex="-1">The noticing<br> <em>walk.</em></h1>
-    <p class="lede">Come take a short walk with me. What catches your attention when you give yourself a minute to look?</p>
-    <p>A sound from the kitchen or a patch of snow in this photograph is plenty to start with. Bring back one detail and we’ll play with it for ten minutes. It could become a little game or the first line of a story.</p>
-    <div class="actions"><button class="gold" id="begin">Begin the walk <span aria-hidden="true">→</span></button><button class="outline" id="photo-start">Try it with this photo</button></div>
-    <button class="text-link" id="resume-draft" hidden>Continue my unfinished piece</button>
+    <h1 id="home-title" tabindex="-1">Who’s this <em>for?</em></h1>
+    <p class="lede">When I sit down with AI, I start with the person. What matters to them? What would they love to bring into the world?</p>
+    <p>I ask myself the same questions when the idea is mine. Pick the place you’d like to begin.</p>
+    <div class="path-choices" aria-label="Choose a starting point">
+      <button type="button" data-path="self"><strong>Something for me</strong><span>Follow a curiosity or make room for something I love.</span></button>
+      <button type="button" data-path="person"><strong>Someone I care about</strong><span>Make something with one particular person in mind.</span></button>
+      <button type="button" data-path="project"><strong>A business or an idea</strong><span>Explore what I could make for the people I want to serve.</span></button>
+    </div>
+    <button class="text-link" id="resume-draft" hidden>Continue where I left off</button>
   </div>
-  <figure class="hero-print"><img src="/assets/img/glacier-mountains.jpg" alt="A jagged mountain ridge beneath low clouds, with green slopes and bright snow in its folds."><figcaption><span>From the field</span> Where does your eye go first?</figcaption></figure></div>
-  <div class="shell trail"><div><b>Notice</b><span>Give something a second look.</span></div><div><b>Play</b><span>Pick a line and try another ending.</span></div><div><b>Keep</b><span>Save what you made and the words that helped.</span></div></div>
+  <figure class="hero-print"><img src="/assets/img/glacier-mountains.jpg" alt="A jagged mountain ridge beneath low clouds, with green slopes and bright snow in its folds."><figcaption><span>The noticing walk</span> A place to look once we know who it’s for.</figcaption></figure></div>
+  <div class="shell trail"><div><b>Start with context</b><span>Put what matters into your own words.</span></div><div><b>Take a walk</b><span>Look for one detail with that person or idea in mind.</span></div><div><b>Make something</b><span>Play with two versions and keep one in your logbook.</span></div></div>
   <details class="shell studio-map"><summary>Why start here, and where does this lead?</summary><div><p>When I was working on a design for a walnut door, I wanted to see the contours of Westlake carved into the wood. I asked to see the door in its frame. Having a picture in front of me gave me something specific to change.</p><p>We can do that with a sentence, too. Try two versions, keep the part you like, and give AI one thing to do differently. That instruction can go in your logbook for the next time you open a chat. It’s where we’ll begin with skills, memory, and eventually building a tool of your own.</p></div></details>
 </section>
+<section id="context" class="view shell practice context-view" hidden aria-labelledby="context-heading">
+  <div id="context-progress" class="eyebrow"></div>
+  <h1 tabindex="-1" id="context-heading"></h1>
+  <div class="turn-grid context-grid">
+    <form id="context-form" class="panel">
+      <label for="context-first" id="label-first" class="question"></label>
+      <textarea id="context-first" rows="2" maxlength="480" aria-describedby="context-help"></textarea>
+      <label for="context-second" id="label-second" class="field"></label>
+      <textarea id="context-second" rows="2" maxlength="480"></textarea>
+      <p id="context-help" class="hint">A few words are plenty. Leave anything open and come back to it later. The draft stays in this tab.</p>
+      <div class="actions"><button type="submit" class="gold" id="context-next">Continue</button><button type="button" class="text-link" id="context-back">Back</button></div>
+    </form>
+    <aside class="context-aside">
+      <h2 id="context-path-name"></h2><p id="context-purpose"></p>
+      <details id="context-example"><summary>Show me an example</summary><p id="example-copy"></p><button type="button" class="outline" id="use-example">Try this fictional example</button></details>
+    </aside>
+  </div>
+</section>
 <section id="notice" class="view shell practice" hidden>
-  <div class="eyebrow">The walk · 1 of 3</div><h1 tabindex="-1">Give it a <em>second look.</em></h1>
-  <div class="observe-layout"><div><p class="lede">If it’s comfortable, feel the ground under your feet or the chair holding your weight. Give yourself a quiet moment there. You can take a few steps, listen from your seat, or spend that minute with the photograph.</p><p>What turned up the second time? It might be a bird you could only hear once the car went by.</p>
+  <div class="eyebrow">The noticing walk · 1 of 3</div><h1 tabindex="-1">Give it a <em>second look.</em></h1>
+  <div id="walk-brief" class="brief-strip" hidden><p class="walk-lens"></p><details><summary>My context</summary><dl id="brief-fields"></dl><div class="actions"><button class="text-link" type="button" id="edit-context">Edit my answers</button><button class="text-link" type="button" id="copy-context">Copy my context</button></div><p class="hint" id="context-copy-status" role="status"></p></details></div>
+  <div class="observe-layout"><div><p class="lede">If it’s comfortable, feel the ground under your feet or the chair holding your weight. Give yourself a quiet moment there. You can take a few steps, listen from your seat, or spend that minute with the photograph.</p><p id="second-look">What turned up the second time? It might be a bird you could only hear once the car went by.</p>
   <figure class="inline-scene" id="notice-photo"><img src="/assets/img/glacier-mountains.jpg" alt="Soft clouds fill the sky above a pointed ridge. Streaks of white snow sit in a hollow on the right."><figcaption>Try a detail from the photograph</figcaption><div class="photo-choices"><button data-detail="peak">The crooked peak</button><button data-detail="cloud">The low cloud</button><button data-detail="snow">The pocket of snow</button></div></figure></div>
   <form id="notice-form" class="panel"><label for="detail" class="question">What did you notice?</label><p class="hint">A few words will do. Write them the way you’d say them to a friend, or pick something from the photograph.</p><textarea id="detail" rows="3" maxlength="360" placeholder="A dog waiting outside the bakery." required></textarea>
-  <fieldset><legend>What could it become?</legend><div class="format-options"><label><input type="radio" name="kind" value="game" checked> <b>A pocket game</b><small>A little challenge you can play.</small></label><label><input type="radio" name="kind" value="story"> <b>A tiny story</b><small>A scene you can read aloud.</small></label></div></fieldset>
+  <fieldset><legend>What could it become?</legend><div class="format-options"><label><input type="radio" name="kind" value="game" checked> <b>A pocket game</b><small>A little challenge you can play.</small></label><label><input type="radio" name="kind" value="story"> <b>A tiny story</b><small>A scene you can read aloud.</small></label><label id="note-option" hidden><input type="radio" name="kind" value="note"><b id="note-name"></b><small id="note-help"></small></label></div></fieldset>
   <p class="hint" id="carry-hint" hidden></p><button class="gold">Show me two starts <span aria-hidden="true">→</span></button></form></div>
 </section>
 <section id="play" class="view shell practice" hidden>
   <div class="eyebrow">The walk · 2 of 3</div><h1 tabindex="-1">Which line would <em>you keep?</em></h1>
   <p class="lede">Try reading these two aloud. If there’s a line you’d miss, start there. You can change the words as you go.</p>
   <div class="source-strip"><span>Your detail</span><strong id="play-detail"></strong><button class="text-link" id="back-notice">Change</button></div>
-  <p class="hint">Both starts are written examples. Pick one to play with here, or take it into your own AI chat in the next step.</p>
+  <p id="creative-compass" class="purpose-line" hidden></p><p class="hint">Both starts are written examples. Pick one to play with here, or take it into your own AI chat in the next step.</p>
   <div id="starts" class="start-cards" role="group" aria-label="Choose a starting line"></div>
   <div id="turn" hidden><div class="turn-grid"><div>
     <label class="field" for="anchor">The line to keep</label><textarea id="anchor" rows="2" maxlength="600"></textarea>
     <fieldset><legend>What should change around it?</legend><div id="tones" class="chips"></div></fieldset>
     <p class="hint">Each button gives the line a different ending. Try a couple and see which one you’d say out loud.</p>
     <details id="ai-panel"><summary>Try this with my AI</summary><p>Copy the request into ChatGPT, Claude, or whichever AI you use. Read it once before you press Send and leave out anything you’d like to keep private. If the reply gives you a line worth keeping, paste it back into <b>Your version</b>.</p>
+    <label id="context-consent" class="context-consent" hidden><input type="checkbox" id="use-context-in-ai"> Include my context card in this request</label>
     <label for="ai-request" class="micro">Your request</label><textarea id="ai-request" rows="6" readonly></textarea><div class="actions"><button id="copy-request" class="gold">Copy request</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude ↗</a></div><p id="copy-status" role="status" class="hint"></p></details>
   </div><form id="keep-form" class="paper editing-paper"><span class="micro">On your worktable</span><h2 id="preview-title">Your pocket game</h2>
     <label class="field" for="version">Your version</label><textarea id="version" rows="5" maxlength="6000" required></textarea>
     <label class="field" for="piece-title">Give it a name</label><input id="piece-title" maxlength="90" required>
     <details><summary>What would I ask for again?</summary><label class="field" for="rule">The instruction to take with me</label><textarea id="rule" maxlength="700" rows="3"></textarea></details>
-    <button class="gold">Keep in my logbook <span aria-hidden="true">→</span></button><p class="hint">Saved in this browser on this device.</p>
+    <button class="gold">Keep in my logbook <span aria-hidden="true">→</span></button><p class="hint">Saving keeps this piece and its context in this browser on this device.</p>
   </form></div></div>
 </section>
 <section id="kept" class="view shell practice" hidden>
   <div class="eyebrow">The walk · 3 of 3</div><h1 tabindex="-1">A page for <em>your logbook.</em></h1>
-  <div class="workspace"><article id="finished" class="paper"></article><div class="after"><p class="lede" id="kept-intro"></p><p id="save-info" role="status"></p>
+  <div class="workspace"><article id="finished" class="paper"></article><div class="after"><p class="lede" id="kept-intro"></p><p id="save-info" role="status"></p><details id="kept-context" hidden><summary>The context I started with</summary><dl id="kept-fields"></dl></details>
   <div class="actions"><button class="gold" id="again">Try my direction on something new</button><button class="outline" id="download">Download my piece</button></div>
   <div class="actions"><button class="text-link" id="edit">Edit this piece</button><a href="#logbook">Open my logbook</a></div>
   <details><summary>Where could this go next?</summary><p>If there’s something you keep having to explain to AI, <a href="https://ericfarewell.com/the-first-hour" target="_blank" rel="noopener noreferrer">The First Hour</a> gives you a place to write it down once and decide what you’d like to share next time. Your piece stays here.</p></details>
@@ -67,8 +91,8 @@
 </section>
 <section id="logbook" class="view shell practice" hidden>
   <div class="eyebrow">Creative AI Studio</div><h1 tabindex="-1">My <em>logbook.</em></h1><p class="lede">Open an earlier piece to read it, change a line, or borrow its instruction for another walk.</p><p class="hint">This logbook lives in this browser profile. Anyone using this profile can open it. Download a piece to keep a copy elsewhere.</p>
-  <div id="entries"></div><button class="gold" id="book-start">Start another walk <span aria-hidden="true">→</span></button>
+  <div id="entries"></div><button class="gold" id="book-start">Choose a new adventure <span aria-hidden="true">→</span></button>
 </section>
-<noscript><p class="shell">Turn on JavaScript to use the interactive studio. You can also try the walk on paper. Notice one detail, ask AI for two tiny stories about it, then choose a line to keep in the next version.</p></noscript>
+<noscript><p class="shell">Turn on JavaScript to use the interactive studio. You can also try the walk on paper. Write down who this is for, what matters to them, and what you hope to make possible. Notice one detail with them in mind. Ask AI for two tiny stories about it, then keep the line you like.</p></noscript>
 </main><footer><div class="shell foot"><span>Eric Farewell · Creative AI Studio</span><a href="https://ericfarewell.com/">ericfarewell.com</a></div></footer>
 </body></html>
