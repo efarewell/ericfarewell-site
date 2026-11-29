@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { onRequestGet as serveWalkthrough } from '../functions/vibe-video/walkthrough.mp4.js';
+import { onRequestGet as serveWalkthrough } from '../functions/vibe-video/walkthrough-1da732eeb0.mp4.js';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
@@ -18,15 +19,21 @@ const siteScript = readFileSync(join(root, 'assets/js/site.js'), 'utf8');
 const guidedStartPage = readFileSync(join(root, 'start.html'), 'utf8');
 const videoPage = readFileSync(join(root, 'vibe-video/index.html'), 'utf8');
 assert.match(videoPage, /<video controls playsinline[^>]*poster="walkthrough-poster.jpg"/);
-assert.match(videoPage, /<source src="walkthrough.mp4" type="video\/mp4">/);
+for (const selector of [/<source src="([^"]+)"/, /<track [^>]*src="([^"]+)"/]) {
+  const filename = videoPage.match(selector)?.[1];
+  assert(filename, 'Walkthrough media reference missing');
+  const content = readFileSync(join(root, 'vibe-video', filename));
+  const version = createHash('sha256').update(content).digest('hex').slice(0, 10);
+  assert(filename.includes('-' + version + '.'), 'Changed media needs a new URL: ' + filename);
+}
 assert(existsSync(join(root, 'vibe-video/walkthrough-poster.jpg')), 'Walkthrough poster missing');
-assert(routes.include.includes('/vibe-video/walkthrough.mp4'));
+assert(routes.include.includes('/vibe-video/walkthrough-1da732eeb0.mp4'));
 for (const [range, status, body] of [
   ['bytes=2-4', 206, '234'], ['bytes=7-', 206, '789'], ['bytes=-2', 206, '89'],
   ['bytes=12-15', 416, ''], ['', 200, '0123456789'],
 ]) {
   const response = await serveWalkthrough({
-    request: new Request('https://example.com/vibe-video/walkthrough.mp4', { headers: { Range: range } }),
+    request: new Request('https://example.com/vibe-video/walkthrough-1da732eeb0.mp4', { headers: { Range: range } }),
     next: async () => new Response('0123456789'),
   });
   assert.equal(response.status, status);
