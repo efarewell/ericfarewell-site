@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
-const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const htmlFiles = readdirSync(root).filter((name) => name.endsWith('.html'));
+const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+const htmlFiles = readdirSync(root).filter((name) => name.endsWith('.html')).concat('vibe-video/index.html');
 const routes = JSON.parse(readFileSync(join(root, '_routes.json'), 'utf8'));
 const redirectLines = readFileSync(join(root, '_redirects'), 'utf8')
   .split('\n')
@@ -14,6 +15,17 @@ const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const guidedStartScript = readFileSync(join(root, 'assets/js/guided-start.js'), 'utf8');
 const siteScript = readFileSync(join(root, 'assets/js/site.js'), 'utf8');
 const guidedStartPage = readFileSync(join(root, 'start.html'), 'utf8');
+const videoPage = readFileSync(join(root, 'vibe-video/index.html'), 'utf8');
+const toolList = readFileSync(join(root, 'free-tools.html'), 'utf8');
+assert.match(videoPage, /id="prompt">I want to use Vibe Video to edit a video/);
+assert.match(videoPage, /https:\/\/github\.com\/efarewell\/vibe-editing-kit\/issues"/);
+assert.match(guidedStartPage, /name="primary_need" value="video"/);
+assert.match(guidedStartScript, /id:'vibe-video'.*publicUrl:'\/vibe-video\/'/);
+assert.match(toolList, /<h3><a href="\/vibe-video\/">Vibe Video \(Editing\)<\/a>/);
+assert.equal((toolList.match(/class="ft-item reveal"/g) || []).length, 7);
+assert.match(toolList, /Seven free tools/);
+assert.match(guidedStartPage, /href="\/tool-list"/);
+assert(redirectLines.some(line => /^\/tool-list\s+\/free-tools\.html\s+200$/.test(line)));
 const coreValuesPage = readFileSync(join(root, 'the-values.html'), 'utf8');
 const emmaValuesPage = readFileSync(join(root, 'emmavalues.html'), 'utf8');
 const coreValuesVoiceScript = readFileSync(join(root, 'assets/js/core-values-voice.js'), 'utf8');
@@ -22,7 +34,7 @@ assert(existsSync(join(root, 'assets/img/og-default-v2.jpg')), 'The current soci
 assert(guidedStartScript.includes('https://tools.ericfarewell.com'), 'Guided Start does not hand authentication to the branded tools app');
 assert(guidedStartPage.includes('name="primary_need" value="values"'), 'Guided Start does not offer Core Values as a primary need');
 assert(guidedStartScript.includes("values:{id:'values',name:'The Core Values Exercise'"), 'Guided Start does not recommend the Core Values Exercise');
-assert(guidedStartScript.includes("access.searchParams.set('need',need)"), 'Guided Start does not hand the Core Values need to the tools app');
+assert(guidedStartScript.includes("access.searchParams.set('need',websiteClarity?'voice':need)"), 'Guided Start does not hand the Core Values need to the tools app');
 assert(siteScript.includes("var toolAppOrigin = 'https://tools.ericfarewell.com'"), 'Private tool links do not use the branded tools domain');
 assert(existsSync(join(root, 'assets/img/emma-radius.jpg')), 'The Emma + Radius portrait is missing');
 assert(emmaValuesPage.includes('Your values are already <em>leaving clues.</em>'), 'The Emma + Radius page is missing its personalized opening');
@@ -184,6 +196,7 @@ for (const required of ['privacy-policy.html', 'terms-of-service.html']) {
 for (const required of [
   'https://ericfarewell.com/',
   'https://ericfarewell.com/start.html',
+  'https://ericfarewell.com/vibe-video/',
   'https://ericfarewell.com/work-with-eric.html',
   'https://ericfarewell.com/royals.html',
   'https://ericfarewell.com/royals-experience',

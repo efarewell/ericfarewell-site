@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Video (Editing) | Eric Farewell</title>
+<meta name="description" content="A free editing kit for podcasts, reels and event testimonials. Give your AI assistant the footage, watch a proof, and decide what stays in the cut.">
+<link rel="canonical" href="https://ericfarewell.com/vibe-video/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eric Farewell">
+<meta property="og:title" content="Vibe Video (Editing) | Eric Farewell">
+<meta property="og:description" content="A free editing kit for podcasts, reels and event testimonials. Watch a proof and give notes before the final cut.">
+<meta property="og:url" content="https://ericfarewell.com/vibe-video/">
+<meta property="og:image" content="https://ericfarewell.com/assets/img/og-default-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<style>
+  @font-face{font-family:"Cormorant Garamond";src:url("/studio/cormorant-garamond-normal.woff2") format("woff2");font-weight:300 700;font-display:swap}
+  @font-face{font-family:"Cormorant Garamond";src:url("/studio/cormorant-garamond-italic.woff2") format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+  @font-face{font-family:Mulish;src:url("/studio/mulish-regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:Mulish;src:url("/studio/mulish-bold.ttf") format("truetype");font-weight:700;font-display:swap}
+  .vv-hero{padding:clamp(120px,14vw,172px) 0 clamp(44px,6vw,80px);border-bottom:1px solid var(--hairline-gold)}
+  .vv-hero .container{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(32px,6vw,84px)}
+  .vv-hero h1{margin:0 0 .18em;font-weight:300;letter-spacing:-.045em}
+  .vv-video{aspect-ratio:16/9;display:grid;place-content:center;text-align:center;background:var(--ink);border:1px solid var(--hairline-gold);border-radius:var(--radius);color:var(--muted)}
+  .vv-video video{width:100%;height:100%;border-radius:inherit}
+  .vv-section{padding:clamp(36px,6vw,70px) 0}
+  .vv-section + .vv-section{border-top:1px solid var(--hairline-gold)}
+  .vv-section h2{margin-bottom:.55em}
+  .vv-skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px);margin-top:28px}
+  .vv-skills article{border-top:1px solid var(--gold);padding-top:18px}
+  .vv-skills dt{color:var(--muted);font-size:.82rem;font-weight:700;margin:12px 0 2px}
+  .vv-prose{max-width:72ch}
+  .vv-prose a:not(.btn),footer a{text-decoration:underline;text-underline-offset:.18em;color:var(--gold-bright)}
+  .vv-start{background:var(--ink-2)}
+  .vv-code{margin:16px 0 20px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--hairline-gold);border-radius:var(--radius);background:var(--ink);color:var(--ivory);font-size:.91rem;line-height:1.6}
+  .vv-status{font-size:.9rem;margin-left:10px}
+  .vv-prose ul{padding-left:1.25em}
+  .vv-prose li + li{margin-top:.65em}
+  .vv-prose p + h3{margin-top:1.4em}
+  .vv-footer{padding:32px 0;border-top:1px solid var(--hairline-gold)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:4px}
+  @media(max-width:800px){.vv-hero .container,.vv-skills{grid-template-columns:1fr}.vv-hero .display{font-size:clamp(3.8rem,12vw,5.4rem)}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<header class="site-header scrolled">
+  <div class="container-wide nav">
+    <a class="brand" href="/index.html" aria-label="Eric Farewell home"><img class="sig-img" src="/assets/img/signature-white.png" alt="Eric Farewell"></a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/my-story.html">Eric</a>
+      <a href="/work-with-eric.html">Work with Eric</a>
+      <a href="/royals.html">Royals</a>
+      <a href="/blog.html">Writing</a>
+      <a href="/speaking.html">Speaking</a>
+      <a href="/testimonials.html">Stories</a>
+      <a class="nav-cta" href="/start.html">Start here</a>
+    </nav>
+    <button class="menu-btn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+</header>
+<div class="mobile-menu">
+  <button class="mobile-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <a href="/my-story.html">Eric</a><a href="/work-with-eric.html">Work with Eric</a><a href="/royals.html">Royals</a><a href="/blog.html">Writing</a><a href="/speaking.html">Speaking</a><a href="/start.html">Start here</a>
+</div>
+<main>
+  <section class="vv-hero wash">
+    <div class="container">
+      <div>
+        <span class="eyebrow">Free editing kit</span>
+        <h1 class="display">Vibe <em class="italic-gold">Video</em></h1>
+        <p class="lede">If you have a podcast recording, a talking-head clip, or interviews from an event, this free, open kit gives your AI assistant a way to edit the footage with you.</p>
+        <p>I built it over a month of editing with an AI. Every rule started with a note I gave on an actual cut.</p>
+      </div>
+      <!-- Replace the placeholder with a controls-enabled, playsinline video when Eric supplies the clip. -->
+      <figure class="vv-video"><figcaption>Video walkthrough coming soon</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="vv-section">
+    <div class="container">
+      <h2>Which footage are you starting with?</h2>
+      <div class="vv-skills">
+        <article><h3>Long-form podcast</h3>
+          <dl><dt>What you give it</dt><dd>A multi-camera podcast recording, with one file per camera.</dd>
+          <dt>What you get back</dt><dd>A proof to mark up, a trailer built from the conversation, name titles, vertical shorts and a timeline for Final Cut Pro, Premiere Pro or DaVinci Resolve.</dd></dl>
+        </article>
+        <article><h3>Reel</h3>
+          <dl><dt>What you give it</dt><dd>One talking-head clip or a moment from a podcast that stands on its own.</dd>
+          <dt>What you get back</dt><dd>A vertical reel with captions timed to the words, a name title, your logo and an end card.</dd></dl>
+        </article>
+        <article><h3>Testimonial</h3>
+          <dl><dt>What you give it</dt><dd>Sit-down interviews and footage of the retreat or event.</dd>
+          <dt>What you get back</dt><dd>Long and short cuts, with an extended cut on request. You review the long horizontal version first. Its notes carry through to the shorter and vertical edits.</dd></dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="vv-section"><div class="container"><div class="vv-prose">
+    <h2>How it works</h2>
+    <p>The assistant checks your brand pack, looks through the footage and makes a first cut. You watch a small copy called a proof. If a camera switch comes too early or a word gets clipped, give the time on the proof and say what you want to change.</p>
+    <p>The assistant revises the edit and shows it to you again. Nothing is final until you’ve watched the proof and said yes. Your notes go into a file the assistant reads before the next edit.</p>
+  </div></div></section>
+
+  <section class="vv-section vv-start" id="start"><div class="container"><div class="vv-prose">
+    <h2>Start here</h2>
+    <p>Once the kit is on your machine, paste this into your assistant. Replace the three folder paths with your own.</p>
+    <pre class="vv-code" id="prompt">I want to use Vibe Video to edit a video. The kit is in &lt;path to this folder&gt;.
+Read README.md and shared/SPINE.md first, then the SKILL.md for the job:
+longform for a multi-camera podcast, reel for one talking-head clip,
+testimonial for interviews plus event footage.
+My footage is in &lt;path to footage&gt;. My brand pack is in &lt;path to brand pack&gt;.
+Check the brand pack before anything else and tell me in plain words what is missing.
+Do every step yourself, tell me how long each stage will take, and show me a
+proof before you make anything final.</pre>
+    <button id="copy-prompt" class="btn btn-ghost" type="button" hidden>Copy prompt</button>
+    <span class="vv-status" role="status" id="copy-status"></span>
+    <h3 style="margin-top:1.35em">Install the kit</h3>
+    <pre class="vv-code"><code>git clone https://github.com/efarewell/vibe-editing-kit.git
+cd vibe-editing-kit
+./setup.sh</code></pre>
+    <a class="btn btn-gold" href="https://github.com/efarewell/vibe-editing-kit">Open Vibe Video on GitHub</a>
+  </div></div></section>
+
+  <section class="vv-section"><div class="container"><div class="vv-prose">
+    <h2>What you need</h2>
+    <p>Use a Mac or Linux machine with FFmpeg and Python 3.10 or later. Windows isn’t supported. Your AI assistant needs to be able to load a skill, read your footage and run commands on that machine. For reel captions, FFmpeg needs libass.</p>
+    <p>Bring your logos, fonts, colors, animated splash and a separate short sting. The kit has no look of its own and will not render without your brand pack.</p>
+    <h3>Check the terminal your assistant uses</h3>
+    <p>On a fresh clone on a Mac, setup stopped because the shell couldn’t find <code>ffmpeg</code>. The brand checker then stopped at <code>ffprobe</code> before it could tell us whether the pack was complete. Check <code>python3 --version</code>, <code>ffmpeg -version</code> and <code>ffprobe -version</code> in that same terminal. With those prerequisites in place, setup finished and the pack passed. The models took 1.6 GB on disk.</p>
+    <p>From the kit folder, give the checker the folder containing your <code>brand.json</code>. Keep the quotes around a path with spaces.</p>
+    <pre class="vv-code"><code>python3 shared/tools/brand.py check "/path/to/your brand pack"</code></pre>
+  </div></div></section>
+
+  <section class="vv-section"><div class="container"><div class="vv-prose">
+    <h2>What it doesn’t do yet</h2>
+    <p>Version one leaves B-roll out of reels and podcast episodes. Travel footage needs sit-down interviews for the testimonial skill to work. The assistant prepares the files. Publishing is yours.</p>
+    <ul>
+      <li>The Premiere Pro and DaVinci Resolve timelines are valid files. Neither has been opened in its editor yet. The Final Cut Pro format has been used on real episodes, but this version with the trailer open and name titles still needs an import check in Final Cut.</li>
+      <li>The early podcast steps, from inspecting and syncing the recordings through audio, speaker turns, transcription and planning the cut, still need a test in this copy of the kit.</li>
+      <li>The updated testimonial pieces have been checked individually. A full render with a new brand pack still needs a test.</li>
+      <li>The podcast path with no trailer, intro or splash still needs a test. So does setup on a clean operating system. The fresh-clone check used an existing Mac.</li>
+    </ul>
+  </div></div></section>
+
+  <section class="vv-section"><div class="container"><div class="vv-prose">
+    <h2>When this is the wrong place to begin</h2>
+    <p>If all you brought home from a trip are shots of the places you went, the testimonial edit has no interview to build a story around. If you’re ready to edit but haven’t gathered your brand files, start with the <a href="https://github.com/efarewell/vibe-editing-kit/tree/main/shared/brand-pack-template">brand pack template</a>. Set aside time to watch the proof before handing over a cut for someone else to see.</p>
+  </div></div></section>
+
+  <section class="vv-section"><div class="container"><div class="vv-prose">
+    <h2>Report a problem</h2>
+    <p>If setup stops or a cut comes back wrong, tell me which step you reached and what happened. <a href="https://github.com/efarewell/vibe-editing-kit/issues">Report it on GitHub Issues.</a></p>
+  </div></div></section>
+</main>
+<footer class="vv-footer"><div class="container"><div class="vv-prose">
+  <h2>License and credit</h2>
+  <p>The tools are under the <a href="https://github.com/efarewell/vibe-editing-kit/blob/main/LICENSE">MIT License</a>. Keep the copyright notice with any copy. The written skills are under <a href="https://github.com/efarewell/vibe-editing-kit/blob/main/LICENSE-CC-BY-4.0.txt">CC BY 4.0</a>. If you share or adapt them, credit <a href="https://ericfarewell.com/">Eric Farewell</a>, link to <a href="https://github.com/efarewell/vibe-editing-kit">the kit</a> and say what you changed.</p>
+</div></div></footer>
+<script src="/assets/js/site.js"></script>
+<script>
+  const copyButton = document.getElementById('copy-prompt');
+  copyButton.hidden = false;
+  copyButton.addEventListener('click', async () => {
+    const prompt = document.getElementById('prompt');
+    const status = document.getElementById('copy-status');
+    try {
+      await navigator.clipboard.writeText(prompt.textContent);
+      status.textContent = 'Copied.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Prompt selected. Use Copy on your device.';
+    }
+  });
+</script>
+</body>
+</html>

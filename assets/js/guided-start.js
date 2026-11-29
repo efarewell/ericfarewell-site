@@ -19,6 +19,7 @@
     decision:['I know the options and cannot hear my own answer.','I am avoiding a conversation.','I want advice, but I may first need to understand the question.','The decision affects people I care about.'],
     time:['I am working too much.','I do not know where the time is going.','I know I should delegate and cannot see what to move.','My calendar and what I say matters do not match.'],
     ai:['I know AI could help me do more, but I do not know where to begin.','AI helps with small tasks but not the work that matters most.','I want AI to understand my work, priorities, and vision well enough to be useful.','I want to move faster without outsourcing my judgment.'],
+    video:['I have a multi-camera podcast recording.','I have a talking-head clip for a reel.','I have interviews and footage from a retreat or event.'],
     website:['I have an idea and need to find the offer inside it.','I know what I do, but people don’t understand it from my site.','I have a first draft and want to see where people get stuck.'],
     voice:['I need to explain my offer or get clear about what belongs on my website.','The writing is polished and I do not recognize myself in it.','I want AI to help me create content that still sounds like me.','My team or tools need a clear standard for how I communicate.','I have strong examples but do not know how to turn them into a useful guide.'],
     harvest:['I want one conversation to become content I can use in several places.','The best parts of my calls are not making it into my writing or marketing.','I have more recorded material than I have time to review.','I want to preserve my ideas before deciding where to use them.'],
@@ -26,6 +27,7 @@
     unsure:['I need a question more than a system.','I feel overloaded and cannot tell what the real problem is.','Several of these are connected.','I would rather describe it in my own words.']
   };
   const recommendations={
+    video:{id:'vibe-video',name:'Vibe Video (Editing)',publicUrl:'/vibe-video/',reason:'Give your assistant the footage and your brand pack. It makes a proof you can mark up before you approve the final cut.',question:'Which recording would you like to edit first?'},
     decision:{id:'hotseat',name:'The Solo Hot Seat',url:'hotseat.html?from=guided-start',reason:'The people around you may all have reasonable opinions, and every added voice can make your own harder to hear. The Solo Hot Seat asks you to set aside twenty-five quiet minutes, return to your body, and find what is actually true for you.',question:'What can you hear when nobody else gets a vote for twenty-five minutes?'},
     time:{id:'time-audit',name:'The Royals Time Audit',url:'/time-audit?from=guided-start',reason:'Your calendar reflects your true priorities. The Time Audit tracks importance and joy beside the hours so you can see what matters most, what brings you alive, and which responsibilities may be ready to change hands.',question:'Where are your hours going that your stated priorities are not?'},
     ai:{id:'first-hour',name:'The First Hour',url:'first-hour.html?from=guided-start',reason:'AI can help you accomplish more of your vision when it has enough context to understand the work. The First Hour helps you decide what AI should know, what should remain private, and where it can carry more without replacing your judgment.',question:'What part of your vision could move faster if AI had the context to help?'},
@@ -82,12 +84,17 @@
     result.querySelector('[data-result-name]').textContent=rec.name;
     result.querySelector('[data-result-reason]').textContent=rec.reason;
     result.querySelector('[data-result-question]').textContent=rec.question;
-    const access=new URL('/auth/sign-in','https://tools.ericfarewell.com');
-    access.searchParams.set('tool',rec.id);
-    access.searchParams.set('need',websiteClarity?'voice':need);
-    access.searchParams.set('next','/tools-library');
-    access.searchParams.set('source','guided-start');
-    result.querySelector('[data-result-link]').setAttribute('href',access.href);
+    const link=result.querySelector('[data-result-link]');
+    if(rec.publicUrl){
+      link.setAttribute('href',rec.publicUrl);
+    }else{
+      const access=new URL('/auth/sign-in','https://tools.ericfarewell.com');
+      access.searchParams.set('tool',rec.id);
+      access.searchParams.set('need',websiteClarity?'voice':need);
+      access.searchParams.set('next','/tools-library');
+      access.searchParams.set('source','guided-start');
+      link.setAttribute('href',access.href);
+    }
     form.style.display='none';
     result.classList.add('active');
     result.scrollIntoView({behavior:'smooth',block:'start'});
