@@ -13,7 +13,7 @@ const adventures = {
       'Mostly me. Sometimes my neighbor comes over for coffee.', 'I like noticing small changes.',
       'A pocket guide to the first signs of spring on my block.', 'I’d like that walk home to feel like part of my day again.'],
     purpose: 'A hobby, a half-finished idea, or something you miss doing will do. Pick one part of your life to play with today.',
-    lens: 'Take a moment for yourself. What small thing would be worth remembering from today?',
+    lens: 'This one is for you. Pick something you’d like to remember.',
     noteName: 'A field note', noteHelp: 'Leave yourself a small record of something worth remembering.',
     noteStarts: ['I want to remember this.', 'A detail to look for when I come back.'],
     noteGoal: 'a short field note for my future self'
@@ -28,7 +28,7 @@ const adventures = {
       'Her students and the families she’s getting to know.', 'She likes finding places she can get to on foot.',
       'A little welcome guide she can explore in an afternoon.', 'I want her to have somewhere familiar to go on a hard day.'],
     purpose: 'Someone’s name can stay private. A detail about what they love usually gives us more to work with.',
-    lens: 'Walk, sit, or look at the photograph with that person in mind. What would you point out if they were beside you?',
+    lens: 'Picture that person beside you. What would you point out to them?',
     noteName: 'A note for them', noteHelp: 'Write a few lines for the person who came to mind.',
     noteStarts: ['I thought of you when I saw this.', 'There’s something I’d show you if you were here.'],
     noteGoal: 'a short personal note for someone I care about'
@@ -43,7 +43,7 @@ const adventures = {
       'Someone with a broken lamp and no idea where to start.', 'Nobody should feel foolish for asking how something works.',
       'A first visit that feels easy enough to try.', 'Knowing how to fix one thing can make the next thing less intimidating.'],
     purpose: 'An idea can still be rough. Start with the person it might help and what an ordinary day looks like for them.',
-    lens: 'Look at a place somebody enters for the first time. What detail would help them feel their way in? The photograph works too.',
+    lens: 'Keep the person you hope to serve in mind as you choose your detail.',
     noteName: 'A welcome note', noteHelp: 'Give someone a first glimpse of what this idea is for.',
     noteStarts: ['If this is your first visit, start here.', 'Here’s the detail I’d show someone at the door.'],
     noteGoal: 'a short welcome note for someone discovering a business or idea'

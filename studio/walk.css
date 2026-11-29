@@ -56,6 +56,13 @@
 #brief-fields dd, #kept-fields dd {margin: 2px 0 11px; white-space: pre-wrap;}
 .context-consent {display: flex; align-items: center; gap: 8px; margin: 13px 0;}
 .purpose-line {border-left: 2px solid var(--gold); padding-left: 13px; overflow-wrap: anywhere;}
+#notice > .lede {max-width: 49ch; margin-bottom: 24px;}
+#piece-format {border-bottom: 0; padding-bottom: 0; margin: 14px 0 0;}
+#piece-format summary {font-size: .9rem;}
+.notice-aside {min-width: 0; overflow-wrap: anywhere;}
+.notice-aside > details {border-bottom: 0; margin: 0;}
+#notice-form .question {margin-bottom: 12px;}
+#borrow-hum {text-align: left;}
 @media(max-width:760px) {
   .context-view .context-grid {grid-template-columns: 1fr;}
   .context-aside {margin-top: 12px;}

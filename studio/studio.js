@@ -13,6 +13,12 @@ const modes = {
   short: {label:'Shorter', rule:'Cut a few words and see if the line still works out loud.'}
 };
 const scenes = {
+  hum: {
+    detail:'The fridge hums one long note.',
+    story:['When the fridge went quiet, the kettle forgot its part.', 'The fridge knew one note. Tonight the kitchen sang along.'],
+    game:['Hum like a kitchen appliance. Can someone guess which one?', 'Let the fridge sing the first note. What in the room could sing the next?'],
+    name:'The kitchen band'
+  },
   peak: {
     detail:'One crooked peak sticks up like a tooth.',
     story:['The mountain had one tooth left.', 'I drew the crooked peak on the back of my hand.'],
@@ -90,6 +96,7 @@ function resetDraft(carry='', tone='playful', brief=null) {
   state = {...cleanDraft(), carry, tone, rule:carry, customRule:Boolean(carry), brief:brief ? {...brief} : null};
   byId('ai-panel').open = false;
   byId('walk-brief').querySelector('details').open = false;
+  ['piece-format','nature-sit','photo-option'].forEach(id => { byId(id).open = false; });
   byId('kept-context').open = false;
   persistDraft();
 }
@@ -158,7 +165,7 @@ function fillContext(step) {
     input.placeholder = route.example[index];
   });
   byId('context-back').textContent = step ? 'Back' : 'Change my path';
-  byId('context-next').textContent = step === 2 ? 'Take this on the walk' : 'Continue';
+  byId('context-next').hidden = step === 2;
   byId('context-example').open = false;
   byId('example-copy').textContent = route.example.join(' ');
   persistDraft();
@@ -188,21 +195,21 @@ function fillNotice() {
   byId('walk-brief').hidden = !route;
   byId('note-option').hidden = !route;
   if (route) {
-    byId('walk-brief').querySelector('.walk-lens').textContent = route.lens;
     describeBrief(state.brief, byId('brief-fields'));
-    byId('second-look').textContent = state.brief.wish?.trim()
-      ? 'You wrote, “' + state.brief.wish.trim() + '” What catches your attention with that in mind?'
-      : 'What did you see or hear on your second look?';
+    const context = state.brief.wish?.trim() || state.brief.who?.trim();
+    byId('second-look').textContent = context ? 'You had this in mind: “' + context + '”' : route.lens;
     byId('note-name').textContent = route.noteName;
     byId('note-help').textContent = route.noteHelp;
     byId('context-copy-status').textContent = '';
-  } else {
-    byId('second-look').textContent = 'What turned up the second time? It might be a bird you could only hear once the car went by.';
   }
   byId('detail').value = state.detail;
   document.querySelector('input[name=kind][value="'+state.kind+'"]').checked = true;
+  fillFormatSummary();
   byId('carry-hint').textContent = state.carry ? 'From your logbook: ' + state.carry : '';
   byId('carry-hint').hidden = !state.carry;
+}
+function fillFormatSummary() {
+  byId('format-summary').textContent = pieceName(state) + ' · Change format';
 }
 function startsFor() {
   if (state.kind === 'note') {
@@ -253,7 +260,7 @@ function chooseStart(index) {
 function aiRequest() {
   const context = state.includeContext && state.brief ? ['Here’s the context I chose to share.\n' + contextText(state.brief),
     'Use this to shape who the piece is for and what it should make possible. Leave details I haven’t given you open.'] : [];
-  return [...context,'Here’s the detail I noticed.\n' + state.detail, 'Help me turn it into ' + pieceGoal() + '.',
+  return [...context,'Here’s the detail I want to play with.\n' + state.detail, 'Help me turn it into ' + pieceGoal() + '.',
     'Keep this line exactly as I wrote it.\n“' + state.anchor + '”', state.rule,
     ...(state.customRule ? ['For this variation: ' + modes[state.tone].rule] : []),
     'Give me two versions under 45 words each, with a different ending for each one. Stick close to the words I gave you. Let me choose which one sounds like me.',
@@ -320,7 +327,7 @@ function fillBook() {
   updateCount();
   const container = byId('entries');
   container.replaceChildren();
-  if (!entries.length) { container.append(line('p','There’s room for your first piece here. Start with the walk or the mountain photograph.')); return; }
+  if (!entries.length) { container.append(line('p','There’s room for your first piece here. Who would you like to make something for?')); return; }
   entries.forEach(entry=>{
     const row = document.createElement('article'); row.className = 'book-row';
     const open = makeButton(entry.title,'entry-link',()=>{current=entry; state={...cleanDraft(),...entry, brief:entry.brief ? {...entry.brief} : null, includeContext:false};persistDraft();go('kept');});
@@ -353,11 +360,13 @@ byId('context-form').addEventListener('input',recordContext);
 byId('context-form').addEventListener('submit',event=>{
   event.preventDefault();
   recordContext();
-  if (state.brief.step < 2) {
-    go('context-' + (state.brief.step + 2));
-  } else {
-    state.brief.ready = true; persistDraft(); go('notice');
-  }
+  state.brief.ready = true;
+  persistDraft();
+  go('notice');
+});
+byId('context-next').addEventListener('click',()=>{
+  recordContext();
+  go('context-' + (state.brief.step + 2));
 });
 byId('context-back').addEventListener('click',()=>go(state.brief.step ? 'context-' + state.brief.step : 'start'));
 byId('use-example').addEventListener('click',()=>{
@@ -401,10 +410,18 @@ byId('again').addEventListener('click',()=>{
 });
 byId('edit').addEventListener('click',()=>{state={...cleanDraft(),...current, brief:current.brief ? {...current.brief} : null, includeContext:false};persistDraft();go('play');});
 byId('download').addEventListener('click',()=>downloadPiece(current));
+function useDetail(key) {
+  byId('detail').value = scenes[key].detail;
+  byId('detail').dispatchEvent(new Event('input', {bubbles:true}));
+}
 document.querySelectorAll('[data-detail]').forEach(btn=>btn.addEventListener('click',()=>{
-  byId('detail').value=scenes[btn.dataset.detail].detail;
-  byId('detail').dispatchEvent(new Event('input')); byId('detail').focus();
+  useDetail(btn.dataset.detail);
+  byId('detail').focus();
 }));
+byId('borrow-hum').addEventListener('click',()=>{
+  useDetail('hum');
+  byId('notice-form').requestSubmit();
+});
 byId('notice-form').addEventListener('input',()=>{
   const detail=byId('detail').value;
   const kind=document.querySelector('input[name=kind]:checked').value;
@@ -412,6 +429,7 @@ byId('notice-form').addEventListener('input',()=>{
     const {id, carry, tone, brief, includeContext} = state;
     state={...cleanDraft(), id, carry, tone, brief, includeContext, rule:carry, customRule:Boolean(carry), detail, kind};
     state.sample=Object.keys(scenes).find(key=>scenes[key].detail===detail.trim()) || '';
+    fillFormatSummary();
   }
   byId('detail').setCustomValidity('');persistDraft();
 });
