@@ -40,6 +40,12 @@ for (const [range, status, body] of [
   assert.equal(await response.text(), body);
 }
 const toolList = readFileSync(join(root, 'tool-list.html'), 'utf8');
+assert.match(videoPage, /href="#start">Start my first edit</);
+assert.match(videoPage, /id="start"[\s\S]*?id="first-message">[^<]*https:\/\/github\.com\/efarewell\/vibe-editing-kit[^<]*<\/pre>/);
+for (const id of ['first-message', 'prompt']) {
+  assert(videoPage.includes(`data-copy="${id}"`));
+  assert(videoPage.includes(`role="status" id="${id}-status"`));
+}
 assert.match(videoPage, /id="prompt">I want to use Vibe Video to edit a video/);
 assert.match(videoPage, /https:\/\/github\.com\/efarewell\/vibe-editing-kit\/issues"/);
 assert.match(guidedStartPage, /name="primary_need" value="video"/);

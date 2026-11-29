@@ -36,6 +36,11 @@
   .vv-prose a:not(.btn),footer a{text-decoration:underline;text-underline-offset:.18em;color:var(--gold-bright)}
   .vv-start{background:var(--ink-2)}
   .vv-code{margin:16px 0 20px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--hairline-gold);border-radius:var(--radius);background:var(--ink);color:var(--ivory);font-size:.91rem;line-height:1.6}
+  #start{scroll-margin-top:6rem}
+  .vv-prose details{margin-top:1.5rem}
+  .vv-prose summary{cursor:pointer;font-weight:700}
+  .vv-prose ol{padding-left:1.5em}
+  .vv-hero .btn{margin-top:1rem}
   .vv-status{font-size:.9rem;margin-left:10px}
   .vv-prose ul{padding-left:1.25em}
   .vv-prose li + li{margin-top:.65em}
@@ -74,6 +79,7 @@
         <h1 class="display">Vibe <em class="italic-gold">Video</em></h1>
         <p class="lede">If you have a podcast recording, a talking-head clip, or interviews from an event, this free, open kit gives your AI assistant a way to edit the footage with you.</p>
         <p>I built it over a month of editing with an AI. Every rule started with a note I gave on an actual cut.</p>
+        <a class="btn btn-gold" href="#start">Start my first edit</a>
       </div>
       <figure class="vv-video">
         <video controls playsinline preload="none" width="1280" height="720" poster="walkthrough-poster.jpg" aria-label="Watch how I edit a podcast, make a short and review an event film">
@@ -113,7 +119,20 @@
   </div></div></section>
 
   <section class="vv-section vv-start" id="start"><div class="container"><div class="vv-prose">
-    <h2>Start here</h2>
+    <h2>Start your first edit</h2>
+    <p>You can skip the GitHub account. That’s just where I keep the kit. If you use Claude, here’s how to give it a folder to work in.</p>
+    <ol>
+      <li>Make a folder called <strong>My First Edit</strong> on your Mac or Linux computer. If you have a clip handy, put a copy in there.</li>
+      <li>Open the Claude desktop app and choose <strong>Code</strong>. Under the message box, choose <strong>Local</strong>, then open your <strong>My First Edit</strong> folder. The kit is free. Claude’s Code tab requires a paid plan. <a href="https://code.claude.com/docs/en/desktop-quickstart">Get the app and see Claude’s setup guide.</a></li>
+      <li>Paste the message below into Claude. Your first job is to tell it what you filmed.</li>
+    </ol>
+    <pre class="vv-code" id="first-message">Help me make my first edit with Vibe Video. Start by asking what I filmed. Ask me one question at a time.
+
+Get the kit from https://github.com/efarewell/vibe-editing-kit in the folder I opened. Read its instructions and handle the setup. Ask before installing anything. Help me find my footage and gather the logos, fonts and other files my video needs. Tell me what’s missing in plain English. Show me a first cut to watch before making anything final.</pre>
+    <button class="btn btn-gold" type="button" data-copy="first-message" hidden>Copy first message</button>
+    <span class="vv-status" role="status" id="first-message-status"></span>
+    <p>If you already use another assistant that can read files and run commands on your Mac or Linux computer, open the folder there and paste the same message.</p>
+    <details><summary>Already have the kit or prefer the terminal?</summary>
     <p>Once the kit is on your machine, paste this into your assistant. Replace the three folder paths with your own.</p>
     <pre class="vv-code" id="prompt">I want to use Vibe Video to edit a video. The kit is in &lt;path to this folder&gt;.
 Read README.md and shared/SPINE.md first, then the SKILL.md for the job:
@@ -123,23 +142,25 @@ My footage is in &lt;path to footage&gt;. My brand pack is in &lt;path to brand 
 Check the brand pack before anything else and tell me in plain words what is missing.
 Do every step yourself, tell me how long each stage will take, and show me a
 proof before you make anything final.</pre>
-    <button id="copy-prompt" class="btn btn-ghost" type="button" hidden>Copy prompt</button>
-    <span class="vv-status" role="status" id="copy-status"></span>
+    <button data-copy="prompt" class="btn btn-ghost" type="button" hidden>Copy prompt</button>
+    <span class="vv-status" role="status" id="prompt-status"></span>
     <h3 style="margin-top:1.35em">Install the kit</h3>
     <pre class="vv-code"><code>git clone https://github.com/efarewell/vibe-editing-kit.git
 cd vibe-editing-kit
 ./setup.sh</code></pre>
     <a class="btn btn-gold" href="https://github.com/efarewell/vibe-editing-kit">Open Vibe Video on GitHub</a>
+    </details>
   </div></div></section>
 
   <section class="vv-section"><div class="container"><div class="vv-prose">
     <h2>What you need</h2>
     <p>Use a Mac or Linux machine with FFmpeg and Python 3.10 or later. Windows isn’t supported. Your AI assistant needs to be able to load a skill, read your footage and run commands on that machine. For reel captions, FFmpeg needs libass.</p>
     <p>Bring your logos, fonts, colors, animated splash and a separate short sting. The kit has no look of its own and will not render without your brand pack.</p>
-    <h3>Check the terminal your assistant uses</h3>
+    <details><summary>Setup notes for the terminal</summary>
     <p>On a fresh clone on a Mac, setup stopped because the shell couldn’t find <code>ffmpeg</code>. The brand checker then stopped at <code>ffprobe</code> before it could tell us whether the pack was complete. Check <code>python3 --version</code>, <code>ffmpeg -version</code> and <code>ffprobe -version</code> in that same terminal. With those prerequisites in place, setup finished and the pack passed. The models took 1.6 GB on disk.</p>
     <p>From the kit folder, give the checker the folder containing your <code>brand.json</code>. Keep the quotes around a path with spaces.</p>
     <pre class="vv-code"><code>python3 shared/tools/brand.py check "/path/to/your brand pack"</code></pre>
+    </details>
   </div></div></section>
 
   <section class="vv-section"><div class="container"><div class="vv-prose">
@@ -169,22 +190,23 @@ cd vibe-editing-kit
 </div></div></footer>
 <script src="/assets/js/site.js"></script>
 <script>
-  const copyButton = document.getElementById('copy-prompt');
-  copyButton.hidden = false;
-  copyButton.addEventListener('click', async () => {
-    const prompt = document.getElementById('prompt');
-    const status = document.getElementById('copy-status');
-    try {
-      await navigator.clipboard.writeText(prompt.textContent);
-      status.textContent = 'Copied.';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(prompt);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      status.textContent = 'Prompt selected. Use Copy on your device.';
-    }
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const prompt = document.getElementById(button.dataset.copy);
+      const status = document.getElementById(button.dataset.copy + '-status');
+      try {
+        await navigator.clipboard.writeText(prompt.textContent);
+        status.textContent = 'Copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Message selected. Use Copy on your device.';
+      }
+    });
   });
 </script>
 </body>
