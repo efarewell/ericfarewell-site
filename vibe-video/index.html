@@ -38,6 +38,7 @@
   .vv-code{margin:16px 0 20px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--hairline-gold);border-radius:var(--radius);background:var(--ink);color:var(--ivory);font-size:.91rem;line-height:1.6}
   #start{scroll-margin-top:6rem}
   .vv-prose details{margin-top:1.5rem}
+  .vv-start details + p{margin-top:1.25rem}
   .vv-prose summary{cursor:pointer;font-weight:700}
   .vv-prose ol{padding-left:1.5em}
   .vv-hero .btn{margin-top:1rem}
@@ -120,18 +121,24 @@
 
   <section class="vv-section vv-start" id="start"><div class="container"><div class="vv-prose">
     <h2>Start your first edit</h2>
-    <p>You can skip the GitHub account. That’s just where I keep the kit. If you use Claude, here’s how to give it a folder to work in.</p>
+    <p>Start with a clip of yourself talking. The starter folder has the kit and the instructions for Claude’s paid Code tab. You can skip GitHub.</p>
+    <details><summary>I only have regular Claude. Can I start there?</summary>
+      <p>Yes. You can plan the edit in the chat you already use, even on your phone. Copy this message and send it there.</p>
+      <pre class="vv-code" id="chat-message">Help me plan my first video with Vibe Video. Ask what I filmed, then help me choose between a podcast, a talking-head reel or an event video built around interviews. Ask one question at a time. Finish with a short list of footage and brand files I should gather for the edit.</pre>
+      <button class="btn btn-ghost" type="button" data-copy="chat-message" hidden>Copy message for chat</button>
+      <span class="vv-status" role="status" id="chat-message-status"></span>
+      <p>To make the actual cut, you’ll need an assistant that can work in a folder on a Mac or Linux computer. Vibe Video is free. The Code tab in Claude requires a paid plan. <a href="https://code.claude.com/docs/en/desktop-quickstart">See Claude’s desktop setup guide.</a></p>
+    </details>
+    <p><a class="btn btn-gold" href="my-first-edit.zip" download>Download my starter folder</a></p>
     <ol>
-      <li>Make a folder called <strong>My First Edit</strong> on your Mac or Linux computer. If you have a clip handy, put a copy in there.</li>
-      <li>Open the Claude desktop app and choose <strong>Code</strong>. Under the message box, choose <strong>Local</strong>, then open your <strong>My First Edit</strong> folder. The kit is free. Claude’s Code tab requires a paid plan. <a href="https://code.claude.com/docs/en/desktop-quickstart">Get the app and see Claude’s setup guide.</a></li>
-      <li>Paste the message below into Claude. Your first job is to tell it what you filmed.</li>
+      <li>Unzip the download. Inside <strong>My First Edit</strong>, put a copy of your clip in <strong>Footage</strong>.</li>
+      <li>Open the Claude desktop app on your Mac or Linux computer. Choose <strong>Code</strong>, then <strong>Local</strong>. Open the whole <strong>My First Edit</strong> folder.</li>
+      <li>Tell Claude, <strong id="first-message">Help me edit my video.</strong></li>
     </ol>
-    <pre class="vv-code" id="first-message">Help me make my first edit with Vibe Video. Start by asking what I filmed. Ask me one question at a time.
-
-Get the kit from https://github.com/efarewell/vibe-editing-kit in the folder I opened. Read its instructions and handle the setup. Ask before installing anything. Help me find my footage and gather the logos, fonts and other files my video needs. Tell me what’s missing in plain English. Show me a first cut to watch before making anything final.</pre>
-    <button class="btn btn-gold" type="button" data-copy="first-message" hidden>Copy first message</button>
-    <span class="vv-status" role="status" id="first-message-status"></span>
-    <p>If you already use another assistant that can read files and run commands on your Mac or Linux computer, open the folder there and paste the same message.</p>
+    <p>Claude can help you gather your logo, fonts and the rest of your brand files. You’ll need them before it can make a cut for you to watch.</p>
+    <details><summary>I use a different assistant.</summary>
+      <p>If it can read files and run commands on your Mac or Linux computer, open <strong>My First Edit</strong> there. Tell it, “Read CLAUDE.md and help me edit my video.”</p>
+    </details>
     <details><summary>Already have the kit or prefer the terminal?</summary>
     <p>Once the kit is on your machine, paste this into your assistant. Replace the three folder paths with your own.</p>
     <pre class="vv-code" id="prompt">I want to use Vibe Video to edit a video. The kit is in &lt;path to this folder&gt;.

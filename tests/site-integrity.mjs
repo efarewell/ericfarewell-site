@@ -41,8 +41,13 @@ for (const [range, status, body] of [
 }
 const toolList = readFileSync(join(root, 'tool-list.html'), 'utf8');
 assert.match(videoPage, /href="#start">Start my first edit</);
-assert.match(videoPage, /id="start"[\s\S]*?id="first-message">[^<]*https:\/\/github\.com\/efarewell\/vibe-editing-kit[^<]*<\/pre>/);
-for (const id of ['first-message', 'prompt']) {
+assert.match(videoPage, /id="start"[\s\S]*?href="my-first-edit.zip" download/);
+assert.match(videoPage, /id="first-message">Help me edit my video\.</);
+const starterArchive = readFileSync(join(root, 'vibe-video/my-first-edit.zip'));
+for (const path of ['CLAUDE.md', 'Footage/', 'setup.sh', 'shared/SPINE.md', 'reel/SKILL.md', 'longform/SKILL.md', 'testimonial/SKILL.md', 'LICENSE', 'LICENSE-CC-BY-4.0.txt']) {
+  assert(starterArchive.includes(Buffer.from('My First Edit/' + path)), 'Starter archive missing ' + path);
+}
+for (const id of ['chat-message', 'prompt']) {
   assert(videoPage.includes(`data-copy="${id}"`));
   assert(videoPage.includes(`role="status" id="${id}-status"`));
 }
