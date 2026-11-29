@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { onRequestGet as serveWalkthrough } from '../functions/vibe-video/walkthrough.mp4.js';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
@@ -19,6 +20,18 @@ const videoPage = readFileSync(join(root, 'vibe-video/index.html'), 'utf8');
 assert.match(videoPage, /<video controls playsinline[^>]*poster="walkthrough-poster.jpg"/);
 assert.match(videoPage, /<source src="walkthrough.mp4" type="video\/mp4">/);
 assert(existsSync(join(root, 'vibe-video/walkthrough-poster.jpg')), 'Walkthrough poster missing');
+assert(routes.include.includes('/vibe-video/walkthrough.mp4'));
+for (const [range, status, body] of [
+  ['bytes=2-4', 206, '234'], ['bytes=7-', 206, '789'], ['bytes=-2', 206, '89'],
+  ['bytes=12-15', 416, ''], ['', 200, '0123456789'],
+]) {
+  const response = await serveWalkthrough({
+    request: new Request('https://example.com/vibe-video/walkthrough.mp4', { headers: { Range: range } }),
+    next: async () => new Response('0123456789'),
+  });
+  assert.equal(response.status, status);
+  assert.equal(await response.text(), body);
+}
 const toolList = readFileSync(join(root, 'tool-list.html'), 'utf8');
 assert.match(videoPage, /id="prompt">I want to use Vibe Video to edit a video/);
 assert.match(videoPage, /https:\/\/github\.com\/efarewell\/vibe-editing-kit\/issues"/);

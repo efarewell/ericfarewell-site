@@ -1,6 +1,7 @@
 {
   "version": 1,
   "include": [
+    "/vibe-video/walkthrough.mp4",
     "/api/augustsignature/*",
     "/time-audit",
     "/time-audit/*",
