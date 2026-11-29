@@ -16,6 +16,9 @@ const guidedStartScript = readFileSync(join(root, 'assets/js/guided-start.js'), 
 const siteScript = readFileSync(join(root, 'assets/js/site.js'), 'utf8');
 const guidedStartPage = readFileSync(join(root, 'start.html'), 'utf8');
 const videoPage = readFileSync(join(root, 'vibe-video/index.html'), 'utf8');
+assert.match(videoPage, /<video controls playsinline[^>]*poster="walkthrough-poster.jpg"/);
+assert.match(videoPage, /<source src="walkthrough.mp4" type="video\/mp4">/);
+assert(existsSync(join(root, 'vibe-video/walkthrough-poster.jpg')), 'Walkthrough poster missing');
 const toolList = readFileSync(join(root, 'tool-list.html'), 'utf8');
 assert.match(videoPage, /id="prompt">I want to use Vibe Video to edit a video/);
 assert.match(videoPage, /https:\/\/github\.com\/efarewell\/vibe-editing-kit\/issues"/);

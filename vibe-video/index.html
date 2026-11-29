@@ -23,8 +23,9 @@
   .vv-hero{padding:clamp(120px,14vw,172px) 0 clamp(44px,6vw,80px);border-bottom:1px solid var(--hairline-gold)}
   .vv-hero .container{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(32px,6vw,84px)}
   .vv-hero h1{margin:0 0 .18em;font-weight:300;letter-spacing:-.045em}
-  .vv-video{aspect-ratio:16/9;display:grid;place-content:center;text-align:center;background:var(--ink);border:1px solid var(--hairline-gold);border-radius:var(--radius);color:var(--muted)}
-  .vv-video video{width:100%;height:100%;border-radius:inherit}
+  .vv-video{min-width:0}
+  .vv-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink);border:1px solid var(--hairline-gold);border-radius:var(--radius)}
+  .vv-video figcaption{margin-top:.65rem;color:var(--muted);font-size:.9rem}
   .vv-section{padding:clamp(36px,6vw,70px) 0}
   .vv-section + .vv-section{border-top:1px solid var(--hairline-gold)}
   .vv-section h2{margin-bottom:.55em}
@@ -74,8 +75,13 @@
         <p class="lede">If you have a podcast recording, a talking-head clip, or interviews from an event, this free, open kit gives your AI assistant a way to edit the footage with you.</p>
         <p>I built it over a month of editing with an AI. Every rule started with a note I gave on an actual cut.</p>
       </div>
-      <!-- Replace the placeholder with a controls-enabled, playsinline video when Eric supplies the clip. -->
-      <figure class="vv-video"><figcaption>Video walkthrough coming soon</figcaption></figure>
+      <figure class="vv-video">
+        <video controls playsinline preload="none" width="1280" height="720" poster="walkthrough-poster.jpg" aria-label="Watch how I edit a podcast, make a short and review an event film">
+          <source src="walkthrough.mp4" type="video/mp4">
+          <a href="walkthrough.mp4">Watch the Vibe Video walkthrough</a>
+        </video>
+        <figcaption>Walk through a podcast edit, a short and an event film. This version plays without sound.</figcaption>
+      </figure>
     </div>
   </section>
 
