@@ -16,7 +16,7 @@ const guidedStartScript = readFileSync(join(root, 'assets/js/guided-start.js'), 
 const siteScript = readFileSync(join(root, 'assets/js/site.js'), 'utf8');
 const guidedStartPage = readFileSync(join(root, 'start.html'), 'utf8');
 const videoPage = readFileSync(join(root, 'vibe-video/index.html'), 'utf8');
-const toolList = readFileSync(join(root, 'free-tools.html'), 'utf8');
+const toolList = readFileSync(join(root, 'tool-list.html'), 'utf8');
 assert.match(videoPage, /id="prompt">I want to use Vibe Video to edit a video/);
 assert.match(videoPage, /https:\/\/github\.com\/efarewell\/vibe-editing-kit\/issues"/);
 assert.match(guidedStartPage, /name="primary_need" value="video"/);
@@ -25,7 +25,6 @@ assert.match(toolList, /<h3><a href="\/vibe-video\/">Vibe Video \(Editing\)<\/a>
 assert.equal((toolList.match(/class="ft-item reveal"/g) || []).length, 7);
 assert.match(toolList, /Seven free tools/);
 assert.match(guidedStartPage, /href="\/tool-list"/);
-assert(redirectLines.some(line => /^\/tool-list\s+\/free-tools\.html\s+200$/.test(line)));
 const coreValuesPage = readFileSync(join(root, 'the-values.html'), 'utf8');
 const emmaValuesPage = readFileSync(join(root, 'emmavalues.html'), 'utf8');
 const coreValuesVoiceScript = readFileSync(join(root, 'assets/js/core-values-voice.js'), 'utf8');
@@ -77,7 +76,7 @@ function localTargetExists(file, rawTarget) {
   const pathname = withoutQuery.startsWith('/') ? withoutQuery.slice(1) : withoutQuery;
   const resolved = normalize(join(root, withoutQuery.startsWith('/') ? '' : dirname(file), pathname));
   if (!resolved.startsWith(root)) return false;
-  if (existsSync(resolved)) return true;
+  if (redirectSources.has(resolved.slice(root.length)) || existsSync(resolved)) return true;
   if (!pathname.includes('.') && existsSync(`${resolved}.html`)) return true;
   return existsSync(join(resolved, 'index.html'));
 }
@@ -112,7 +111,7 @@ assert.deepEqual(broken, [], `Broken local links or assets:\n${broken.join('\n')
 
 const conversionCopy = [
   'index.html', 'start.html', 'work-with-eric.html', 'coaching.html', 'programs.html',
-  'private-coaching.html', 'royals.html', 'speaking.html', 'contact.html', 'free-tools.html',
+  'private-coaching.html', 'royals.html', 'speaking.html', 'contact.html', 'tool-list.html',
   'hotseat.html', 'first-hour.html', 'find-your-voice.html', 'harvest.html',
 ].map((file) => readFileSync(join(root, file), 'utf8')).join('\n');
 for (const retiredPhrase of [
@@ -139,7 +138,7 @@ for (const file of [
   'speaking.html',
   'podcasts.html',
   'blog.html',
-  'free-tools.html',
+  'tool-list.html',
   'contact.html',
   'hotseat.html',
   'first-hour.html',
