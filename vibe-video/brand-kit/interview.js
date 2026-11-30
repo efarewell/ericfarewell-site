@@ -237,10 +237,14 @@
   }));
   form.addEventListener('input',updateButtons);
   form.addEventListener('change',updateButtons);
-  if (location.hash === '#references') {
+  function openReferenceQuestion(focus) {
+    if (location.hash !== '#references') return false;
     state.mode = 'interview';
-    state.current = 'brandReferences';
     state.editing = false;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    go('brandReferences', focus);
+    return true;
   }
-  render(false);
+  window.addEventListener('hashchange', () => openReferenceQuestion(true));
+  if (!openReferenceQuestion(false)) render(false);
 })();
