@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const field = name => form.elements.namedItem(name);
 const value = name => field(name).value.trim();
 const paletteKeys = ['background', 'text', 'accent'];
-const textFields = ['name', 'audience', 'brandReferences', 'brandDetail', 'artReferences', 'direction', 'action', 'skill', 'url', 'lines', 'titles', 'family', ...paletteKeys];
+const textFields = ['story','storyReply','turnLog','name', 'audience', 'brandReferences', 'brandDetail', 'artReferences', 'direction', 'action', 'skill', 'url', 'lines', 'titles', 'family', ...paletteKeys];
 const validHex = color => /^#[0-9a-f]{6}$/i.test(color);
 const storageKey = 'vibe-brand-kit.draft.v1';
 const assets = [
@@ -108,9 +108,19 @@ const assignments = {
   motion:'Use my approved logo. Storyboard a 3 to 8 second logo animation with sound at 1920 × 1080 or larger, plus a distinct 1.5 to 4 second sting. Show the timing, movement and sound cue for each. Use audio I have permission to use. Give me an export checklist for the animation tool I choose.',
   edit:'Help me prepare a Vibe Video edit. Inspect the files in my exported folder, run the brand check for my chosen edit and explain the first missing item in plain English. Use the approved choices and ask before changing them. Show me a proof before a final render.'
 };
+function storyTranscript() {
+  const story = value('story');
+  try {
+    const turns = JSON.parse(value('turnLog'));
+    if (Array.isArray(turns) && turns.length && turns.map(t=>t.words).join('\n\n') === story) {
+      return turns.map(t=>t.prompt + '\n' + t.words).join('\n\n');
+    }
+  } catch { /* A free-form or revised story stands on its own. */ }
+  return story;
+}
 function makeBrief(b, missing, task) {
   const details = [
-    ['Brand', b.name], ['Audience and work',value('audience')], ['Logos and brands I like',value('brandReferences')], ['What catches my eye',value('brandDetail')], ['Art I come back to',value('artReferences')],
+    ['Interview notes',[storyTranscript(),value('storyReply')].filter(Boolean).join('\n\n')], ['Brand', b.name], ['Audience and work',value('audience')], ['Logos and brands I like',value('brandReferences')], ['What catches my eye',value('brandDetail')], ['Art I come back to',value('artReferences')],
     ['Art I picked', selectedArt().map(option => {
       const link = option.closest('.art-option').querySelector('a');
       return link.textContent + ' (' + link.href + ')';

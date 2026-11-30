@@ -12,13 +12,14 @@
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="builder.js"></script>
 <script defer src="spoken-answer.js"></script>
+<script defer src="story-threads.js"></script>
 <script defer src="interview.js"></script>
 </head>
 <body class="wash">
 <header class="mast"><div class="container"><a href="/"><img src="/assets/img/signature-white.png" alt="Eric Farewell home"></a><a href="/vibe-video/">Back to Vibe Video</a></div></header>
 <main class="container">
   <div class="intro"><span class="eyebrow">Vibe Video</span><h1>Brand Kit <em class="italic-gold">Builder</em></h1>
-  <p class="lede">Tell me a little about what you’re making. I’ll ask one question at a time and put your answers into a brief you can give a designer or use with your editing assistant.</p></div>
+  <p class="lede">Tell me a little about what you’re making. Start wherever the story starts for you. We can stay with a detail that matters or turn what you’ve said into a creative brief.</p></div>
   <noscript>Turn on JavaScript to build and download your kit in this browser.</noscript>
   <nav aria-label="Builder steps" id="steps"><button type="button" data-step="0" aria-current="step">Your brand</button><button type="button" data-step="1">Your files</button><button type="button" data-step="2">Your kit</button></nav>
   <div class="workspace">
@@ -32,7 +33,13 @@
             <span class="host-credit">With Eric Farewell</span>
           </div>
         </div>
+        <div id="conversation-notes" hidden>
+          <details><summary>What I’ve said so far</summary><p id="story-transcript"></p><button class="text-btn" id="revise-story" type="button">Edit my words</button></details>
+          <details id="suggested-details"><summary>Details to carry into my kit</summary><p>Keep the ones that fit. You can edit them in your brief.</p><div id="story-matches"></div></details>
+        </div>
         <p id="cue"></p>
+        <blockquote id="thread-quote" hidden></blockquote>
+        <div id="other-threads" hidden><details><summary>Something else is more interesting</summary><div id="thread-list"></div></details></div>
         <div id="speech-tools" hidden>
           <div class="response-options">
             <button id="speak-answer" type="button" class="btn btn-gold" aria-pressed="false">Speak my answer</button>
@@ -45,11 +52,15 @@
         <div id="answer"></div>
         <div class="buttons">
           <button type="button" class="btn btn-gold" id="continue">Continue</button>
+          <button type="button" class="btn btn-ghost" id="use-story" hidden>Make my brief</button>
           <button type="button" class="text-btn" id="previous">Back</button>
           <button type="button" class="text-btn" id="skip">Skip for now</button>
         </div>
       </section>
       <section class="panel" data-panel="0"><h2 tabindex="-1">What are you making?</h2>
+        <label>The story in your own words<textarea name="story" rows="4"></textarea></label>
+        <input type="hidden" name="turnLog">
+        <label hidden>Something to add<textarea name="storyReply" rows="3"></textarea></label>
         <label>Brand or show name<input name="name" autocomplete="organization" placeholder="The name you want on screen"></label>
         <label>Who is it for, and what do you make for them?<textarea name="audience" rows="2"></textarea></label>
         <label id="references">Which logos or brands do you keep coming back to?
@@ -103,7 +114,7 @@
         <div class="buttons"><button class="btn btn-gold" type="button" data-step="2">Review my kit</button></div>
       </section>
       <section class="panel" data-panel="2" hidden><h2 tabindex="-1">Take your kit with you.</h2>
-        <div id="recap" hidden><h3>Your answers</h3><dl id="answer-list"></dl><button class="text-btn" id="resume-interview" type="button">Continue the interview</button></div>
+        <div id="recap" hidden><h3>Your answers</h3><dl id="answer-list"></dl><button class="text-btn" id="resume-interview" type="button">Continue the interview</button> <button class="text-btn" id="return-story" type="button">Back to my story</button></div>
         <p id="readiness"></p><details id="checklist"><summary>See what the edit still needs</summary><ul id="missing"></ul></details>
         <label>What would you like help with?<select id="assignment"><option value="direction">Find a visual direction</option><option value="design">Make logos, colors and type</option><option value="motion">Make a logo animation and a short sting</option><option value="edit">Get the kit ready for an edit</option></select></label>
         <p>Copy this brief into your AI tool or give it to a designer. The download includes all four briefs, your brand settings and the files you chose.</p>

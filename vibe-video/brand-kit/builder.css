@@ -80,3 +80,21 @@ body.on-camera #interview{padding:0;border:0}
 
 body.on-camera #continue:disabled{display:none}
 #interview:has(#continue:enabled) #speak-answer[aria-pressed="false"]{background:transparent;border:1px solid var(--gold);color:var(--gold-bright)}
+
+.reflecting .interview-frame{min-height:0;background:var(--ink-2)}
+.reflecting #host-portrait{inset:17px auto auto 16px;width:54px;height:54px;border-radius:50%;mask-image:none;object-position:50% 38%}
+.reflecting .interview-frame::before{display:none}
+.reflecting .film-copy{max-width:75ch;padding:18px 20px 20px 86px}
+.reflecting .film-copy #topic{margin-bottom:6px}
+.reflecting .film-copy #question{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.18;margin-bottom:6px}
+#conversation-notes{display:flex;gap:12px 26px;flex-wrap:wrap;align-items:flex-start;margin:14px 0;max-width:76ch}
+#conversation-notes details[open]{width:100%}
+#conversation-notes summary,#other-threads summary{color:var(--gold-bright);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#story-transcript{white-space:pre-wrap;overflow-wrap:anywhere}
+#story-matches label{display:flex;align-items:baseline;gap:10px;margin:8px 0;font-weight:400}
+#story-matches input{width:auto;flex:none}
+#story-matches strong{display:block}
+#thread-quote{padding:4px 0 4px 16px;border-left:2px solid var(--gold);margin:5px 0 12px;max-width:68ch;overflow-wrap:anywhere}
+.reflecting #cue{margin-bottom:0;font-size:.9rem;color:var(--muted)}
+#thread-list{display:flex;flex-wrap:wrap;gap:8px 18px;padding:8px 0}
+#return-story{margin-left:10px}

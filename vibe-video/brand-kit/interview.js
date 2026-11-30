@@ -10,6 +10,8 @@
     motion: 'Logo animations'
   };
   const questions = {
+    story: ['Your story', 'Tell me what you’re making.', 'Imagine we’ve just sat down for coffee. Tell me how this started, who you have in mind, or what you can already picture. Start wherever you like.'],
+    storyReply: ['Stay with that', 'What else comes to mind?', ''],
     audience: ['Your audience', 'Who are you making this for?', 'Picture one person who’d be glad you made this. Tell me a little about them and what you’re making for them.'],
     name: ['Brand name', 'What do you call it?', 'Give me the name you’d want someone to see on screen. A working name is fine.'],
     skill: ['First edit', 'What would you like to make first?'],
@@ -37,12 +39,14 @@
   const core = ['audience','name','skill','brandReferences','brandDetail','artReferences','direction','action','materials'];
   const followups = {logos:['logo','logo_dark'], palette:paletteKeys, fonts:['caption','family','heading','body'], people:['titles'], end:['url','lines'], motion:['splash','sting']};
   const positionKey = storageKey + '.interview';
-  let state = {mode:'interview', current:'audience', groups:[], panel:'0', editing:false};
+  let state = {mode:'interview', current:'story', groups:[], panel:'0', editing:false};
   try {
     const saved = JSON.parse(localStorage.getItem(positionKey));
     if (saved && Array.isArray(saved.groups)) state = {...state, ...saved, groups:saved.groups.filter(g=>Object.hasOwn(groups,g))};
   } catch { /* Text fields still work when browser storage is unavailable. */ }
   if (!['0','1','2'].includes(state.panel)) state.panel = '0';
+  if (!state.storyVersion && state.mode==='interview' && core.includes(state.current) && state.current!=='materials') state.current='story';
+  state.storyVersion = 1;
   const anchors = [];
   function savePosition() {
     try {localStorage.setItem(positionKey, JSON.stringify(state));} catch { /* Navigation also works in memory. */ }
@@ -77,7 +81,115 @@
     savePosition();
     render(focus);
   }
+  function storyMode() { return ['story','storyReply'].includes(state.current); }
+  function addReply() {
+    // Finish pending speech before reading the controls.
+    spokenAnswer.leave();
+    const reply = value('storyReply');
+    if (!reply) return;
+    const before = value('story');
+    let turns;
+    try { turns = JSON.parse(value('turnLog')); } catch { turns = []; }
+    if (!Array.isArray(turns) || turns.map(t=>t.words).join('\n\n') !== before) {
+      turns = before ? [{prompt:questions.story[1],words:before}] : [];
+    }
+    const asked = state.replyPrompt || questions.storyReply[1];
+    turns.push({prompt:asked, words:reply});
+    field('turnLog').value = JSON.stringify(turns);
+    field('story').value = [value('story'),reply].filter(Boolean).join('\n\n');
+    field('storyReply').value = '';
+    field('story').dispatchEvent(new Event('input',{bubbles:true}));
+    state.discussed = [...new Set([...(state.discussed || []),state.thread])];
+    delete state.thread;
+  }
+  function storyNotes() {
+    return storyThreads.read(value('story'));
+  }
+  function useStory() {
+    addReply();
+    const notes = storyNotes().filter(n=>n.value);
+    const applied = state.applied || {};
+    for (const [key,prior] of Object.entries(applied).filter(([key])=>textFields.includes(key))) {
+      if (value(key) === prior && !notes.some(n=>n.key===key && !state.omit?.includes(key))) field(key).value = '';
+    }
+    const accepted = {};
+    for (const note of notes) {
+      if (state.omit?.includes(note.key)) continue;
+      if (!value(note.key) || value(note.key) === applied[note.key]) {
+        field(note.key).value = note.value;
+        accepted[note.key] = note.value;
+      }
+    }
+    state.applied = accepted;
+    field('story').dispatchEvent(new Event('input',{bubbles:true}));
+    delete state.resumeAt;
+    go('review');
+  }
+  function prepareConversation() {
+    const notes = storyNotes();
+    const suggested = byId('story-matches');
+    suggested.replaceChildren();
+    for (const note of notes.filter(n=>n.value && (!value(n.key) || value(n.key)===state.applied?.[n.key]))) {
+      const label = document.createElement('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = !state.omit?.includes(note.key);
+      check.addEventListener('change',()=>{
+        state.omit = [...(state.omit || []).filter(k=>k!==note.key), ...(check.checked ? [] : [note.key])];
+        savePosition();
+      });
+      const descriptor = document.createElement('strong');
+      descriptor.textContent = note.label;
+      const preview = document.createElement('span');
+      preview.append(descriptor, note.key==='skill' ? names[note.value] : note.value);
+      label.append(check,preview);
+      suggested.append(label);
+    }
+    byId('suggested-details').hidden = !suggested.children.length;
+    byId('story-transcript').textContent = storyTranscript();
+    const id = n=>n.key+'|'+n.line;
+    const open = {key:'open',topic:'Anything else',question:'What would you want me to know before I put this together?',line:''};
+    const seen = state.discussed || [];
+    const latest = value('story').split('\n\n').at(-1);
+    const chosen = [...notes,open].find(n=>id(n)===state.thread)
+      || (seen.length >= 2 ? open : null)
+      || notes.find(n=>latest.includes(n.line) && !seen.includes(id(n)))
+      || notes.find(n=>!seen.includes(id(n))) || open;
+    function pick(note) {
+      state.thread = id(note);
+      byId('topic').textContent = note.topic;
+      byId('question').textContent = note.question;
+      const quote = byId('thread-quote');
+      const excerpt = note.line.length > 230 ? note.line.slice(0,227).replace(/\s+\S*$/,'')+'…' : note.line;
+      quote.textContent = excerpt ? '“'+excerpt+'”' : '';
+      quote.hidden = !excerpt;
+      state.replyPrompt = (excerpt ? '“'+excerpt+'” ' : '') + note.question;
+      byId('cue').textContent = excerpt ? 'You said' : '';
+    }
+    pick(chosen);
+    savePosition();
+    const list = byId('thread-list');
+    list.replaceChildren();
+    for (const note of [...notes,open].filter(n=>id(n)!==id(chosen))) {
+      const link = button(note.topic,()=>{
+        // Keep a pending reply paired with the prompt that elicited it.
+        if (value('storyReply')) addReply();
+        state.thread = id(note);
+        byId('other-threads').querySelector('details').open = false;
+        savePosition();
+        render(true);
+      });
+      link.className = 'text-btn';
+      list.append(link);
+    }
+    byId('other-threads').hidden = !list.children.length;
+  }
   function advance() {
+    if (storyMode()) {
+      if (state.current === 'storyReply') addReply();
+      go('storyReply');
+      return;
+    }
     const path = sequence();
     go(state.editing ? 'review' : path[path.indexOf(state.current) + 1] || 'review');
   }
@@ -123,17 +235,19 @@
     if (state.mode !== 'interview' || key === 'review') return;
     const input = field(key);
     const answered = key === 'artReferences' && selectedArt().length || input?.value.trim();
-    byId('skip').hidden = key === 'materials' || key === 'skill' || Boolean(answered) || state.editing;
+    byId('skip').hidden = storyMode() || key === 'materials' || key === 'skill' || Boolean(answered) || state.editing;
     byId('continue').hidden = key === 'skill';
-    byId('continue').disabled = !byId('skip').hidden;
+    byId('continue').disabled = storyMode() ? !answered : !byId('skip').hidden;
     let next = state.editing ? 'Save and review' : 'Continue';
     if (key === 'materials') next = state.groups.some(groupAvailable) ? 'Add my materials' : 'Make my brief';
+    if (storyMode()) next = key==='story' ? 'Let’s talk about that' : 'Add my reply';
+    byId('use-story').hidden = !storyMode() || !(value('story') || value('storyReply'));
     byId('continue').textContent = next;
   }
   function recap() {
     const list = byId('answer-list');
     list.replaceChildren();
-    for (const key of [...core.filter(k=>k !== 'materials'), ...Object.values(followups).flat()]) {
+    for (const key of ['story',...core.filter(k=>k !== 'materials'), ...Object.values(followups).flat()]) {
       const control = field(key);
       let answer = control.type === 'file' ? file(key)?.name : value(key);
       if (key === 'skill' && answer) answer = field('skill').selectedOptions[0]?.textContent;
@@ -145,7 +259,7 @@
       const detail = document.createElement('dd');
       detail.textContent = answer;
       const edit = button('Edit', () => {
-        state.editing = true;
+        state.editing = key !== 'story';
         go(key);
       });
       edit.className = 'text-btn';
@@ -163,7 +277,13 @@
     document.body.classList.toggle('on-camera', interviewing && !review);
     byId('mode-switch').hidden = false;
     byId('mode-switch').textContent = interviewing ? 'Open the full form' : 'Return to the interview';
-    byId('review-now').hidden = !interviewing || review;
+    const reflecting = interviewing && state.current === 'storyReply';
+    document.body.classList.toggle('reflecting',reflecting);
+    byId('conversation-notes').hidden = !reflecting;
+    byId('other-threads').hidden = true;
+    byId('thread-quote').hidden = true;
+    byId('use-story').hidden = true;
+    byId('review-now').hidden = !interviewing || review || storyMode();
     byId('steps').hidden = interviewing;
     document.querySelector('.workspace aside').hidden = interviewing;
     byId('interview').hidden = !interviewing || review;
@@ -178,13 +298,14 @@
       showPanel(review ? '2' : state.panel, focus);
       return;
     }
-    if (!Object.hasOwn(questions,state.current)) state.current = 'audience';
+    if (!Object.hasOwn(questions,state.current)) state.current = 'story';
     const key = state.current;
     document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=true;});
     const [topic,question,hint] = questions[key];
     byId('topic').textContent = topic;
     byId('question').textContent = question;
     byId('cue').textContent = hint || '';
+    if (key === 'storyReply') prepareConversation();
     if (key === 'skill' && value('name')) byId('question').textContent = 'What would you like to make first for ' + value('name') + '?';
     if (key === 'brandDetail' && value('brandReferences').length < 45 && !value('brandReferences').includes('/')) {
       byId('question').textContent = 'What catches your eye about ' + value('brandReferences').replace(/[.!?]+$/,'') + '?';
@@ -202,7 +323,7 @@
         control.setAttribute('aria-labelledby','question');
         control.setAttribute('aria-describedby','cue');
       }
-      if (key === 'artReferences') useControl(byId('explore-art'));
+      if (key === 'artReferences' || key === 'storyReply') useControl(byId('explore-art'));
     }
     const heading = byId('question');
     const words = heading.textContent.split(/\s+/);
@@ -219,13 +340,16 @@
         heading.append(span,' ');
       }
     } else heading.removeAttribute('aria-label');
-    if (['audience','name','brandReferences','brandDetail','artReferences','direction','action','lines','family'].includes(key)) {
+    if (['story','storyReply','audience','name','brandReferences','brandDetail','artReferences','direction','action','lines','family'].includes(key)) {
       spokenAnswer.offer(field(key));
     }
-    byId('previous').hidden = key === 'audience' && !state.editing;
+    byId('previous').hidden = storyMode() || (key === 'audience' && !state.editing);
     updateButtons();
     if (focus) byId('question').focus();
   }
+  byId('use-story').addEventListener('click',useStory);
+  byId('revise-story').addEventListener('click',()=>{ addReply(); go('story'); });
+  byId('return-story').addEventListener('click',()=>go(value('story') ? 'storyReply' : 'story'));
   byId('continue').addEventListener('click', advance);
   byId('skip').addEventListener('click', advance);
   byId('previous').addEventListener('click', () => {
@@ -243,7 +367,7 @@
   });
   byId('mode-switch').addEventListener('click',()=>{
     if (state.mode === 'interview') {
-      state.panel = state.current === 'review' ? '2' : core.includes(state.current) ? '0' : '1';
+      state.panel = state.current === 'review' ? '2' : (storyMode() || core.includes(state.current)) ? '0' : '1';
       state.mode = 'form';
     } else {
       state.mode = 'interview';
