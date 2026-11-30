@@ -88,6 +88,7 @@ function brand() {
 }
 function pending(b) {
   const list = [];
+  if (!value('skill')) list.push('Choose the kind of video you want to make first.');
   if (!b.name || b.name === 'Your Brand') list.push('Enter your brand or show name.');
   if (!b.url || /yourbrand/i.test(b.url)) list.push('Add your web address.');
   for (const key of paletteKeys) if (!validHex(b.colors[key])) list.push('Choose your ' + key + ' color.');
@@ -152,7 +153,10 @@ function refresh() {
     legibility.textContent = 'Text contrast ' + ratio.toFixed(1) + ' to 1.' + (ratio < 4.5 ? ' Try a lighter or darker text color and compare.' : '');
   }
   const checklist = pending(b);
-  byId('readiness').textContent = checklist.length ? 'You can download a draft now. For '+names[value('skill')]+', these items still need attention.' : 'Your files are gathered. Unzip your kit and have your assistant check the files before rendering.';
+  const firstUse = names[value('skill')];
+  byId('readiness').textContent = checklist.length
+    ? 'You can download a draft now.' + (firstUse ? ' For '+firstUse+', these items still need attention.' : ' You can choose your first video later.')
+    : 'Your files are gathered. Unzip your kit and have your assistant check the files before rendering.';
   byId('checklist').hidden = checklist.length === 0;
   byId('missing').replaceChildren(...checklist.map(m=>{const li=document.createElement('li');li.textContent=m;return li;}));
   byId('brief').value = makeBrief(b,checklist,byId('assignment').value);
@@ -224,7 +228,7 @@ byId('export').addEventListener('click',async () => {
   try {
     const b = brand();
     const checklist = pending(b);
-    const skill = value('skill');
+    const skill = value('skill') || 'all';
     const zip = new JSZip();
     const folder = zip.folder('Brand Pack');
     folder.file('brand.json',JSON.stringify(b,null,2)+'\n');

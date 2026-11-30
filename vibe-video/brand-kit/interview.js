@@ -136,7 +136,7 @@
     for (const key of [...core.filter(k=>k !== 'materials'), ...Object.values(followups).flat()]) {
       const control = field(key);
       let answer = control.type === 'file' ? file(key)?.name : value(key);
-      if (key === 'skill') answer = field('skill').selectedOptions[0]?.textContent;
+      if (key === 'skill' && answer) answer = field('skill').selectedOptions[0]?.textContent;
       if (key === 'artReferences') answer = [answer, ...selectedArt().map(o=>o.closest('.art-option').querySelector('a').textContent)].filter(Boolean).join('\n');
       if (!answer) continue;
       const row = document.createElement('div');
