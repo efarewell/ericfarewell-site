@@ -10,7 +10,7 @@
     motion: 'Logo animations'
   };
   const questions = {
-    story: ['Your story', 'Tell me what you’re making.', 'Imagine we’ve just sat down for coffee. Tell me how this started, who you have in mind, or what you can already picture. Start wherever you like.'],
+    story: ['Your story', 'When did you first think, “I want to make this”?', 'Take me into that moment. If the idea is still taking shape, tell me what’s on your mind today.'],
     storyReply: ['Stay with that', 'What else comes to mind?', ''],
     audience: ['Your audience', 'Who are you making this for?', 'Picture one person who’d be glad you made this. Tell me a little about them and what you’re making for them.'],
     name: ['Brand name', 'What do you call it?', 'Give me the name you’d want someone to see on screen. A working name is fine.'],
@@ -99,7 +99,7 @@
     field('story').value = [value('story'),reply].filter(Boolean).join('\n\n');
     field('storyReply').value = '';
     field('story').dispatchEvent(new Event('input',{bubbles:true}));
-    state.discussed = [...new Set([...(state.discussed || []),state.thread])];
+    state.discussed = [...(state.discussed || []), state.thread];
     delete state.thread;
   }
   function storyNotes() {
@@ -151,16 +151,15 @@
     const open = {key:'open',topic:'Anything else',question:'What would you want me to know before I put this together?',line:''};
     const seen = state.discussed || [];
     const latest = value('story').split('\n\n').at(-1);
-    // A short personal reply can matter more than an older, easily classified phrase.
-    const candidates = [...notes];
-    if (seen.length && latest && !notes.some(n=>latest.includes(n.line))) {
-      candidates.unshift({key:'recent',topic:'What stays with you',line:latest,
-        question:'What part of that would you want somebody to recognize in the finished piece?'});
-    }
-    const latestFirst = candidates.find(n=>latest.includes(n.line) && !seen.includes(id(n)));
-    const readyToWrap = seen.length >= 2 || /^(?:yes|no|exactly|that.s (?:it|right)|I don.t know)[.! ]*$/i.test(latest);
+    const asked = seen.filter(key=>typeof key==='string').map(key=>key.split('|')[0]);
+    const response = storyThreads.follow(latest, asked.at(-1), asked);
+    const candidates = response ? [response,...notes] : notes;
+    const reference = {key:'reference',topic:'A brand or a piece of art',line:'',
+      question:'Think of a logo you can draw from memory, or a picture you’ve kept for years. What about it stayed with you?'};
+    if (!notes.some(n=>['brandReferences','artReferences'].includes(n.key))) candidates.push(reference);
+    const fresh = notes.find(n=>latest.includes(n.line) && !asked.includes(n.key));
     const chosen = [...candidates,open].find(n=>id(n)===state.thread)
-      || (readyToWrap ? open : latestFirst) || open;
+      || response || fresh || open;
     function pick(note) {
       state.thread = id(note);
       byId('topic').textContent = note.topic;
@@ -176,7 +175,7 @@
     savePosition();
     const list = byId('thread-list');
     list.replaceChildren();
-    for (const note of [...candidates,open].filter(n=>id(n)!==id(chosen))) {
+    for (const note of [...candidates,open].filter(n=>id(n)!==id(chosen) && n.topic!==chosen.topic)) {
       const link = button(note.topic,()=>{
         // Keep a pending reply paired with the prompt that elicited it.
         if (value('storyReply')) addReply();
@@ -192,7 +191,16 @@
   }
   function advance() {
     if (storyMode()) {
-      if (state.current === 'storyReply') addReply();
+      if (state.current === 'storyReply') {
+        spokenAnswer.leave();
+        const pending = value('storyReply');
+        if (storyThreads.follow(pending, '', [])?.key === 'finish') {
+          field('storyReply').value = '';
+          useStory();
+          return;
+        }
+        addReply();
+      } else { delete state.thread; state.discussed = []; }
       go('storyReply');
       return;
     }
