@@ -150,9 +150,18 @@
     const id = n=>n.key+'|'+n.line;
     const open = {key:'open',topic:'Anything else',question:'What would you want me to know before I put this together?',line:''};
     const seen = state.discussed || [];
-    const latest = value('story').split('\n\n').at(-1);
+    const story = value('story');
+    let latest = story;
+    try {
+      const turns = JSON.parse(value('turnLog'));
+      if (Array.isArray(turns) && turns.length && turns.map(t=>t.words).join('\n\n')===story) {
+        latest = turns.at(-1).words;
+      }
+    } catch { /* A new or manually edited story is a single answer. */ }
     const asked = seen.filter(key=>typeof key==='string').map(key=>key.split('|')[0]);
-    const response = storyThreads.follow(latest, asked.at(-1), asked);
+    const imageTurn = seen.at(-2);
+    const imageLine = typeof imageTurn==='string' && imageTurn.startsWith('image|') ? imageTurn.slice(6) : '';
+    const response = storyThreads.follow(latest, asked.at(-1), asked, imageLine);
     const candidates = response ? [response,...notes] : [...notes];
     const reference = {key:'reference',topic:'A brand or a piece of art',line:'',
       question:'Think of a logo you can draw from memory, or a picture you’ve kept for years. What about it stayed with you?'};
@@ -169,7 +178,7 @@
       quote.textContent = excerpt ? '“'+excerpt+'”' : '';
       quote.hidden = !excerpt;
       state.replyPrompt = (excerpt ? '“'+excerpt+'” ' : '') + note.question;
-      byId('cue').textContent = '';
+      byId('cue').textContent = note.key==='permission' ? 'Say yes, pass, or tell me how you see it.' : '';
     }
     pick(chosen);
     savePosition();
