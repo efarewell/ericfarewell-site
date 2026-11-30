@@ -153,7 +153,7 @@
     const latest = value('story').split('\n\n').at(-1);
     const asked = seen.filter(key=>typeof key==='string').map(key=>key.split('|')[0]);
     const response = storyThreads.follow(latest, asked.at(-1), asked);
-    const candidates = response ? [response,...notes] : notes;
+    const candidates = response ? [response,...notes] : [...notes];
     const reference = {key:'reference',topic:'A brand or a piece of art',line:'',
       question:'Think of a logo you can draw from memory, or a picture you’ve kept for years. What about it stayed with you?'};
     if (!notes.some(n=>['brandReferences','artReferences'].includes(n.key))) candidates.push(reference);
