@@ -98,3 +98,7 @@ body.on-camera #continue:disabled{display:none}
 .reflecting #cue{margin-bottom:0;font-size:.9rem;color:var(--muted)}
 #thread-list{display:flex;flex-wrap:wrap;gap:8px 18px;padding:8px 0}
 #return-story{margin-left:10px}
+
+.reflecting #thread-quote{margin:0 0 14px auto;padding:12px 16px;border:1px solid var(--hairline-gold);border-radius:12px 12px 2px 12px;background:var(--ink-2);max-width:min(90%,66ch);width:fit-content}
+.reflecting #thread-quote::before{content:"Your words";display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px}
+#conversation-notes,#other-threads{font-size:.94rem}

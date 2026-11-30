@@ -151,10 +151,16 @@
     const open = {key:'open',topic:'Anything else',question:'What would you want me to know before I put this together?',line:''};
     const seen = state.discussed || [];
     const latest = value('story').split('\n\n').at(-1);
-    const chosen = [...notes,open].find(n=>id(n)===state.thread)
-      || (seen.length >= 2 ? open : null)
-      || notes.find(n=>latest.includes(n.line) && !seen.includes(id(n)))
-      || notes.find(n=>!seen.includes(id(n))) || open;
+    // A short personal reply can matter more than an older, easily classified phrase.
+    const candidates = [...notes];
+    if (seen.length && latest && !notes.some(n=>latest.includes(n.line))) {
+      candidates.unshift({key:'recent',topic:'What stays with you',line:latest,
+        question:'What part of that would you want somebody to recognize in the finished piece?'});
+    }
+    const latestFirst = candidates.find(n=>latest.includes(n.line) && !seen.includes(id(n)));
+    const readyToWrap = seen.length >= 2 || /^(?:yes|no|exactly|that.s (?:it|right)|I don.t know)[.! ]*$/i.test(latest);
+    const chosen = [...candidates,open].find(n=>id(n)===state.thread)
+      || (readyToWrap ? open : latestFirst) || open;
     function pick(note) {
       state.thread = id(note);
       byId('topic').textContent = note.topic;
@@ -164,13 +170,13 @@
       quote.textContent = excerpt ? '“'+excerpt+'”' : '';
       quote.hidden = !excerpt;
       state.replyPrompt = (excerpt ? '“'+excerpt+'” ' : '') + note.question;
-      byId('cue').textContent = excerpt ? 'You said' : '';
+      byId('cue').textContent = '';
     }
     pick(chosen);
     savePosition();
     const list = byId('thread-list');
     list.replaceChildren();
-    for (const note of [...notes,open].filter(n=>id(n)!==id(chosen))) {
+    for (const note of [...candidates,open].filter(n=>id(n)!==id(chosen))) {
       const link = button(note.topic,()=>{
         // Keep a pending reply paired with the prompt that elicited it.
         if (value('storyReply')) addReply();

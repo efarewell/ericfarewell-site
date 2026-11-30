@@ -25,6 +25,7 @@
   <div class="workspace">
     <form id="builder">
       <section id="interview" class="panel" hidden aria-labelledby="question">
+        <blockquote id="thread-quote" hidden></blockquote>
         <div class="interview-frame">
           <img id="host-portrait" src="/assets/img/eric-portrait-dock.jpg" alt="" width="1100" height="1466">
           <div class="film-copy">
@@ -33,13 +34,7 @@
             <span class="host-credit">With Eric Farewell</span>
           </div>
         </div>
-        <div id="conversation-notes" hidden>
-          <details><summary>What I’ve said so far</summary><p id="story-transcript"></p><button class="text-btn" id="revise-story" type="button">Edit my words</button></details>
-          <details id="suggested-details"><summary>Details to carry into my kit</summary><p>Keep the ones that fit. You can edit them in your brief.</p><div id="story-matches"></div></details>
-        </div>
         <p id="cue"></p>
-        <blockquote id="thread-quote" hidden></blockquote>
-        <div id="other-threads" hidden><details><summary>Something else is more interesting</summary><div id="thread-list"></div></details></div>
         <div id="speech-tools" hidden>
           <div class="response-options">
             <button id="speak-answer" type="button" class="btn btn-gold" aria-pressed="false">Speak my answer</button>
@@ -55,6 +50,11 @@
           <button type="button" class="btn btn-ghost" id="use-story" hidden>Make my brief</button>
           <button type="button" class="text-btn" id="previous">Back</button>
           <button type="button" class="text-btn" id="skip">Skip for now</button>
+        </div>
+        <div id="other-threads" hidden><details><summary>Take this in another direction</summary><div id="thread-list"></div></details></div>
+        <div id="conversation-notes" hidden>
+          <details><summary>What I’ve said so far</summary><p id="story-transcript"></p><button class="text-btn" id="revise-story" type="button">Edit my words</button></details>
+          <details id="suggested-details"><summary>Details to carry into my kit</summary><p>Keep the ones that fit. You can edit them in your brief.</p><div id="story-matches"></div></details>
         </div>
       </section>
       <section class="panel" data-panel="0"><h2 tabindex="-1">What are you making?</h2>
