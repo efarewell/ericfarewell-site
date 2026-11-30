@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Brand Kit Builder | Vibe Video</title>
+<meta name="description" content="Gather your brand files, write a brief for your designer or AI assistant, and build a brand folder for Vibe Video.">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="builder.css">
+<script defer src="vendor/jszip.min.js"></script>
+<script defer src="builder.js"></script>
+</head>
+<body class="wash">
+<header class="mast"><div class="container"><a href="/"><img src="/assets/img/signature-white.png" alt="Eric Farewell home"></a><a href="/vibe-video/">Back to Vibe Video</a></div></header>
+<main class="container">
+  <div class="intro"><span class="eyebrow">Vibe Video</span><h1>Brand Kit <em class="italic-gold">Builder</em></h1>
+  <p class="lede">What should someone recognize as yours before they hear you speak? Start with what you know. Bring your files, or take a brief to the person or tool helping you make them.</p></div>
+  <noscript>Turn on JavaScript to build and download your kit in this browser.</noscript>
+  <nav aria-label="Builder steps" id="steps"><button type="button" data-step="0" aria-current="step">Your brand</button><button type="button" data-step="1">Your files</button><button type="button" data-step="2">Your kit</button></nav>
+  <div class="workspace">
+    <form id="builder">
+      <section class="panel" data-panel="0"><h2 tabindex="-1">What are you making?</h2>
+        <label>Brand or show name<input name="name" autocomplete="organization" placeholder="The name you want on screen"></label>
+        <label>Who is it for, and what do you make for them?<textarea name="audience" rows="2"></textarea></label>
+        <label>What should it feel like?<textarea name="direction" rows="2" placeholder="A few words, a reference you like, or something you want to avoid"></textarea></label>
+        <label>What do you want someone to do after watching?<input name="action" placeholder="Listen to the next episode, for example"></label>
+        <label>Where will you use the kit first?<select name="skill"><option value="reel">A vertical reel</option><option value="longform">A podcast episode</option><option value="testimonial">An event testimonial</option><option value="all">All three</option></select></label>
+        <div class="buttons"><button class="btn btn-gold" type="button" data-step="1">Add my files</button><button class="text-btn" type="button" data-step="2">I need help making them</button></div>
+      </section>
+      <section class="panel" data-panel="1" hidden><h2 tabindex="-1">Give it your look.</h2>
+        <p>Use files you have permission to use. Leave anything you still need blank.</p>
+        <label>Website for the end card<input name="url" placeholder="your site address"></label>
+        <label>End card message <small>Up to three lines, optional</small><textarea name="lines" rows="3"></textarea></label>
+        <div class="palette" id="palette"></div>
+        <div id="logos"></div>
+        <label>Caption font family<input name="family" placeholder="The name shown in your font menu"></label>
+        <div id="fonts"></div>
+        <label data-for="titles">Names and roles <small>One person per line, with a | between their name and role</small><textarea name="titles" rows="2" placeholder="Full name | Host"></textarea></label>
+        <div id="motion" data-for="motion"></div>
+        <div class="buttons"><button class="btn btn-gold" type="button" data-step="2">Review my kit</button></div>
+      </section>
+      <section class="panel" data-panel="2" hidden><h2 tabindex="-1">Take your kit with you.</h2>
+        <p id="readiness"></p><ul id="missing"></ul>
+        <label>What would you like help with?<select id="assignment"><option value="direction">Find a visual direction</option><option value="design">Make logos, colors and type</option><option value="motion">Make a logo animation and a short sting</option><option value="edit">Get the kit ready for an edit</option></select></label>
+        <p>Copy this brief into your AI tool or give it to a designer. The download includes all four briefs, your brand settings and the files you chose.</p>
+        <textarea id="brief" aria-label="Your creative brief" readonly rows="6"></textarea>
+        <div class="buttons"><button class="btn btn-ghost" id="copy" type="button">Copy brief</button><button type="button" class="btn btn-gold" id="export">Download my kit</button></div>
+        <p role="status" id="result"></p>
+      </section>
+    </form>
+    <aside><h2>End card study</h2><div id="card"><img id="mark" alt="" hidden><strong id="card-name">Your brand name</strong><span id="card-lines"></span><span id="card-url"></span></div><p id="legibility"></p>
+      <p id="storage">Your files stay on this device. This browser saves your text. Choose the files again if you reload.</p>
+    </aside>
+  </div>
+</main>
+</body></html>

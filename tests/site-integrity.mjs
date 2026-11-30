@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
-const htmlFiles = readdirSync(root).filter((name) => name.endsWith('.html')).concat('vibe-video/index.html');
+const htmlFiles = readdirSync(root).filter((name) => name.endsWith('.html')).concat('vibe-video/index.html', 'vibe-video/brand-kit/index.html');
 const routes = JSON.parse(readFileSync(join(root, '_routes.json'), 'utf8'));
 const redirectLines = readFileSync(join(root, '_redirects'), 'utf8')
   .split('\n')
