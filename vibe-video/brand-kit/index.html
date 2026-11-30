@@ -24,7 +24,39 @@
       <section class="panel" data-panel="0"><h2 tabindex="-1">What are you making?</h2>
         <label>Brand or show name<input name="name" autocomplete="organization" placeholder="The name you want on screen"></label>
         <label>Who is it for, and what do you make for them?<textarea name="audience" rows="2"></textarea></label>
-        <label>What should it feel like?<textarea name="direction" rows="2" placeholder="A few words, a reference you like, or something you want to avoid"></textarea></label>
+        <label id="references">Which logos or brands do you keep coming back to?
+          <small>A name or link is enough. Beside each one, tell me what you’d keep. Maybe it’s the lettering on a coffee bag or how much space a brand leaves around its logo.</small>
+          <textarea name="brandReferences" rows="2" placeholder="I like … because …"></textarea>
+        </label>
+        <label>What art do you find yourself saving?
+          <small>A record sleeve, a photograph, a painting, a hand-painted sign. Drop in a name or link and the detail that made you stop.</small>
+          <textarea name="artReferences" rows="2"></textarea>
+        </label>
+        <details class="art-exercise" id="explore-art"><summary>Help me find what I like</summary>
+          <p>Which of these would you hang on your wall? Pick any that hold your eye. Then look again and see if you can name what drew you in.</p>
+          <fieldset class="art-grid"><legend>Art from the Art Institute of Chicago</legend>
+            <div class="art-option">
+              <label><img src="references/wave.jpg" loading="lazy" alt="A curling blue wave breaks into fine, clawlike lines above the boats." width="400" height="274"><span><input type="checkbox" name="artPick" value="wave"> Flowing lines</span></label>
+              <a href="https://www.artic.edu/artworks/24645">The Great Wave, Hokusai</a>
+            </div>
+            <div class="art-option">
+              <label><img src="references/lozenge.jpg" loading="lazy" alt="Straight black lines and small blocks of primary color cross a white diamond." width="400" height="400"><span><input type="checkbox" name="artPick" value="lozenge"> Shape and space</span></label>
+              <a href="https://www.artic.edu/artworks/109819">Lozenge Composition, Mondrian</a>
+            </div>
+            <div class="art-option">
+              <label><img src="references/poster.jpg" loading="lazy" alt="Sweeping black silhouettes sit beneath hand-drawn lettering on a gold poster." width="400" height="532"><span><input type="checkbox" name="artPick" value="poster"> Lettering and silhouette</span></label>
+              <a href="https://www.artic.edu/artworks/67166">Divan Japonais, Toulouse-Lautrec</a>
+            </div>
+            <div class="art-option">
+              <label><img src="references/wheat.jpg" loading="lazy" alt="Loose strokes of warm and cool color catch the light on two stacks of wheat." width="400" height="236"><span><input type="checkbox" name="artPick" value="wheat"> Light and texture</span></label>
+              <a href="https://www.artic.edu/artworks/64818">Stacks of Wheat (End of Summer), Monet</a>
+            </div>
+          </fieldset>
+        </details>
+        <label>What would feel like you?
+          <small>Think about the references you picked. What would you bring into your own brand? What would you leave behind?</small>
+          <textarea name="direction" rows="2" placeholder="I love the rough lettering. I’d use it with quieter colors."></textarea>
+        </label>
         <label>What do you want someone to do after watching?<input name="action" placeholder="Listen to the next episode, for example"></label>
         <label>Where will you use the kit first?<select name="skill"><option value="reel">A vertical reel</option><option value="longform">A podcast episode</option><option value="testimonial">An event testimonial</option><option value="all">All three</option></select></label>
         <div class="buttons"><button class="btn btn-gold" type="button" data-step="1">Add my files</button><button class="text-btn" type="button" data-step="2">I need help making them</button></div>
