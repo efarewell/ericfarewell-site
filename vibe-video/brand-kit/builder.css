@@ -20,3 +20,25 @@ input,textarea,select{display:block;width:100%;border:1px solid #506665;border-r
 .art-option input{width:1em;height:1em;margin:0;accent-color:var(--gold);flex:none}
 .art-option a{display:inline-block;margin-top:3px;font-size:.8rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:420px){.art-grid{gap:12px 8px}.art-option span{align-items:baseline;font-size:.82rem}}
+
+.mode-tools{border-top:1px solid var(--hairline-gold);padding:14px 0 40px}
+body.interview-mode .intro{max-width:720px}
+body.interview-mode .workspace{display:block;padding:0 0 24px}
+body.interview-mode form{max-width:740px}
+#interview{border-top:1px solid var(--hairline-gold);padding:24px 0 0}
+#question{margin-bottom:.4em;overflow-wrap:anywhere}
+#cue{max-width:60ch}
+#answer textarea{min-height:90px}
+#answer .choices{display:flex;gap:10px;flex-wrap:wrap}
+#answer .choices button,#answer .choices label{display:inline-flex;align-items:center;gap:9px;margin:0;padding:10px 15px;border:1px solid #607a78;border-radius:8px;color:var(--ivory);background:var(--ink-2);font:inherit;cursor:pointer}
+#answer .choices button[aria-pressed="true"],#answer .choices label:has(:checked){border-color:var(--gold-bright)}
+#answer .choices input{width:1em;height:1em;margin:0;accent-color:var(--gold)}
+#recap{margin:18px 0 22px}
+#answer-list>div{display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,3fr) auto;gap:14px;padding:8px 0;border-bottom:1px solid var(--hairline-gold);align-items:baseline}
+#answer-list dt{color:var(--muted)}
+#answer-list dd{white-space:pre-line;overflow-wrap:anywhere}
+#checklist{margin:12px 0 24px}#checklist summary{cursor:pointer;color:var(--gold-bright)}
+#checklist ul{margin-top:10px}
+@media(max-width:500px){body.interview-mode .intro{padding-block:24px 16px}body.interview-mode .intro h1{font-size:2.9rem}#answer-list>div{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}#answer-list dd{grid-row:2}#answer-list button{grid-column:2;grid-row:1}}
+
+#continue:disabled{opacity:.5;cursor:default}#answer .swatch{max-width:220px}.mode-tools{display:flex;gap:20px;flex-wrap:wrap}#resume-interview{margin-top:12px}

@@ -11,16 +11,28 @@
 <link rel="stylesheet" href="builder.css">
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="builder.js"></script>
+<script defer src="interview.js"></script>
 </head>
 <body class="wash">
 <header class="mast"><div class="container"><a href="/"><img src="/assets/img/signature-white.png" alt="Eric Farewell home"></a><a href="/vibe-video/">Back to Vibe Video</a></div></header>
 <main class="container">
   <div class="intro"><span class="eyebrow">Vibe Video</span><h1>Brand Kit <em class="italic-gold">Builder</em></h1>
-  <p class="lede">What should someone recognize as yours before they hear you speak? Start with what you know. Bring your files, or take a brief to the person or tool helping you make them.</p></div>
+  <p class="lede">Tell me a little about what you’re making. I’ll ask one question at a time and put your answers into a brief you can give a designer or use with your editing assistant.</p></div>
   <noscript>Turn on JavaScript to build and download your kit in this browser.</noscript>
   <nav aria-label="Builder steps" id="steps"><button type="button" data-step="0" aria-current="step">Your brand</button><button type="button" data-step="1">Your files</button><button type="button" data-step="2">Your kit</button></nav>
   <div class="workspace">
     <form id="builder">
+      <section id="interview" class="panel" hidden aria-labelledby="question">
+        <p id="topic" class="eyebrow"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <p id="cue"></p>
+        <div id="answer"></div>
+        <div class="buttons">
+          <button type="button" class="btn btn-gold" id="continue">Continue</button>
+          <button type="button" class="text-btn" id="previous">Back</button>
+          <button type="button" class="text-btn" id="skip">Skip for now</button>
+        </div>
+      </section>
       <section class="panel" data-panel="0"><h2 tabindex="-1">What are you making?</h2>
         <label>Brand or show name<input name="name" autocomplete="organization" placeholder="The name you want on screen"></label>
         <label>Who is it for, and what do you make for them?<textarea name="audience" rows="2"></textarea></label>
@@ -28,6 +40,7 @@
           <small>A name or link is enough. Beside each one, tell me what you’d keep. Maybe it’s the lettering on a coffee bag or how much space a brand leaves around its logo.</small>
           <textarea name="brandReferences" rows="2" placeholder="I like … because …"></textarea>
         </label>
+        <label>What catches your eye in those brands?<textarea name="brandDetail" rows="2"></textarea></label>
         <label>What art do you find yourself saving?
           <small>A record sleeve, a photograph, a painting, a hand-painted sign. Drop in a name or link and the detail that made you stop.</small>
           <textarea name="artReferences" rows="2"></textarea>
@@ -74,7 +87,8 @@
         <div class="buttons"><button class="btn btn-gold" type="button" data-step="2">Review my kit</button></div>
       </section>
       <section class="panel" data-panel="2" hidden><h2 tabindex="-1">Take your kit with you.</h2>
-        <p id="readiness"></p><ul id="missing"></ul>
+        <div id="recap" hidden><h3>Your answers</h3><dl id="answer-list"></dl><button class="text-btn" id="resume-interview" type="button">Continue the interview</button></div>
+        <p id="readiness"></p><details id="checklist"><summary>See what the edit still needs</summary><ul id="missing"></ul></details>
         <label>What would you like help with?<select id="assignment"><option value="direction">Find a visual direction</option><option value="design">Make logos, colors and type</option><option value="motion">Make a logo animation and a short sting</option><option value="edit">Get the kit ready for an edit</option></select></label>
         <p>Copy this brief into your AI tool or give it to a designer. The download includes all four briefs, your brand settings and the files you chose.</p>
         <textarea id="brief" aria-label="Your creative brief" readonly rows="6"></textarea>
@@ -86,5 +100,6 @@
       <p id="storage">Your files stay on this device. This browser saves your text. Choose the files again if you reload.</p>
     </aside>
   </div>
+  <div class="mode-tools"><button type="button" class="text-btn" id="review-now" hidden>See my brief so far</button> <button class="text-btn" type="button" id="mode-switch" hidden>Open the full form</button></div>
 </main>
 </body></html>

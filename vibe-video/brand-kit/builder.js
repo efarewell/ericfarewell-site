@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const field = name => form.elements.namedItem(name);
 const value = name => field(name).value.trim();
 const paletteKeys = ['background', 'text', 'accent'];
-const textFields = ['name', 'audience', 'brandReferences', 'artReferences', 'direction', 'action', 'skill', 'url', 'lines', 'titles', 'family', ...paletteKeys];
+const textFields = ['name', 'audience', 'brandReferences', 'brandDetail', 'artReferences', 'direction', 'action', 'skill', 'url', 'lines', 'titles', 'family', ...paletteKeys];
 const validHex = color => /^#[0-9a-f]{6}$/i.test(color);
 const storageKey = 'vibe-brand-kit.draft.v1';
 const assets = [
@@ -109,7 +109,7 @@ const assignments = {
 };
 function makeBrief(b, missing, task) {
   const details = [
-    ['Brand', b.name], ['Audience and work',value('audience')], ['Logos and brands I like',value('brandReferences')], ['Art I come back to',value('artReferences')],
+    ['Brand', b.name], ['Audience and work',value('audience')], ['Logos and brands I like',value('brandReferences')], ['What catches my eye',value('brandDetail')], ['Art I come back to',value('artReferences')],
     ['Art I picked', selectedArt().map(option => {
       const link = option.closest('.art-option').querySelector('a');
       return link.textContent + ' (' + link.href + ')';
@@ -153,6 +153,7 @@ function refresh() {
   }
   const checklist = pending(b);
   byId('readiness').textContent = checklist.length ? 'You can download a draft now. For '+names[value('skill')]+', these items still need attention.' : 'Your files are gathered. Unzip your kit and have your assistant check the files before rendering.';
+  byId('checklist').hidden = checklist.length === 0;
   byId('missing').replaceChildren(...checklist.map(m=>{const li=document.createElement('li');li.textContent=m;return li;}));
   byId('brief').value = makeBrief(b,checklist,byId('assignment').value);
 }
@@ -202,16 +203,16 @@ form.addEventListener('input', event => {
   refresh();
 });
 form.addEventListener('change', refresh);
-document.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
-  const step = button.dataset.step;
+function showPanel(step, focus = true) {
   document.querySelectorAll('[data-panel]').forEach(panel => {panel.hidden = panel.dataset.panel !== step;});
   document.querySelectorAll('#steps button').forEach(link => {
     if (link.dataset.step === step) link.setAttribute('aria-current','step');
     else link.removeAttribute('aria-current');
   });
   refresh();
-  document.querySelector('[data-panel="'+step+'"] h2').focus();
-}));
+  if (focus) document.querySelector('[data-panel="'+step+'"] h2').focus();
+}
+document.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => showPanel(button.dataset.step)));
 byId('copy').addEventListener('click', async () => {
   try {await navigator.clipboard.writeText(byId('brief').value);byId('result').textContent='Brief copied.';}
   catch {byId('brief').focus();byId('brief').select();byId('result').textContent='Brief selected. Use Copy on your device.';}
