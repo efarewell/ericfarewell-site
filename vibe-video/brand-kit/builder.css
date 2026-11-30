@@ -42,3 +42,38 @@ body.interview-mode form{max-width:740px}
 @media(max-width:500px){body.interview-mode .intro{padding-block:24px 16px}body.interview-mode .intro h1{font-size:2.9rem}#answer-list>div{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}#answer-list dd{grid-row:2}#answer-list button{grid-column:2;grid-row:1}}
 
 #continue:disabled{opacity:.5;cursor:default}#answer .swatch{max-width:220px}.mode-tools{display:flex;gap:20px;flex-wrap:wrap}#resume-interview{margin-top:12px}
+
+/* The interview uses the published host portrait. Keep controls outside the picture. */
+body.on-camera .intro{padding:18px 0 14px;max-width:none}
+body.on-camera .intro .eyebrow,body.on-camera .intro .lede{display:none}
+body.on-camera .intro h1{font-size:clamp(1.7rem,3vw,2.3rem)}
+body.on-camera form{max-width:none}
+body.on-camera #interview{padding:0;border:0}
+.interview-frame{position:relative;isolation:isolate;display:grid;align-items:end;min-height:clamp(290px,32vw,420px);background:#122023;border-radius:12px;overflow:hidden;border:1px solid var(--hairline-gold)}
+#host-portrait{position:absolute;inset:0 0 0 auto;height:100%;width:50%;object-fit:cover;object-position:50% 34%;z-index:-2}
+.interview-frame::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b171a 8%,#102021 34%,rgba(12,24,25,.98) 49%,transparent 74%),linear-gradient(0deg,#0a191d99,transparent 52%)}
+.film-copy{padding:clamp(24px,4vw,52px);max-width:60%}
+.film-copy #topic{margin-bottom:12px}
+.film-copy #question{font-size:clamp(2.5rem,4.4vw,4.4rem);line-height:1.04;letter-spacing:-.025em;margin:0 0 20px;color:#faf4e9}
+#question span{display:inline-block;max-width:100%}
+.host-credit{font-size:.9rem;color:#e2d9c7}
+#cue{margin:14px 0 10px;max-width:72ch}
+#cue:empty,#speech-status:empty,#speech-interim:empty{display:none}
+.response-options{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+#speech-tools{margin:14px 0}
+#speech-hint,#speech-status,#speech-interim{font-size:.9rem;margin:6px 0 0}
+#speech-hint{color:var(--muted)}
+#speak-answer[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
+#answer{max-width:740px}
+@media(prefers-reduced-motion:no-preference){
+  #question span{animation:question-arrives .28s ease-out var(--delay,0s) backwards}
+  @keyframes question-arrives{from{opacity:0;transform:translateY(.15em)}to{opacity:1;transform:none}}
+}
+@media(max-width:650px){
+  .interview-frame{min-height:315px;align-items:end}
+  #host-portrait{width:100%;height:80%;object-position:50% 24%}
+  .interview-frame::before{background:linear-gradient(0deg,#0c1b1e 4%,rgba(12,27,30,.96) 26%,rgba(12,27,30,.7) 44%,transparent 66%)}
+  .film-copy{padding:118px 18px 16px;max-width:100%}
+  .film-copy #question{font-size:clamp(2.1rem,8.5vw,3rem);margin-bottom:8px}
+  .film-copy #topic{margin-bottom:6px}
+}

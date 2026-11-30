@@ -10,7 +10,7 @@
     motion: 'Logo animations'
   };
   const questions = {
-    audience: ['Your audience', 'Who are you making this for?', 'Picture one person who’d be glad you made this. Tell me a little about them and what you’re making for them. You can type or use your keyboard’s dictation.'],
+    audience: ['Your audience', 'Who are you making this for?', 'Picture one person who’d be glad you made this. Tell me a little about them and what you’re making for them.'],
     name: ['Brand name', 'What do you call it?', 'Give me the name you’d want someone to see on screen. A working name is fine.'],
     skill: ['First edit', 'What would you like to make first?'],
     brandReferences: ['Favorite brands', 'Which brand or logo do you keep coming back to?', 'Give me a name or link and the detail you love. It could be the lettering on a coffee bag you kept.'],
@@ -155,10 +155,12 @@
     }
   }
   function render(focus) {
+    spokenAnswer.leave();
     restoreControls();
     const interviewing = state.mode === 'interview';
     const review = interviewing && state.current === 'review';
     document.body.classList.toggle('interview-mode', interviewing);
+    document.body.classList.toggle('on-camera', interviewing && !review);
     byId('mode-switch').hidden = false;
     byId('mode-switch').textContent = interviewing ? 'Open the full form' : 'Return to the interview';
     byId('review-now').hidden = !interviewing || review;
@@ -201,6 +203,24 @@
         control.setAttribute('aria-describedby','cue');
       }
       if (key === 'artReferences') useControl(byId('explore-art'));
+    }
+    const heading = byId('question');
+    const words = heading.textContent.split(/\s+/);
+    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motion) {
+      const phrase = heading.textContent;
+      heading.setAttribute('aria-label', phrase);
+      heading.replaceChildren();
+      for (const [index, word] of words.entries()) {
+        const span = document.createElement('span');
+        span.textContent = word;
+        span.setAttribute('aria-hidden','true');
+        span.style.setProperty('--delay', Math.min(index,12) * 32 + 'ms');
+        heading.append(span,' ');
+      }
+    } else heading.removeAttribute('aria-label');
+    if (['audience','name','brandReferences','brandDetail','artReferences','direction','action','lines','family'].includes(key)) {
+      spokenAnswer.offer(field(key));
     }
     byId('previous').hidden = key === 'audience' && !state.editing;
     updateButtons();

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="builder.css">
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="builder.js"></script>
+<script defer src="spoken-answer.js"></script>
 <script defer src="interview.js"></script>
 </head>
 <body class="wash">
@@ -23,9 +24,24 @@
   <div class="workspace">
     <form id="builder">
       <section id="interview" class="panel" hidden aria-labelledby="question">
-        <p id="topic" class="eyebrow"></p>
-        <h2 id="question" tabindex="-1"></h2>
+        <div class="interview-frame">
+          <img id="host-portrait" src="/assets/img/eric-portrait-dock.jpg" alt="" width="1100" height="1466">
+          <div class="film-copy">
+            <p id="topic" class="eyebrow"></p>
+            <h2 id="question" tabindex="-1"></h2>
+            <span class="host-credit">With Eric Farewell</span>
+          </div>
+        </div>
         <p id="cue"></p>
+        <div id="speech-tools" hidden>
+          <div class="response-options">
+            <button id="speak-answer" type="button" class="btn btn-gold" aria-pressed="false">Speak my answer</button>
+            <button id="type-answer" type="button" class="text-btn">Type instead</button>
+          </div>
+          <p id="speech-hint">Your browser may send audio to its speech service. You can edit the words before continuing.</p>
+          <p id="speech-status" role="status"></p>
+          <p id="speech-interim" aria-hidden="true"></p>
+        </div>
         <div id="answer"></div>
         <div class="buttons">
           <button type="button" class="btn btn-gold" id="continue">Continue</button>
