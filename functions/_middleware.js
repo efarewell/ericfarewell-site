@@ -15,7 +15,8 @@ const PRIVATE_TOOL_PATHS = new Map([
 ]);
 
 function shouldProxy(pathname) {
-  return pathname === '/tools/website-interview'
+  return pathname.startsWith('/dayfold/')
+    || pathname === '/tools/website-interview'
     || pathname.startsWith('/tools/website-interview/')
     || pathname.startsWith('/api/website-interview/')
     || pathname === '/time-audit'
