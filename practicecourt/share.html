@@ -5,13 +5,19 @@
 <label>Access code <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Paste your code"></label>
 <div id="send">
 <p>Choose one MP4, MOV or WebM up to 64 MiB. A short clip with your whole body in view works best.</p>
-<p>Eric can download the original, including sound and embedded location data. Check your background and remove anything private. The inbox copy expires after 14 days. Incomplete uploads expire after 24 hours. Eric may keep downloaded copies separately.</p>
+<p>Eric can download the original, including sound and embedded location data. Check your background and remove anything private. Private review expires after 14 days unless you opt into training below. Incomplete uploads expire after 24 hours. Eric may keep downloaded copies separately.</p>
 <input id="file" type="file" aria-label="Practice video" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm">
 <video id="preview" controls playsinline hidden></video>
 <label><input type="checkbox" id="agree"> I’m 18 or older, I’m the only person in the clip, and I have permission to send it for Eric’s private review.</label>
-<button id="submit" class="primary">Send clip to Eric</button>
+<fieldset><legend>Optional model training</legend>
+<label><input type="checkbox" id="train" autocomplete="off"> I give Practice Court permission to save this clip for up to 180 days and use its video frames, movement measurements and labels to train and test basketball and soccer tracking models. I have the rights to allow this use.</label>
+<p>Leave this unchecked for private review only. Training uses the picture, which may include your face, but excludes audio and location metadata. Your practice journal stays on your device.</p>
+<div id="labels" hidden><label>Sport <select id="sport"><option value="">Choose sport</option><option value="basketball">Basketball</option><option value="soccer">Soccer</option></select></label>
+<label>What are you practicing? <select id="focus"><option value="">Choose focus</option><option value="ball">Ball control</option><option value="feet">Footwork</option><option value="both">Both</option></select></label></div>
+<p>To withdraw, reopen your original invitation even after it expires, select the exact same file and choose Withdraw below. This deletes the server copy and stops future use. It cannot undo completed training. Contact Eric about downloaded copies.</p></fieldset>
+<button id="submit" class="primary">Send clip to Eric</button> <button id="withdraw">Withdraw training and delete clip</button>
 <p>Keep this page open until you see a receipt. To resume, use the same code and select the same file. Keep your original.</p>
 </div>
 <div id="owner" hidden><button id="refresh" class="primary">Refresh inbox</button><div id="items"></div></div>
 <progress hidden id="meter" max="1"></progress><p id="status" role="status" aria-live="polite"></p>
-</section></main><script type="module" src="share.mjs"></script></body></html>
+</section></main><script type="module" src="share.mjs?v=consent1"></script></body></html>
