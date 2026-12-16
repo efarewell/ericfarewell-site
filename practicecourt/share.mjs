@@ -6,9 +6,9 @@ if(owner){$('title').textContent='Private inbox';$('send').hidden=true;$('owner'
 const status=s=>$('status').textContent=s;
 const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 let url;
-$('train').onchange=()=>{$('labels').hidden=!$('train').checked};
+const terms='alpha-2026-12-15';
 function resetConsent(){
- $('agree').checked=$('train').checked=false;$('labels').hidden=true;$('sport').value=$('focus').value='';
+ $('agree').checked=false;$('sport').value=$('focus').value='';
 }
 resetConsent();
 $('file').onchange=()=>{
@@ -23,15 +23,15 @@ async function api(path,opts={}){
  if(!/^[\w-]{43}$/.test(key))throw Error('Enter your private access code.');
  for(let i=0;i<3;i++){
   let r;
-  try{r=await fetch('/practicecourt/intake/'+path,{...opts,credentials:'omit',redirect:'error',headers:{...opts.headers,Authorization:'Bearer '+key},signal:AbortSignal.timeout(45000)})}catch{}
+  try{r=await fetch('/practicecourt/intake/'+path+(owner?'?slot='+$('slot').value:''),{...opts,credentials:'omit',redirect:'error',headers:{...opts.headers,Authorization:'Bearer '+key},signal:AbortSignal.timeout(45000)})}catch{}
   if(r?.ok)return r;
-  if(r&&r.status<500)throw Error(({400:'Check the code and file.',401:'Enter your access code.',403:'Check your access code or ask Eric for a new invitation.',409:'This file already has a different consent choice. Use the original settings or contact Eric.',413:'Trim the clip to 64 MiB or less.',415:'Export your video as MP4 and try again.',429:'The inbox is full. Contact Eric.'})[r.status]||'Could not confirm the transfer. Try again.');
+  if(r&&r.status<500)throw Error(({400:'Check the code and file.',401:'Enter your access code.',403:'Check your access code or ask Eric for a new invitation.',409:'An earlier submission has different permissions or labels. Contact Eric with your receipt.',413:'Trim the clip to 64 MiB or less.',415:'Export your video as MP4 and try again.',429:'The inbox is full. Contact Eric.'})[r.status]||'Could not confirm the transfer. Try again.');
   await new Promise(resolve=>setTimeout(resolve,800*(i+1)));
  }
  throw Error('Connection interrupted. Retry with the same file.');
 }
 async function run(fn){
- const controls=document.querySelectorAll('button,input');controls.forEach(c=>c.disabled=true);
+ const controls=document.querySelectorAll('button,input,select');controls.forEach(c=>c.disabled=true);
  status('Connecting…');$('meter').hidden=false;$('meter').value=0;
  try{await fn()}catch(e){status(e.message)}finally{controls.forEach(c=>c.disabled=false);$('meter').hidden=true}
 }
@@ -39,10 +39,13 @@ $('submit').onclick=()=>run(async()=>{
  const f=$('file').files[0];
  if(!f||f.size<16||f.size>64*chunk||!/[.](mov|mp4|webm)$/i.test(f.name))throw Error('Choose an MP4, MOV or WebM up to 64 MiB.');
  if(!$('agree').checked)throw Error('Review the consent box before sending.');
- const training=$('train').checked;
+ const training=true;
  if(training&&(!$('sport').value||!$('focus').value))throw Error('Choose a sport and practice focus.');
- const labels=training?{'x-training':'movement-v1','x-sport':$('sport').value,'x-focus':$('focus').value}:{};
+ const labels=training?{'x-terms':terms,'x-sport':$('sport').value,'x-focus':$('focus').value}:{};
  const id=await hash(await f.arrayBuffer()),total=Math.ceil(f.size/chunk);
+ const joined=await (await api('join',{method:'POST',headers:{'x-terms':terms}})).json();
+ if(joined.version!==terms)throw Error('Reload to review the latest terms.');
+ $('submit').textContent='Send clip for training';
  let n=0,row;
  while(n<total){
   status('Sending part '+(n+1)+' of '+total+'…');
@@ -51,7 +54,7 @@ $('submit').onclick=()=>run(async()=>{
   if(row.total!==total||!Number.isInteger(row.received)||row.received<=n||row.received>total)throw Error('Transfer unconfirmed. Retry.');
   n=row.received;$('meter').value=n/total;
  }
- if((row.version==='movement-v1')!==training)throw Error('Consent could not be verified. Contact Eric.');
+ if((row.version===terms)!==training)throw Error('Consent could not be verified. Contact Eric.');
  status((training?'Model training allowed. ':'Private review only. ')+'Received in Eric’s inbox. Receipt '+id.slice(0,12)+'. Expires '+new Date(row.expires).toLocaleString()+'.');
  resetConsent();
 });
@@ -66,7 +69,7 @@ async function list(){
  const rows=await (await api('list')).json();$('items').replaceChildren();
  status(rows.length+' completed clips');
  for(const row of rows){
-  const line=document.createElement('p');line.textContent=(row.version==='movement-v1'?'Training allowed · '+row.sport+' · '+row.focus+' · ':'Private review only · ')+row.id.slice(0,12)+' · '+(row.size/chunk).toFixed(1)+' MiB · expires '+new Date(row.expires).toLocaleString()+' ';
+  const line=document.createElement('p');line.textContent=(row.version?'Training allowed · '+row.sport+' · '+row.focus+' · ':'Private review only · ')+row.id.slice(0,12)+' · '+(row.size/chunk).toFixed(1)+' MiB · expires '+new Date(row.expires).toLocaleString()+' ';
   const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(fn);line.append(b)};
   button('Download',async()=>{
    const parts=[];
@@ -80,4 +83,12 @@ async function list(){
  }
 }
 $('refresh').onclick=()=>run(list);
-if(owner&&$('key').value)run(list);
+$('slot').onchange=()=>run(list);
+async function refresh(){
+ const active=await (await api('members')).json();
+ const old=$('slot').value;
+ $('slot').replaceChildren(...[...new Set(['1',...active])].map(n=>new Option('Contributor '+n,n)));
+ $('slot').value=old;await list();
+}
+$('refresh').onclick=()=>run(refresh);
+if(owner&&$('key').value)run(refresh);
