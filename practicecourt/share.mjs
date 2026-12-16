@@ -108,3 +108,6 @@ async function refresh(){
 }
 $('refresh').onclick=()=>run(refresh);
 if(owner&&$('key').value)run(refresh);
+
+$('loading').hidden=true;
+$('send').hidden=owner;
