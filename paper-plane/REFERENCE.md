@@ -1,6 +1,6 @@
 # Design library for the builder
 
-The numbered exercises below are optional examples and test scenarios. Use the main PROMPT.txt first. Some examples start a chat differently. Keep those inside the test. Use the owner’s own answers to design the working version. Verify current export menus on the owner’s device.
+Read all the numbered exercises below. Choose what to implement with the owner. These are examples and test scenarios. Use the main PROMPT.txt first. Some examples start a chat differently. Keep those inside the test. Use the owner’s own answers to design the working version. Verify current export menus on the owner’s device.
 
 # 01 · A day worth protecting
 

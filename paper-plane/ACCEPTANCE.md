@@ -2,6 +2,13 @@
 
 Use a blank practice folder. Keep the answers outside the index. Never connect a real service for these checks. Read the owner’s preferences before styling.
 
+## The first ten minutes
+
+1. In a fresh workspace, verify every source file, read all 18 chapters and keep one test per chapter. Remove the last chapter from a disposable copy. Confirm the helper stops. Try a text-only session and find the last chapter and end marker there too.
+2. Name the workspace and change its colors. Ask what the owner would like to remember. Offer the invented case below if they would rather keep that private.
+3. Before connecting any account, show the owner a working screen. Can they tell what to do, why it matters and which note changed the plan? Can they get back to the work without looking through a conversation?
+4. In the persistent build, make a correction, close the app, reopen and check it. Ask what the owner would have done without this. If the answer is identical, simplify or replace that first suggestion.
+
 ## A four-day project
 
 Assume Thursday, May 13, 2027, in the owner’s local zone. The fictional project is a neighborhood print night.

@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-22.2",
+  "sha256": {
+    "README.md": "f9b81b7fe2f7461308c8f70f936365eb982731a2ed0fa4cc307c5d5ad1938fae",
+    "PROMPT.txt": "ffe426f52b54a18cca274a50b3818fb600fc40444815ea63ccaeb51b84f7e94f",
+    "BUILD.md": "0f7ef6c2435590d4de845565f1f63f8a506c2bda97553e7a2cf6b477cd3332ff",
+    "ACCEPTANCE.md": "89f7ea1a741b6e7ae5ee66642f4fb4e1b8aef4d4c471abf5d04f32bd87fd93c3",
+    "REFERENCE.md": "47c6db5449850287ab2bcc7f5f028402a5e2da7d82bb3808273d63dcba1f954e",
+    "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
+    "prepare.py": "c97b41c7adfac16704c5bc64c6c937ace039793cfa53481cda7c4c3688d6679d",
+    "CHANGES.md": "4c272cd9e0ed2c5614951a0f00569c7cb11dd4715b64af06f3649c12e6940f6d"
+  }
+}

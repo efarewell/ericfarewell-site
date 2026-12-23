@@ -16,6 +16,7 @@
   }
 
   const details={
+    memory:['I lose track of what I told someone I’d do.','I need a place to pick up my projects.','I’d like to see how the people in my life connect.'],
     decision:['I know the options and cannot hear my own answer.','I am avoiding a conversation.','I want advice, but I may first need to understand the question.','The decision affects people I care about.'],
     time:['I am working too much.','I do not know where the time is going.','I know I should delegate and cannot see what to move.','My calendar and what I say matters do not match.'],
     ai:['I know AI could help me do more, but I do not know where to begin.','AI helps with small tasks but not the work that matters most.','I want AI to understand my work, priorities, and vision well enough to be useful.','I want to move faster without outsourcing my judgment.'],
@@ -27,6 +28,7 @@
     unsure:['I need a question more than a system.','I feel overloaded and cannot tell what the real problem is.','Several of these are connected.','I would rather describe it in my own words.']
   };
   const recommendations={
+    memory:{id:'paper-plane',name:'Paper Plane',reason:'Build a private second brain with your AI. Pick up a project where you left off and remember what a friend told you the last time you talked.',question:'What’s one thing you wish you’d remembered this week?'},
     video:{id:'vibe-video',name:'Vibe Video (Editing)',publicUrl:'/vibe-video/',reason:'Give your assistant the footage and your brand pack. It makes a proof you can mark up before you approve the final cut.',question:'Which recording would you like to edit first?'},
     decision:{id:'hotseat',name:'The Solo Hot Seat',url:'hotseat.html?from=guided-start',reason:'The people around you may all have reasonable opinions, and every added voice can make your own harder to hear. The Solo Hot Seat asks you to set aside twenty-five quiet minutes, return to your body, and find what is actually true for you.',question:'What can you hear when nobody else gets a vote for twenty-five minutes?'},
     time:{id:'time-audit',name:'The Royals Time Audit',url:'/time-audit?from=guided-start',reason:'Your calendar reflects your true priorities. The Time Audit tracks importance and joy beside the hours so you can see what matters most, what brings you alive, and which responsibilities may be ready to change hands.',question:'Where are your hours going that your stated priorities are not?'},
@@ -90,7 +92,7 @@
     }else{
       const access=new URL('/auth/sign-in','https://tools.ericfarewell.com');
       access.searchParams.set('tool',rec.id);
-      access.searchParams.set('need',websiteClarity?'voice':need);
+      access.searchParams.set('need',websiteClarity?'voice':need==='memory'?'ai':need);
       access.searchParams.set('next','/tools-library');
       access.searchParams.set('source','guided-start');
       link.setAttribute('href',access.href);

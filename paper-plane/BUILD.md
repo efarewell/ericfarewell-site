@@ -4,6 +4,8 @@ This is a working brief for the AI doing the build. Follow the owner’s answers
 
 ## 0. Start with a name
 
+Follow PROMPT.txt for the first turn and complete reading sequence. Work through all 18 exercises before making design decisions. If the user attaches a single text file, each source file is delimited by its name. Read the complete contents between the boundaries. A checklist is useful only when each entry records something you learned.
+
 If the owner hasn’t named it, ask only “What would you like to call your second brain?” Wait. The next useful question is “When did you most wish you’d had it this week?” Ask one question per turn until you know enough for one useful screen. Reuse answers already given. Offer a separate name for the assistant if desired. Capture a small profile with these decisions.
 
 - Name, form of address, voice, accessibility, light or dark background, type, accent and secondary colors, spacing and an optional approved visual reference
