@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-23.2
+
+A second blind trial surfaced a gap in how the app handles dates. The prompt now distinguishes a recap from a direct message and a recording date from an event date. Home keeps an outstanding follow-up visible after the project closes. Project corrections retain prior steps. Notes from a shared project start unassigned. The map has a wider view and links back from profiles. The starter can browse older unassigned notes.
+
+
 ## 2026-12-23.1
 
 A fresh build could keep track of a project but missed the map across worlds. The kit now ships a working overview and a local Python launcher. START.md walks through local saves, source review, recovery and limits. The prompt starts with that app and checks the features against a separate fictional example. Existing users should back up before adapting a private copy.

@@ -11,6 +11,9 @@ Run the app from START.md with a new approved folder. Use fictional data. Keep a
 3. Exercise the source file in START.md. Replay it, change a row, supply a group author and try an invalid reference. Reject ambiguous assignments and conflicting batches. Remove a source. Check search, history and the graph. Never turn an invitation into a commitment or a draft into a sent message.
 4. Pause a person and check linked work, map, search and Home. Resume them. Pause Home through today. Test a future date and a deferred project. Check the saved name and style after relaunch. Restore a backup into a separate empty personal workspace and compare contents.
 
+5. Close the only active project with an overdue reminder. Home must still show the reminder. Mark it done and undo. Defer a project and check its return date. Review the earlier step after editing. Confirm a project note starts without an author, a profile note starts on that person, and a group or draft clears that assignment. Add seven unassigned notes and browse to the oldest without knowing its text.
+6. Give the builder an undated, secondhand story. Ask when the promise was made. Check that it can tell you when the story was recorded and that it leaves the actual date open. Verify every displayed name, date and relationship against the fictional brief. Use an isolated browser to capture the actual build.
+
 ## The first ten minutes
 
 1. In a fresh workspace, verify every source file, read all 18 chapters and keep one test per chapter. Remove the last chapter from a disposable copy. Confirm the helper stops. Try a text-only session and find the last chapter and end marker there too.

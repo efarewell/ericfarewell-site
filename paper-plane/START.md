@@ -17,6 +17,14 @@ There’s a little thing I’d love for you to try. Find Jo Finch on the map. Yo
 7. Use Map to see the worlds together. Pick a world, a person, a project or a source. Move a node to pin it. Use List for keyboard navigation. Open a profile or project for the full ordered history. To keep the picture readable the map draws up to ten recent notes per anchor. Unassigned notes are in People. Try an exact name and two identical names. Search matches literal text.
 8. Make a backup in **Settings → Files and recovery**. The JSON covers the current workspace including paused records. Quit, relaunch in another empty folder, choose the empty personal workspace and restore a personal backup there. Compare IDs, dates, people, projects, notes, follow-ups, settings and pins. Practice starts populated. For a practice backup, use an empty preview copy designed for testing or preserve the entire closed database separately. Always keep the working copy until recovery is verified. Undo covers one change in the current session.
 
+### After the first morning
+
+Try Full map for a wider view. Select a world to see who shares it and who else is connected through a project. On a profile, choose a world to follow it back. Use Older notes in People to reach entries beyond the first six. A project may involve several people, so a new note from Work starts with no person selected. Select a person only when the source supports it.
+
+If you remember a conversation in your own words, choose Recap. Leave the event date empty if you’re unsure. The app will mark when you recorded it and leave the event date unknown. File imports need known dates in this version. Use the form for undated notes.
+
+Edit a project and check Previous steps. The original note stays available. If a follow-up is overdue, closing the last project brings that reminder to the top of Home. Choose Done when you finish it. Undo reverses the last change in this workspace during the current session.
+
 ## Local source exercise
 
 In the fictional practice workspace, choose Settings → Files and recovery → Import notes. Save this array as a temporary UTF-8 JSON file. Inspect the preview before adding it.
@@ -30,7 +38,7 @@ In the fictional practice workspace, choose Settings → Files and recovery → 
 
 Use the exact seven string fields above. Use stable unique IDs of up to 100 letters, digits, underscores or hyphens and real dates in YYYY-MM-DD form. IDs in this example apply only to practice. Look up actual IDs locally in a private export. Leave uncertain links empty. Never upload a backup to a chat to get help matching people.
 
-- via accepts Note, Message, Email, Meeting, Calendar, Group or AI draft.
+- via accepts Note, Recap, Message, Email, Meeting, Calendar, Group or AI draft.
 - kind accepts Memory, Promise, Invitation, Question, Offer, Update or Completion.
 - Group and AI draft require an empty who. Keep authorship, attendance and completion unconfirmed until direct evidence supports them.
 - Replay the file. Expect two duplicates, zero additions. Change one sentence with the same ID. The batch must stop for review. Removing a source clears its note and map link. Review any dependent steps, private copies and older backups separately.
