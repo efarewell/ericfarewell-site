@@ -18,7 +18,7 @@ If their tool cannot run code, demonstrate the fictional records in ACCEPTANCE.m
 
 ## 1. Ship a small working morning
 
-Open 03-Start.html offline. It is an editable fictional reference with a map, person lookup, project states, a follow-up and a change of plan. Use its interactions as a starting point. It keeps changes in memory until the tab closes. Build durable storage in the owner’s private workspace. Reuse an existing app when present.
+Follow START.md. Open and test the working Paper-Plane.html and start.py pair. Preserve the overview, relationship history, multi-person projects, independent follow-ups, source review, separate practice and personal workspaces and durable saves. Run 03-Start.html as a separate changed-plan exercise. Use the owner’s existing app when present. Keep private data separate. Treat the following sections as the target design, and report any gap between that target and the running build.
 
 Use a single trusted local application, a transactional store such as SQLite with full-text search, a local web view or native interface, and a plain text export. A small browser-only prototype can use IndexedDB after the owner approves. Explain where that browser stores the data and how clearing it affects recovery. Bind any local server only to loopback. Do not expose a home computer, expose a general command runner or request broad disk access.
 

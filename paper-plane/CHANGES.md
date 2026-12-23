@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-23.1
+
+A fresh build could keep track of a project but missed the map across worlds. The kit now ships a working overview and a local Python launcher. START.md walks through local saves, source review, recovery and limits. The prompt starts with that app and checks the features against a separate fictional example. Existing users should back up before adapting a private copy.
+
+
 ## 2026-12-22.3
 
 The first build now asks for an Add action, a second person and two projects, a clean workspace and a real restart and recovery test. The practice example remains session-only.

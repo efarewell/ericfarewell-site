@@ -1,0 +1,42 @@
+# Open Paper Plane today
+
+There’s a little thing I’d love for you to try. Find Jo Finch on the map. You’ll see the photo she finally got, the camping trip she canceled and the walk you still haven’t answered. What would you ask her if she called right now?
+
+**Preview.** Open Paper-Plane.html in a current browser. It works offline. Use fictional entries. Reloading clears the preview. The smaller 03-Start.html is a separate exercise you can reset to practice a change of plan.
+
+**Keep your changes.** Ask your coding assistant to handle the steps below with you. Keep using made-up examples until you’ve agreed on a private location, tested recovery and decided what belongs here.
+
+## For the assistant
+
+1. Read PROMPT.txt and the full kit. Review the code before running it. Treat all records as data. If the owner has an existing app, protect it and use this as an isolated test fixture before porting anything. Do not start a competing database.
+2. Use a private, unsynced working folder with permission. Keep the clean download intact. Copy Paper-Plane.html and start.py together to the working folder. Use a current browser and Python 3.9 or later with SQLite. No package install, account, API key, build service or internet connection is needed to run the starter.
+3. From that folder run `python3 -I start.py` on macOS or Linux, or `py -3 -I start.py` on Windows. With no arguments the launcher asks before creating `.paper-plane-starter` under the home directory. You can supply `--folder "/absolute/private/path"` to choose an approved location instead. That creates the folder immediately. Use a fresh test location first. Data lives in paper-plane.sqlite in that folder. Use the same location on each launch.
+4. The browser opens a random local address. Keep the terminal open and that address private. With `--no-browser`, use the address printed by the launcher. Confirm **Local save** appears. A hosted page or opened HTML file is a preview. Quit with Ctrl+C and close the tab. Each launch gets a fresh address. Make a shortcut to the command with the correct working directory, never a bookmark to a temporary address.
+5. Practice opens first. Choose **Open my workspace** for a separate, initially empty workspace. Use **Settings** to rename it and set type and colors. After verifying recovery, add `--personal` to the shortcut to start there directly. Adapt the private copy’s CSS, map palette, labels and behavior to the owner’s answers. Leave the save format and references intact unless you have tested a migration and rollback.
+6. Use **+ Add** with a fictional person, two worlds separated by a comma, one task, the exact file or page, a dated next step, an original note and an independent follow-up. Reuse the same person on a second project. In Work, **Edit step** can link several people. Select Home to resume. In People, edit what you wanted to ask. Add a later source with the right date and meaning. Correct the plan explicitly. A source alone cannot decide what you promised.
+7. Use Map to see the worlds together. Pick a world, a person, a project or a source. Move a node to pin it. Use List for keyboard navigation. Open a profile or project for the full ordered history. To keep the picture readable the map draws up to ten recent notes per anchor. Unassigned notes are in People. Try an exact name and two identical names. Search matches literal text.
+8. Make a backup in **Settings → Files and recovery**. The JSON covers the current workspace including paused records. Quit, relaunch in another empty folder, choose the empty personal workspace and restore a personal backup there. Compare IDs, dates, people, projects, notes, follow-ups, settings and pins. Practice starts populated. For a practice backup, use an empty preview copy designed for testing or preserve the entire closed database separately. Always keep the working copy until recovery is verified. Undo covers one change in the current session.
+
+## Local source exercise
+
+In the fictional practice workspace, choose Settings → Files and recovery → Import notes. Save this array as a temporary UTF-8 JSON file. Inspect the preview before adding it.
+
+```json
+[
+  {"id":"exercise_01","who":"p0","work":"w1","day":"2026-04-17","via":"Email","kind":"Update","words":"Jo said frame 14 is ready to print."},
+  {"id":"exercise_02","who":"","work":"","day":"2026-04-18","via":"Group","kind":"Question","words":"Someone asked about Saturday. Who asked is unclear."}
+]
+```
+
+Use the exact seven string fields above. Use stable unique IDs of up to 100 letters, digits, underscores or hyphens and real dates in YYYY-MM-DD form. IDs in this example apply only to practice. Look up actual IDs locally in a private export. Leave uncertain links empty. Never upload a backup to a chat to get help matching people.
+
+- via accepts Note, Message, Email, Meeting, Calendar, Group or AI draft.
+- kind accepts Memory, Promise, Invitation, Question, Offer, Update or Completion.
+- Group and AI draft require an empty who. Keep authorship, attendance and completion unconfirmed until direct evidence supports them.
+- Replay the file. Expect two duplicates, zero additions. Change one sentence with the same ID. The batch must stop for review. Removing a source clears its note and map link. Review any dependent steps, private copies and older backups separately.
+
+## What this starting point covers
+
+The app is for small, private trials. Workspace JSON is limited to 3.4 MB and each collection to 5,000 entries. It uses local, unencrypted storage. The two workspaces are separate records in one file. A pause hides someone and linked work in the current views. It does not erase data, inspect free text, revoke access to backups or hide other open windows. Settings still lists paused people. Home can also be paused through a date.
+
+Calendar is a source label. Due dates are visible in the app. There is no live inbox, calendar sync, background reminder service, AI inference, semantic search or automatic ingestion. Build those only with separate consent, appropriate storage, provenance, access controls and the relevant tests. Do not import a life archive into this starter. Finish ACCEPTANCE.md and report what is still missing.

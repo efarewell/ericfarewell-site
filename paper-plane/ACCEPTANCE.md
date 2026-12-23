@@ -2,6 +2,15 @@
 
 Use a blank practice folder. Keep the answers outside the index. Never connect a real service for these checks. Read the owner’s preferences before styling.
 
+## Before accepting a replacement for the starter
+
+Run the app from START.md with a new approved folder. Use fictional data. Keep a feature-by-feature result with a short reproduction step. Mark target capabilities that still need building.
+
+1. Show the whole connected map before zooming into a profile. Follow Photography to Jo, Quarry album, a second person and a dated source. Check search, click and list open the same stable profile. Distinguish both Sam Lees. Drag a node, zoom, fit, restart and check the pin. Try a 320-pixel view.
+2. In a blank workspace create a second person and a project with two people, plus a second project for one of them. Change the next step, undo, edit again and close a project. Its independent reminder survives. Reopen the saved change after a complete restart. Check an older tab cannot overwrite it.
+3. Exercise the source file in START.md. Replay it, change a row, supply a group author and try an invalid reference. Reject ambiguous assignments and conflicting batches. Remove a source. Check search, history and the graph. Never turn an invitation into a commitment or a draft into a sent message.
+4. Pause a person and check linked work, map, search and Home. Resume them. Pause Home through today. Test a future date and a deferred project. Check the saved name and style after relaunch. Restore a backup into a separate empty personal workspace and compare contents.
+
 ## The first ten minutes
 
 1. In a fresh workspace, verify every source file, read all 18 chapters and keep one test per chapter. Remove the last chapter from a disposable copy. Confirm the helper stops. Try a text-only session and find the last chapter and end marker there too.

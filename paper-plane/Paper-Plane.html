@@ -1,0 +1,453 @@
+<!doctype html><html lang="en" data-store="preview"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Paper Plane</title>
+<style>
+*{box-sizing:border-box}body{--bg:#0a141c;--surface:#101f2a;--ink:#edf3f5;--ink2:#b2c3cd;--accent:#efc47f;--line:#293a46;--cool:#73d7bd;--face:Georgia,serif;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0;color-scheme:dark;overflow-wrap:anywhere}
+body[data-theme="Dawn"]{--bg:#faf6ec;--surface:#fffdf8;--ink:#123633;--ink2:#445e58;--accent:#923c1b;--line:#dbd8c9;--cool:#146758;color-scheme:light}
+body[data-theme="Forest"]{--bg:#091d19;--surface:#102a25;--ink:#f2f3e9;--ink2:#bed0bf;--line:#2b4941;--accent:#9cddc7;--cool:#eac189}
+button,input,textarea,select{font:inherit;min-height:43px;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 13px;min-width:0;max-width:100%}
+button{cursor:pointer;font-size:.91em;font-weight:560;line-height:1.3}button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.5;cursor:default}button.go{background:var(--accent);color:var(--bg);border-color:transparent}button.link{background:none;border:none;color:var(--accent);text-align:left;padding:5px 1px}button.quiet{border-color:transparent;background:none;color:var(--ink2)}
+:focus-visible{outline:3px solid var(--cool);outline-offset:3px}
+header,nav,.row,.tools,.brand{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:16px 4%;justify-content:space-between;background:var(--surface)}
+.brand{font-weight:700;letter-spacing:-.04em;font-size:1.3em;gap:12px}
+.brand svg{width:33px;height:33px;color:var(--accent)}
+header nav button{border-color:transparent;color:var(--ink2)}
+main,.status{width:min(1280px,92%);margin:0 auto}.status{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;color:var(--ink2);font-size:.85em;flex-wrap:wrap}
+.status button{font-size:1em}main{padding:16px 0 76px}
+h1,h2,h3,p{margin:0 0 .55em}h1,h2{font:400 clamp(2rem,4vw,3.6rem)/1.07 var(--face);letter-spacing:-.034em}h2{font-size:clamp(1.55rem,2.7vw,2.3rem)}h3{font-size:1.04em}p{color:var(--ink2)}small{font-size:.88em;color:var(--ink2)}.over{font-size:.73em;text-transform:uppercase;letter-spacing:.16em;font-weight:700;color:var(--cool);margin:0 0 12px}.warm{color:var(--accent)}.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:26px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.panel,.lead{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.25vw,34px);min-width:0}.lead{padding:clamp(22px,4vw,56px);background:radial-gradient(ellipse at 95% 0%,#559bba1c,transparent 70%),var(--surface)}.lead .row{margin-top:22px}.between{justify-content:space-between}.line{border-top:1px solid var(--line);padding:15px 0 11px}.line:last-child{padding-bottom:0}blockquote{margin:8px 0 15px;padding-left:15px;border-left:2px solid var(--cool);white-space:pre-wrap}
+#search{width:min(200px,50vw);background:var(--bg)}.map{overflow:hidden;background:radial-gradient(ellipse at 42% 44%,#548a941a,transparent 75%),var(--surface);border-radius:18px;border:1px solid var(--line);position:relative;min-width:0}.map svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:grab;min-height:320px}.map g[role]{cursor:pointer}.map text{fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;font:600 16px system-ui;stroke-linejoin:round}.map g:focus-visible{outline:0}.map g:focus-visible .ring,.map g:hover .ring{opacity:1;stroke-width:4px}.bar{padding:12px 14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.bar button{font-size:.87em}.bar small{flex:1;min-width:110px}.dot{display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:50%;margin-right:8px}
+label{display:grid;gap:5px;font-size:.91em;font-weight:600}textarea{resize:vertical;min-height:92px}input,select,textarea{width:100%;background:var(--bg);font-size:16px;font-weight:400}
+dialog{background:var(--surface);color:var(--ink);padding:24px;border:1px solid var(--line);border-radius:17px;max-height:90dvh;width:min(560px,94vw)}dialog::backdrop{background:#030b12bd}
+#alert{color:var(--accent);width:92%;margin:auto;max-width:1280px}#alert:empty{display:none}#alert:not(:empty){padding:12px 0}.block{width:100%;text-align:left}.mt{margin-top:16px}.pill{padding:5px 10px;border-radius:30px;border:1px solid var(--line);font-size:.82em;color:var(--ink2)}
+summary{cursor:pointer;color:var(--accent);padding:9px 0}
+@media(max-width:940px){header nav{order:3;width:100%;justify-content:space-between}header nav button{flex:1}.split{grid-template-columns:minmax(0,1fr)}.tools{gap:5px}.map svg{max-height:72vh}.brand{font-size:1.15em}}
+@media(max-width:580px){header{padding:12px 4%;gap:8px}.tools{width:100%}#search{flex:1;width:100px}.row{gap:7px}button,header nav button{padding:8px 9px}nav{gap:2px}.status{padding:9px 0;gap:4px}main{padding-top:9px}.map svg{min-height:0}.bar{padding:9px;gap:4px}dialog{padding:15px}header nav button{font-size:.88em}.split{gap:15px}}
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M3 26 34 8 21 37 18 25 34 8M3 26l15-1"/></svg><span id="name">Paper Plane</span></div>
+<nav aria-label="Views"></nav><div class="tools"><input id="search" type="search" placeholder="Find a person or note" aria-label="Find a person or note"><button data-a="add" class="go">+ Add</button><button data-a="settings">Settings</button></div></header>
+<div class="status"><span id="mode"></span><div class="row"><button data-a="undo" id="undo" class="quiet">Undo</button><button data-a="switch" class="link" id="swap"></button></div></div>
+<div id="alert" role="status"></div><main tabindex="-1"></main>
+<dialog><div id="inside"></div></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), root=$('main'), dlg=$('dialog');
+const local=document.documentElement.dataset.store==='local', tabs=['Home','Map','People','Work'];
+const channels=['Note','Message','Email','Meeting','Calendar','Group','AI draft'], kinds=['Memory','Promise','Invitation','Question','Offer','Update','Completion'];
+const h=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID(), clean=t=>t.trim().toLowerCase(), split=t=>[...new Set(t.split(',').map(v=>v.trim()).filter(Boolean))];
+const ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const date=(days=0)=>{let d=new Date();d.setDate(d.getDate()+days);return ymd(d)};
+const btn=(a,t,id='',cls='')=>'<button type="button" class="'+cls+'" data-a="'+a+'" data-id="'+h(id)+'">'+h(t)+'</button>';
+const band=(k,v)=>'<div class="over">'+h(k)+'</div><h2>'+h(v)+'</h2>';
+const empty=t=>'<p>'+h(t)+'</p>', row=s=>'<div class="row">'+s+'</div>', block=s=>'<div class="line">'+s+'</div>';
+const group=s=>'<section class="panel">'+s+'</section>';
+const safe = (m)=>{$('#alert').textContent=m};
+const fresh=space=>({format:1,space,name:'Paper Plane',theme:'Night',type:'Book',people:[],work:[],notes:[],reminders:[],pins:[],rest:''});
+function demo(){
+ const o=fresh('practice');
+ const folks=[
+ ['Jo Finch','Friend from the photo walk','Friends, Photography, Outdoors','Ask if I can see the owl photo.'],
+ ['Sam Lee','Print night coordinator','Neighborhood, Studio','How did the first print night go?'],
+ ['Eli Fox','My cousin','Family, Outdoors, Bikes','Ask about the new trail.'],
+ ['Cleo Park','Riding buddy','Bikes, Friends, Neighborhood','Is the repair stand back up?'],
+ ['Sam Lee','My cousin’s neighbor','Family, Neighborhood',''],
+ ['Lea Moss','Gallery volunteer','Photography, Studio',''],
+ ['Ben Oak','Trail crew','Bikes, Outdoors, Neighborhood',''],
+ ['Nia Reed','A friend from school','Friends, Studio','']];
+ o.people=folks.map(([name,context,topics,question],i)=>({id:'p'+i,name,context,topics,question,paused:false}));
+ const work=[
+ ['Neighborhood print night','Send the final poster to the café','Poster folder · Version 3 · Page 1','p1,p5,p7','Neighborhood, Studio'],
+ ['Quarry album','Choose the cover photograph','Quarry contact sheet · Frame 14','p0,p5','Photography, Outdoors'],
+ ['Bike repair','Pick up the bike','Shop receipt · December','p2,p3','Bikes, Family'],
+ ['Family ride','Mark the easy trail','Trail map · North loop','p2,p6,p3','Bikes, Outdoors, Family']];
+ o.work=work.map(([title,next,place,who,topics],i)=>({id:'w'+i,title,next,place,who:who.split(','),topics,done:i===2,due:date(i),later:''}));
+ const log=[
+ ['p0','w1',-80,'Message','Memory','Jo was trying to photograph the owl at the quarry.'],
+ ['p0','w1',-7,'Email','Update','Jo got the photograph. She’d love to show it to me.'],
+ ['p0','',-4,'Message','Offer','Jo offered a tent for our trip to the lake.'],
+ ['p0','',-1,'Message','Update','The tent tore. Jo called off the lake trip.'],
+ ['p0','',-1,'Message','Invitation','Jo asked about a walk on Sunday. I haven’t answered.'],
+ ['p1','w0',-3,'Message','Promise','I said I’d send the final poster to the library and the café.'],
+ ['','w0',-2,'AI draft','Memory','A draft mentioned both copies. Delivery is unconfirmed.'],
+ ['p1','w0',-1,'Email','Update','The library received version two.'],
+ ['p1','w0',0,'Note','Update','Version three is final. The café still needs it. I’ll take a paper copy to the library.'],
+ ['p3','w2',-1,'Message','Promise','My bike is back. I still owe Cleo the pump.'],
+ ['p2','w3',-1,'Meeting','Memory','Eli found a new trail north of town.'],
+ ['p6','w3',-3,'Message','Offer','Ben offered to lead the easy loop.'],
+ ['p3','',-4,'Message','Question','Cleo was repairing the stand. I wanted to see how it went.'],
+ ['p4','',-9,'Calendar','Memory','Neighborhood picnic on the calendar. Attendance unknown.'],
+ ['p5','w1',-2,'Meeting','Memory','Lea suggested frame 14 for the cover.'],
+ ['p7','w0',-4,'Email','Offer','Nia offered to set up the room.']];
+ o.notes=log.map(([who,work,d,via,kind,words],i)=>({id:'n'+i,who,work,day:date(d),via,kind,words}));
+ o.reminders=[{id:'r1',title:'Return the borrowed pump',who:'p3',work:'w2',due:date(1),done:false},{id:'r2',title:'Bring the library a paper copy',who:'p1',work:'w0',due:date(1),done:false}];
+ return o;
+}
+let db,rev=0,undo=null,busy=false,space='practice',tab='Home',selected='',scope='',list=false,zoom=1,cx=420,cy=315,staged=null;
+let memory={},query='',historyBack=null;
+const get=(arr,id)=>arr.find(x=>x.id===id), person=id=>get(db.people,id), project=id=>get(db.work,id);
+const active=who=>!who||person(who)?.paused===false;
+const visible=w=>!w||w.who.every(active);
+const showNote=n=>active(n.who)&&visible(project(n.work));
+const people=()=>db.people.filter(x=>!x.paused);
+const jobs=()=>db.work.filter(visible);
+const tasks=()=>db.reminders.filter(x=>active(x.who)&&visible(project(x.work)));
+const notes=()=>db.notes.filter(showNote).reverse().sort((a,b)=>b.day.localeCompare(a.day));
+const byDay=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');
+const label=p=>p.name+' · '+(p.context||'Person '+(db.people.indexOf(p)+1))+(db.people.filter(x=>clean(x.name)===clean(p.name)).length>1?' · #'+(db.people.indexOf(p)+1):'');
+function check(o){
+ const text=v=>typeof v==='string'&&v.length<=18000;
+ const strings=(v,keys)=>keys.every(k=>text(v[k]));
+ const ids=new Set(), good=x=>/^[\w-]{1,100}$/.test(x);
+ if(!o||Object.keys(o).some(k=>!Object.hasOwn(fresh(space),k))||o.format!==1||o.space!==space||!strings(o,['name','theme','type','rest']))throw Error('Check the file and workspace.');
+ for(const part of ['people','work','notes','reminders','pins']){
+   if(!Array.isArray(o[part])||o[part].length>5000)throw Error('Unsupported collection.');
+   if(part==='pins')continue;
+   for(const x of o[part]){
+     if(!x||!text(x.id)||!good(x.id)||ids.has(x.id))throw Error('Missing or duplicate identity.');
+     ids.add(x.id);
+   }
+ }
+ if(new TextEncoder().encode(JSON.stringify(o)).length>3400000)throw Error('Workspace is too large for this starter. Export before extending the store.');
+ const validDay=s=>s===''||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s);
+ if(!validDay(o.rest)||o.work.some(w=>!validDay(w.due)||!validDay(w.later))||o.reminders.some(t=>!validDay(t.due))||o.notes.some(n=>!validDay(n.day)))throw Error('Check the dates.');
+ if(o.notes.some(n=>n.who&&['Group','AI draft'].includes(n.via)))throw Error('Choose No person for a group message or AI draft.');
+ if(o.people.some(x=>!strings(x,['name','context','topics','question'])||!x.name.trim()||typeof x.paused!=='boolean')||
+ o.work.some(x=>Object.hasOwn(x,'name')||!strings(x,['title','topics','next','place','due','later'])||typeof x.done!=='boolean'||!Array.isArray(x.who)||!x.who.every(id=>get(o.people,id)))||
+ [...o.notes,...o.reminders].some(x=>!strings(x,['work','who'])||x.work&&!get(o.work,x.work)||x.who&&!get(o.people,x.who))||
+ o.notes.some(x=>!strings(x,['day','via','kind','words'])||!channels.includes(x.via)||!kinds.includes(x.kind)||!x.words.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(x.day))||
+ o.reminders.some(x=>!strings(x,['due','title'])||typeof x.done!=='boolean')||
+ o.pins.some(x=>!text(x.id)||!Number.isFinite(x.x)||!Number.isFinite(x.y)))throw Error('Check the record fields and references.');
+ return o;
+}
+async function request(payload){
+ const res=await fetch(location.pathname,{method:payload?'POST':'GET',headers:{'X-Paper-Plane':space,'Content-Type':'application/json'},body:payload?JSON.stringify(payload):undefined});
+ if(!res.ok)throw Error(res.status===409?'This copy is stale. Keep your text, then reopen before making changes.':'Couldn’t save this workspace. Check the launcher and file size.');
+ return res.json()
+}
+function reset(){tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;historyBack=null}
+async function openSpace(next){
+ if(busy)return;busy=true;const old=space;space=next;
+ try{
+  const s=local?await request():memory[space]||{};
+  const data=check(s.data||(space==='practice'?demo():fresh(space)));
+  db=data;rev=s.rev||0;undo=null;reset();safe('');render();
+  if(!s.data&&space==='practice'){if(local)rev=(await request({rev,data})).rev;else memory[space]={data,rev}}
+ }catch(e){space=old;safe('Couldn’t open this workspace. '+e.message)}finally{busy=false}
+}
+async function commit(change,message='Saved.',keep=true){
+ if(busy)return;
+ const previous=db,copy=structuredClone(db);busy=true;
+ try{
+  change(copy);check(copy);
+  if(local)rev=(await request({rev,data:copy})).rev;
+  else memory[space]={data:copy,rev:++rev};
+  db=copy;undo=keep?previous:null;dlg.close();staged=null;
+  if(selected&&!active(selected))selected='';
+  safe(local?message:'Preview only. Changes last until you reload.');render();
+ }catch(e){const p=dlg.open?$('#error'):$('#alert');p.textContent=e.message}
+ finally{busy=false}
+}
+function openDialog(title,body,save=''){
+ $('#inside').innerHTML='<form class="stack"><div class="row between"><h2>'+h(title)+'</h2>'+btn('dismiss','Close')+'</div>'+body+'<div id="error" role="alert"></div>'+(save?'<button class="go" type="submit">'+h(save)+'</button>':'')+'</form>';
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+}
+const input=(name,title,value='',type='text',required=false)=>'<label>'+h(title)+'<input type="'+type+'" name="'+name+'" value="'+h(value)+'" maxlength="180" '+(required?'required':'')+'></label>';
+const area=(name,title,v='',required=false)=>'<label>'+h(title)+'<textarea maxlength="16000" name="'+name+'" '+(required?'required':'')+'>'+h(v)+'</textarea></label>';
+const select=(name,title,choices,v)=>'<label>'+h(title)+'<select name="'+name+'">'+choices.map(c=>{let [id,t]=Array.isArray(c)?c:[c,c];return '<option value="'+h(id)+'" '+(id===v?'selected':'')+'>'+h(t)+'</option>'}).join('')+'</select></label>';
+function form(title,fields,submit,save='Save'){
+ openDialog(title,fields,save);$('#inside form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));for(const k in values)values[k]=values[k].trim();try{submit(values)}catch(err){$('#error').textContent=err.message}}
+}
+const workPicker=id=>select('work','Project',[['','No project'],...jobs().map(w=>[w.id,w.title])],id);
+const personPicker=id=>select('who','Person',[['','No person'],...people().map(p=>[p.id,label(p)])],id);
+function newProject(){
+ form('Add a project',select('who','Who’s involved?',[['new','Add a new person'],['','Just me'],...people().map(p=>[p.id,label(p)])],selected||'new')+
+ '<div id="newperson" class="stack">'+input('name','New person’s name')+input('context','Where you know them from')+'</div>'+
+ input('title','Project name','','text',true)+input('topics','Worlds, separated by commas')+input('next','What will you do next?','','text',true)+input('place','Where will you pick it up?','','text',true)+input('due','Next step due','','date')+
+ select('via','Source',channels.filter(c=>!['Group','AI draft'].includes(c)),'Note')+area('words','What happened? Keep the original wording.', '',true)+input('follow','Separate follow-up')+input('when','Follow-up date','','date'),v=>{
+ const who=v.who==='new'?uid():v.who,work=uid();
+ if(v.who==='new'&&!v.name)throw Error('Give the person a name or choose Just me.');
+ if(!v.title||!v.words||!v.next||!v.place)throw Error('Check the project, next step, place and source.');
+ commit(o=>{
+ if(v.who==='new')o.people.push({id:who,name:v.name,context:v.context,topics:v.topics,question:'',paused:false});
+ o.work.push({id:work,who:who?[who]:[],title:v.title,topics:v.topics,next:v.next,place:v.place,due:v.due,later:'',done:false});
+ o.notes.push({id:uid(),day:date(),via:v.via,kind:'Memory',who,work,words:v.words});
+ if(v.follow)o.reminders.push({id:uid(),title:v.follow,due:v.when,who,work,done:false})
+ }).then(()=>{if(project(work)){reset();tab='Work';scope=work;render()}})
+ },'Add project');
+ const el=$('[name=who]');el.onchange=()=>$('#newperson').style.display=el.value==='new'?'grid':'none';el.onchange()
+}
+function editWho(id){
+ const p=person(id)||{};
+ form(id?'Edit person':'Add a person',input('name','Name',p.name,'text',true)+input('context','Where you know them from',p.context)+input('topics','Worlds, separated by commas',p.topics)+input('question','What would you like to ask?',p.question),v=>commit(o=>{
+ if(id)Object.assign(get(o.people,id),v);else o.people.push({...v,id:uid(),paused:false})}))
+}
+function editWork(id){
+ const w=project(id);form('Edit project',input('title','Project',w.title,'text',true)+input('next','Next step',w.next,'text',true)+input('place','Pick up here',w.place)+input('topics','Worlds, separated by commas',w.topics)+input('due','Due',w.due,'date')+input('later','Keep off Home until',w.later,'date')+
+ people().map(p=>'<label class="row"><input style="width:20px" type="checkbox" name="member_'+h(p.id)+'" '+(w.who.includes(p.id)?'checked':'')+'>'+h(label(p))+'</label>').join(''),v=>commit(o=>{
+ const who=people().filter(p=>v['member_'+p.id]).map(p=>p.id);
+ const {title,next,place,topics,due,later}=v;Object.assign(get(o.work,id),{title,next,place,topics,due,later,who})
+ }))
+}
+function addNote(id,follow=false){
+ const w=project(id),who=selected||w?.who[0]||'';
+ form(follow?'Add a follow-up':'Add a source',personPicker(who)+workPicker(w?.id||'')+(follow?input('title','Remember to','','text',true)+input('due','Bring it back on','','date'):input('day','Date',date(),'date',true)+select('via','Where it came from',channels,'Note')+select('kind','What it means',kinds,'Memory')+area('words','Original note','',true)),v=>commit(o=>{
+ if(follow)o.reminders.push({...v,id:uid(),done:false});else o.notes.push({...v,id:uid()})
+ }))
+}
+
+function source(n){
+ const tentative=['Calendar','AI draft','Group'].includes(n.via);
+ return block('<small>'+h(n.day+' · '+n.via+' · '+n.kind)+(tentative?' · Context only':'')+'</small><blockquote>'+h(n.words)+'</blockquote>'+row(
+ (n.who?btn('person',label(person(n.who)),n.who,'link'):'')+(n.work?btn('project',project(n.work).title,n.work,'link'):'')+btn('remove','Remove note',n.id,'quiet')))
+}
+function followRow(t){
+ return block('<h3>'+h(t.title)+'</h3><small>'+h([t.due||'No date',person(t.who)?.name,project(t.work)?.title].filter(Boolean).join(' · '))+'</small>'+row(btn('finish',t.done?'Reopen':'Done',t.id)+btn('move','Change date',t.id)))
+}
+function workRow(w){
+ return block(btn('project',w.title,w.id,'link')+'<p>'+h(w.done?'Closed · Last step: '+w.next:w.next)+'</p><small>'+h([w.place,w.due,w.later?'Back '+w.later:''].filter(Boolean).join(' · '))+'</small>')
+}
+function workPage(){
+ const w=jobs().find(w=>w.id===scope);
+ if(!w)return '<div class="split">'+group(band('Work','Pick up a project')+btn('add','Add project','','go')+jobs().sort((a,b)=>a.done-b.done||byDay(a,b)).map(workRow).join(''))+
+ group(band('Independent follow-ups','Still on my mind')+btn('follow','Add follow-up')+tasks().sort((a,b)=>a.done-b.done||byDay(a,b)).map(followRow).join(''))+'</div>';
+ const sourceList=notes().filter(n=>n.work===w.id);
+ return btn('Work','‹ All work','','link')+'<div class="split"><div class="stack">'+group(band(w.done?'Closed':'Active',w.title)+'<h3>'+h(w.next)+'</h3><p>'+h(w.place)+'</p>'+empty([w.due?'Due '+w.due:'',w.later?'Return '+w.later:''].filter(Boolean).join(' · '))+
+ row(w.who.map(k=>btn('person',label(person(k)),k,'link')).join(''))+row(btn('edit','Edit step',w.id,'go')+btn('complete',w.done?'Reopen project':'Close project',w.id)+btn('follow','Add follow-up',w.id)))+
+ group(band('Follow-ups','Keep these separate')+tasks().filter(t=>t.work===w.id).map(followRow).join(''))+'</div>'+group(band('History','What changed?')+btn('note','Add a source',w.id)+sourceList.map(source).join(''))+'</div>'
+}
+function home(){
+ if(db.rest>=date())return group(band('Quiet day','Home is paused.')+empty('Your work is still available. The morning view returns after '+db.rest+'.')+btn('resume','Bring it back now'));
+ const w=jobs().filter(w=>!w.done&&w.later<=date()).sort(byDay)[0],pending=tasks().filter(t=>!t.done).sort(byDay);
+ const n=w&&notes().find(n=>n.work===w.id);
+ const p=people().find(p=>p.question)||people()[0];
+ return '<div class="split"><div class="stack"><section class="lead"><div class="over">'+h(w?.title||'Today')+'</div><h1>'+h(w?.next||(jobs().length?'You’re caught up.':'Where did you leave off?'))+'</h1>'+
+ (w?'<p>'+h([w.place,w.due?'Due '+w.due:''].filter(Boolean).join(' · '))+'</p>'+row(btn('project','Resume project',w.id,'go')+btn('later','Tomorrow',w.id)+btn('edit','Correct',w.id))+
+ (n?'<div class="mt"><small>Latest source · '+h(n.via)+' · '+h(n.day)+'</small><blockquote>'+h(n.words)+'</blockquote></div>':''):empty('Add a project with one next step and the place to find it.')+btn('add','Add project','','go'))+
+ '</section>'+group(band('Your worlds','Where life overlaps')+empty(people().length+(people().length===1?' person':' people')+' · '+jobs().length+(jobs().length===1?' project':' projects')+' · '+notes().length+(notes().length===1?' note':' notes'))+btn('Map','Explore the map'))+'</div><div class="stack">'+
+ (p?group(band('Before you talk',p.name)+empty(p.question||p.context||'Make room to listen.')+btn('person','See the story',p.id,'link')):'')+
+ group(band('Follow-ups','Still open')+(pending.slice(0,3).map(followRow).join('')||empty('Nothing here yet.'))+row(btn('follow','Add follow-up')+btn('Work','See all','','link')))+'</div></div>'
+}
+function profile(id){
+ const p=person(id);if(!p||p.paused)return '';
+ const works=jobs().filter(w=>w.who.includes(id)),timeline=notes().filter(n=>n.who===id);
+ const others=people().filter(q=>q.id!==id&&works.some(w=>w.who.includes(q.id)));
+ return group(band(p.context||'Person',p.name)+(p.question?'<h3>'+h(p.question)+'</h3>':'')+
+ '<p>'+h(p.topics)+'</p>'+row(btn('note','Add a source')+btn('editperson','Edit',id)+btn('pause','Pause',id,'quiet')))+
+ group(band('Linked work','What we share')+works.map(workRow).join('')+row(others.map(q=>btn('person',label(q),q.id,'link')).join(''))+tasks().filter(t=>t.who===id).map(followRow).join(''))+
+ group(band('Sources · '+timeline.length,'Our history')+(timeline.map(source).join('')||empty('No direct notes yet.')))
+}
+function personRow(p){
+ return block(btn('person',label(p),p.id,'link')+empty(p.question||p.topics))
+}
+function directory(){
+ const q=clean(query),matches=p=>clean(p).includes(q);
+ const filtered=people().filter(p=>matches([p.name,p.topics,p.context,p.question].join(' ')));
+ return '<div class="split"><div class="stack">'+group(band('People',q?'Search results':'Who’s on your mind?')+row(btn('newperson','Add person')+btn('note','Add a source'))+
+ (filtered.map(personRow).join('')||empty('No matching person.')))+
+ (q?group(band('Projects','Work')+jobs().filter(w=>matches([w.title,w.place,w.next].join(' '))).map(workRow).join('')+
+ tasks().filter(t=>matches(t.title)).map(followRow).join('')):'')+'</div>'+
+ group(band('Original notes',q?'Matching passages':'Recently added')+(notes().filter(n=>matches([n.words,n.day,n.via].join(' '))).slice(0,q?80:6).map(source).join('')||empty('No matching notes.')) )+'</div>'
+}
+const colors=()=>db.theme==='Dawn'?['#007862','#305aa0','#92492b','#844899','#656e2c','#236882']:['#6dd8b6','#8ac4ff','#f0a08c','#bd9bf5','#f3c780','#7ed5d7'];
+function network(){
+ const pp=people(),ww=jobs();
+ const worlds=[...new Set([...pp,...ww].flatMap(x=>split(x.topics)))].sort();
+ const nodes=[],edges=[];
+ const count=worlds.length;
+ const point=(i,n,r)=>[420+r*Math.cos(i*2*Math.PI/n-.72)*1.27,315+r*Math.sin(i*2*Math.PI/n-.72)];
+ const add=(id,label,kind,color,pos,r)=>{let pin=get(db.pins,id);nodes.push({id,label,kind,color,x:pin?.x??pos[0],y:pin?.y??pos[1],r})};
+ worlds.forEach((t,i)=>add('T'+t,t,'world',colors()[i%6],point(i,count,220),18));
+ const objects=[...pp,...ww];
+ for(const [i,x] of objects.entries()){
+  const personNode=Object.hasOwn(x,'name'), color=personNode?'var(--ink)':'var(--accent)';
+  const id=(personNode?'P':'W')+x.id;
+  add(id,personNode?x.name:x.title,personNode?'person':'project',color,point(i,objects.length,i%2?146:104),personNode?8:10);
+  for(const t of split(x.topics))edges.push([id,'T'+t]);
+  if(!personNode)for(const p of x.who)edges.push([id,'P'+p]);
+ }
+ // A source belongs to an explicit person or project. A mention alone never creates an edge.
+ const anchors=new Map(nodes.map(n=>[n.id,n]));
+ for(const a of nodes.slice()){
+  const attachments=notes().filter(n=>a.id==='P'+n.who||(!n.who&&a.id==='W'+n.work));
+  attachments.slice(0,10).forEach((n,i)=>{
+   let angle=(i+1)*2.4,r=23+i*1.65;
+   add('N'+n.id,n.via+' · '+n.day,'source','var(--ink2)',[a.x+Math.cos(angle)*r,a.y+Math.sin(angle)*r],3.8);
+   edges.push([a.id,'N'+n.id]);if(n.work&&anchors.has('W'+n.work)&&a.id!=='W'+n.work)edges.push(['N'+n.id,'W'+n.work])
+  })
+ }
+ return {nodes,edges,worlds}
+}
+function mapPage(){
+ const {nodes,edges,worlds}=network();
+ const focus=selected?'P'+selected:scope;
+ const related=new Set(edges.flatMap(([a,b])=>a===focus?[b]:b===focus?[a]:[]));related.add(focus);
+ const pts=new Map(nodes.map(n=>[n.id,n]));
+ const paths=edges.map(([i,j])=>{const a=pts.get(i),b=pts.get(j);if(!a||!b)return '';
+ const hot=focus&&(i===focus||j===focus);return '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+b.color+'" opacity="'+(hot?.92:focus?.06:.34)+'" stroke-width="'+(hot?2.3:1.2)+'"/>'}).join('');
+ const shapes=nodes.slice().sort((a,b)=>a.r-b.r).map(n=>{
+ const chosen=n.id===focus, show=n.kind==='world'||chosen||(focus&&related.has(n.id)&&n.kind==='person');
+ const r=n.r+(chosen?4:0);
+ const dot=n.kind==='project'?'<rect x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/>':'<circle r="'+r+'"/>';
+ return '<g role="button" tabindex="0" aria-label="'+h(n.kind+' · '+n.label)+'" data-a="node" data-id="'+h(n.id)+'" transform="translate('+n.x+' '+n.y+')" opacity="'+(!focus||related.has(n.id)?1:.34)+'"><title>'+h(n.label)+'</title>'+
+ '<circle r="'+(r+13)+'" fill="'+n.color+'" opacity="'+(chosen?.23:.07)+'"/><circle class="ring" fill="transparent" r="'+(r+5)+'" stroke="'+n.color+'" opacity="'+(chosen?1:.32)+'"/><g fill="'+n.color+'">'+dot+'</g>'+
+ (show?'<text text-anchor="middle" y="'+(r+23)+'">'+h(n.label.length>22?n.label.slice(0,20)+'…':n.label)+'</text>':'')+'</g>'
+ }).join('');
+ const entries=nodes.map(n=>block(btn('node',n.kind+' · '+(n.kind==='person'?label(person(n.id.slice(1))):n.label),n.id,'link'))).join('');
+ const map='<div class="map"><div class="bar">'+btn('overview','All worlds')+btn('list',list?'Map':'List')+(!list?btn('minus','−')+btn('plus','+')+btn('fit','Fit'):'')+'</div>'+
+ (list?'<div style="padding:4px 20px">'+entries+'</div>':'<svg id="canvas" aria-label="Connections" viewBox="0 0 840 630">'+paths+shapes+'</svg>')+
+ '<div class="bar"><small>Large circles are worlds. Smaller circles are people. Diamonds are projects. The tiny dots open source notes.</small></div></div>';
+ const match=scope.slice(1);
+ let side=selected?profile(selected):scope.startsWith('T')?group(band('World',match)+people().filter(p=>split(p.topics).includes(match)).map(personRow).join('')+jobs().filter(w=>split(w.topics).includes(match)).map(workRow).join('')):
+ group(band('Explore','Your worlds')+row(worlds.map((w,i)=>'<button data-a="node" data-id="T'+h(w)+'"><span class="dot" style="background:'+colors()[i%6]+'"></span>'+h(w)+'</button>').join('')))+group(band('People','Follow a connection')+people().map(personRow).join(''));
+ return '<div class="split"><div class="stack">'+map+(nodes.length?empty('Choose a dot or a name. Drag a node to pin it. Drag empty space to move the map.')+btn('unpin','Reset pins','','link'):btn('add','Add your first project'))+'</div><div id="story" class="stack">'+side+'</div></div>'
+}
+function fitSVG(){
+ const svg=$('#canvas');if(!svg)return;
+ const w=840/zoom,y=630/zoom;
+ cx=Math.min(840-w/2,Math.max(w/2,cx));cy=Math.min(630-y/2,Math.max(y/2,cy));
+ svg.setAttribute('viewBox',[cx-w/2,cy-y/2,w,y].join(' '));
+}
+let stopClick=false;
+function dragMap(){
+ const svg=$('#canvas');if(!svg)return;fitSVG();
+ svg.onpointerdown=e=>{
+ const g=e.target.closest('[data-id]'),start=[e.clientX,e.clientY],x=cx,y=cy;
+ let moved=false,pos;const receiver=g||svg;
+ receiver.setPointerCapture(e.pointerId);
+ function resetDrag(){receiver.onpointermove=null;receiver.onpointerup=null;receiver.onpointercancel=null}
+ receiver.onpointercancel=()=>{resetDrag();render()};
+ receiver.onpointermove=ev=>{
+ let dx=ev.clientX-start[0],dy=ev.clientY-start[1];
+ if(!moved&&Math.hypot(dx,dy)<6)return;
+ moved=true;
+ const matrix=svg.getScreenCTM();
+ if(!g){cx=x-dx/matrix.a;cy=y-dy/matrix.d;fitSVG();return}
+ const a=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix.inverse());
+ pos={id:g.dataset.id,x:Math.max(46,Math.min(794,a.x)),y:Math.max(36,Math.min(575,a.y))};
+ g.setAttribute('transform','translate('+pos.x+' '+pos.y+')')
+ };
+ receiver.onpointerup=()=>{
+ resetDrag();if(!moved)return;stopClick=true;setTimeout(()=>stopClick=false,180);
+ if(pos)commit(o=>{o.pins=o.pins.filter(p=>p.id!==pos.id);o.pins.push(pos)},'Pinned.')
+ }
+ }
+}
+function render(){
+ document.title=db.name;$('#name').textContent=db.name;document.body.dataset.theme=db.theme;
+ document.body.style.setProperty('--face',db.type==='Modern'?'system-ui,sans-serif':'Georgia,serif');
+ $('#mode').textContent=(space==='practice'?'Fictional practice':'My workspace')+' · '+(local?'Local save':'Preview only · Reload resets changes');
+ $('#swap').textContent=space==='practice'?'Open my workspace':'Back to practice';$('#undo').disabled=!undo;
+ $('nav').innerHTML=tabs.map(t=>'<button data-a="'+t+'" aria-pressed="'+(tab===t)+'">'+t+'</button>').join('');
+ root.innerHTML=tab==='Home'?home():tab==='Map'?mapPage():tab==='People'?directory():workPage();
+ if(tab==='Map')dragMap()
+}
+
+function backup(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='paper-plane-'+space+'-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function settings(){
+ form('Settings',input('name','Workspace name',db.name,'text',true)+select('theme','Colors',['Night','Dawn','Forest'],db.theme)+select('type','Type',['Book','Modern'],db.type)+input('rest','Pause Home through',db.rest,'date')+
+ '<details><summary>Pause a person</summary>'+empty('Hides them and linked work from these views. The local records, backups and other open windows are unchanged.')+
+ db.people.map(p=>block(h(label(p))+' '+btn('pause',p.paused?'Resume':'Pause',p.id))).join('')+'</details>'+
+ '<details><summary>Files and recovery</summary>'+empty('Backups include paused entries and original notes. Save them privately. These files are not encrypted.')+
+ row(btn('export','Save a backup')+btn('restore','Restore into empty workspace')+btn('import','Import notes'))+'</details>'+
+ empty(local?'Saves go to the folder shown by the launcher.':'This preview resets on reload. Try fictional data only. Run start.py from the downloaded kit for local saves.'),v=>commit(o=>{if(!v.name)throw Error('Choose a name.');Object.assign(o,v)}))
+}
+function importFile(restore){
+ const blank=!db.people.length&&!db.work.length&&!db.reminders.length&&!db.notes.length;
+ if(restore&&!blank){$('#error').textContent='Open an empty workspace first. Use a new save folder to test recovery.';return}
+ openDialog(restore?'Restore a backup':'Import notes',empty(restore?'Use a backup of this workspace. Check the counts before saving.':'Choose an array of source notes in the kit format. IDs must match existing people and projects. You can use an empty ID field for an unassigned person or project.')+'<input aria-label="Choose JSON" type="file" accept=".json" id="file"><div id="review"></div>');
+ staged=null;
+ $('#file').onchange=async e=>{
+ const f=e.target.files[0],panel=$('#review');panel.innerHTML='';staged=null;
+ try{
+  if(!f||f.size>4000000)throw Error('Choose a JSON file under 4 MB.');
+  const raw=JSON.parse(await f.text());if(!dlg.open||panel!==$('#review')||f!==e.target.files[0])return;
+  if(restore){
+   staged=check(raw);panel.innerHTML=empty([raw.people.length+' people',raw.work.length+' projects',raw.notes.length+' sources',raw.reminders.length+' reminders'].join(' · '))+btn('apply','Restore now','','go');
+  }else{
+   if(!Array.isArray(raw)||!raw.length)throw Error('Choose a list of source notes.');
+   const result=structuredClone(db);let count=0,same=0,conflict=0;
+   const keys=['id','who','work','day','via','kind','words'];
+   for(const n of raw){
+     if(!n||keys.some(k=>typeof n[k]!=='string')||Object.keys(n).some(k=>!keys.includes(k)))throw Error('A source row has missing or unexpected fields.');
+     if(n.work&&!project(n.work))throw Error('Check the project ID.');
+     if(!active(n.who)||!visible(project(n.work))||n.who&&['Group','AI draft'].includes(n.via))throw Error('Check person IDs and paused records. Leave group messages and drafts unassigned.');
+     const old=get(result.notes,n.id);
+     if(old){if(keys.every(k=>n[k]===old[k]))same++;else conflict++}
+     else{result.notes.push(n);count++}
+   }
+   check(result);
+   panel.innerHTML=empty(count+' new · '+same+' duplicates · '+conflict+' changed')+(conflict?empty('No changes. Review the conflicting rows first.'):count?btn('apply','Add these notes','','go'):'');
+   if(!conflict&&count)staged=result;
+  }
+ }catch(e){panel.textContent=e instanceof SyntaxError?'Couldn’t read JSON. Nothing changed.':e.message;staged=null}
+ }
+}
+function view(a,id){
+ if(tabs.includes(a)){reset();tab=a}
+ if(a==='person'&&person(id)&&active(id)){reset();tab='Map';selected=id}
+ if(a==='project'&&project(id)&&visible(project(id))){reset();tab='Work';scope=id}
+ render();window.scrollTo(0,0);
+ if(a==='person'&&innerWidth<941)$('#story')?.scrollIntoView()
+}
+function act(a,id=''){
+ if(!db||busy)return;
+ safe('');
+ if(tabs.includes(a)||a==='person'||a==='project')return view(a,id);
+ if(a==='dismiss'){dlg.close();staged=null;return}
+ if(a==='settings')return settings();
+ if(a==='switch')return openSpace(space==='practice'?'personal':'practice');
+ if(a==='undo'&&undo){const prev=undo;reset();return commit(o=>Object.assign(o,prev),'Undone.',false)}
+ if(a==='add')return newProject();
+ if(a==='edit')return editWork(id);
+ if(a==='newperson'||a==='editperson')return editWho(id);
+ if(a==='note'||a==='follow')return addNote(id,a==='follow');
+ if(a==='complete')return commit(o=>{const w=get(o.work,id);w.done=!w.done});
+ if(a==='later')return commit(o=>{get(o.work,id).later=date(1)});
+ if(a==='finish')return commit(o=>{const r=get(o.reminders,id);r.done=!r.done});
+ if(a==='move'){let r=get(db.reminders,id);return form('Follow-up',input('title','What should I remember?',r.title,'text',true)+input('due','Bring it back on',r.due,'date'),v=>commit(o=>Object.assign(get(o.reminders,id),v)))}
+ if(a==='pause'){reset();return commit(o=>{const p=get(o.people,id);p.paused=!p.paused})}
+ if(a==='resume')return commit(o=>{o.rest=''});
+ if(a==='remove')return openDialog('Remove this source?',empty('This removes it from the timeline and map. Review any saved questions or next steps that relied on it. Backups stay as they are.')+btn('delete','Remove note',id,'go'));
+ if(a==='delete')return commit(o=>{o.notes=o.notes.filter(n=>n.id!==id);o.pins=o.pins.filter(p=>p.id!=='N'+id)});
+ if(a==='export')return backup();
+ if(a==='restore'||a==='import')return importFile(a==='restore');
+ if(a==='apply'&&staged){reset();return commit(o=>Object.assign(o,staged))}
+ if(a==='overview'){reset();tab='Map'}
+ if(a==='fit'){zoom=1;cx=420;cy=315}
+ if(a==='plus'||a==='minus'){zoom=Math.max(1,Math.min(4,zoom*(a==='plus'?1.35:1/1.35)));return fitSVG()}
+ if(a==='unpin')return commit(o=>{o.pins=[]});
+ if(a==='list')list=!list;
+ if(a==='node'){
+  if(id[0]==='P')return view('person',id.slice(1));
+  if(id[0]==='W')return view('project',id.slice(1));
+  if(id[0]==='N'){const n=get(db.notes,id.slice(1));if(n&&showNote(n))openDialog('Source',source(n));return}
+  selected='';scope=id;
+ }
+ render();
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;e.preventDefault();
+ if(stopClick&&el.dataset.a==='node')return;
+ if(dlg.open&&['project','person'].includes(el.dataset.a))dlg.close();
+ act(el.dataset.a,el.dataset.id||'')
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('g[data-a]')&&['Enter',' '].includes(e.key)){e.preventDefault();act('node',e.target.dataset.id)}
+});
+$('#search').oninput=e=>{if(!db||busy)return;selected='';scope='';tab='People';query=e.target.value;render()};
+$('#search').onkeydown=e=>{
+ if(!db||busy)return;
+ if(e.key==='Enter'){
+ const exact=people().filter(p=>clean(p.name)===clean(e.target.value));
+ if(exact.length===1)view('person',exact[0].id)
+ else if(exact.length>1)safe('More than one person has that name. Choose the right one.')
+ }
+};
+openSpace(local&&location.hash==='#personal'?'personal':'practice').then(()=>{if(db&&location.hash==='#map')view('Map')});
+
+</script></body></html>

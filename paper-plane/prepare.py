@@ -9,7 +9,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent
 names = ("README.md", "PROMPT.txt", "BUILD.md", "ACCEPTANCE.md", "REFERENCE.md",
-         "03-Start.html", "prepare.py", "CHANGES.md")
+         "START.md", "Paper-Plane.html", "start.py", "03-Start.html", "prepare.py", "CHANGES.md")
 manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
 if set(manifest["sha256"]) != set(names):
     raise SystemExit("The kit's file list changed. Check the published version.")
@@ -37,4 +37,4 @@ for name in names:
 (out / "CHECKLIST.md").write_text("\n".join(index) + "\n", encoding="utf-8")
 print(manifest["version"], "verified", len(names), "files and 18 chapters.")
 print("Read in order and record your decisions in", out / "CHECKLIST.md")
-print("Open the fictional practice workspace at", (root / "03-Start.html").as_uri())
+print("Open the fictional practice workspace at", (root / "Paper-Plane.html").as_uri())

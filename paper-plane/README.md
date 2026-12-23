@@ -4,7 +4,7 @@ I want to be able to close my computer, sit down with somebody I love and be the
 
 I call mine Paper Plane. You get to name yours.
 
-1. [Try the offline example](https://ericfarewell.com/paper-plane/03-Start.html). Pick a name and a color, find Jo Finch and see what changes when another message arrives.
+1. [Explore the map](https://ericfarewell.com/paper-plane/Paper-Plane.html#map). Find Jo Finch and see what you might ask her on your next walk. The demo resets on reload.
 2. [Copy the prompt](https://ericfarewell.com/secondbrain#build) into a new chat. A coding assistant with internet access can get this whole folder itself.
 3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/paper-plane-full.txt) or the [ZIP](https://ericfarewell.com/paper-plane.zip). Keep your personal material out of this public folder.
 
@@ -19,9 +19,9 @@ With Git and Python 3, use a clean staging directory and a fresh destination. Sk
     git sparse-checkout set paper-plane
     cd paper-plane
 
-Inspect prepare.py before running it. Use python3 -I prepare.py to compare the eight source files with manifest.json and split the guide into an ordered reading folder with a checklist. This checks consistency. Verify the source independently before trusting a download. Nothing is installed. The helper works offline and never reads the owner’s accounts. The complete text attachment contains the same source files, including the HTML and Python as text.
+Inspect prepare.py before running it. Use python3 -I prepare.py to compare the eleven source files with manifest.json and split the guide into an ordered reading folder with a checklist. This checks consistency. Verify the source independently before trusting a download. Nothing is installed. The helper works offline and never reads the owner’s accounts. The complete text attachment contains the same source files, including the HTML and Python as text.
 
-This kit contains an offline practice interface and a build specification. The example starts fresh on reload. It has no live accounts, background worker or private data. An assistant with coding tools can use it to build a persistent version in the owner’s workspace. Keep personal files, credentials, real examples and generated indexes outside this repository.
+Start with [the runnable app and recovery instructions](START.md). Paper-Plane.html opens as a temporary preview. Run start.py locally with permission to keep changes in an unencrypted SQLite file. The app has no live accounts, background worker or private data. Keep personal files, credentials, real examples and generated indexes outside this repository.
 
 ## Updates
 

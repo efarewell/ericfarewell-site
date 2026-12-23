@@ -1,13 +1,16 @@
 {
-  "version": "2026-12-22.3",
+  "version": "2026-12-23.1",
   "sha256": {
-    "README.md": "f9b81b7fe2f7461308c8f70f936365eb982731a2ed0fa4cc307c5d5ad1938fae",
-    "PROMPT.txt": "d865a189863e789e85b3c2f73296d1755b7dfc15cccbdd82667c63321dffcbf1",
-    "BUILD.md": "a38cdbc4de844b512e537eec41523e0573bebb249b72555bcecd6be2c3e378a6",
-    "ACCEPTANCE.md": "76e5b9a02d9c4d4b674e9d5e21a91da1d59bc5d31ac141788a9837ebcbae6d8b",
+    "README.md": "93dd12fb19600694640e545e0c082aa5f647894be59bc25436695cbf39cbb637",
+    "PROMPT.txt": "1b559db60536e1632aa836848e1f6d9911264d4d3c6d89cea3164ada65dd7b73",
+    "BUILD.md": "88b460ed37c660b49f8f2135685974a89ea730df41b7cb5589d4f1a3b6c10709",
+    "ACCEPTANCE.md": "34ebb5994554719308c59cf366f86e0b24e54393e78a8769c648406fa547d9a0",
     "REFERENCE.md": "47c6db5449850287ab2bcc7f5f028402a5e2da7d82bb3808273d63dcba1f954e",
+    "START.md": "8d0e105e0ff0006bcff532c6c859a40e9416b8a16bb1b0b57ebf09907eaad72f",
+    "Paper-Plane.html": "26f0c389134f587e840f2b670f1989f02a4b9bbdfbae905c9834b7c12bba0ab3",
+    "start.py": "a9a1950a13915f0c6a27cd01c7343a11adce3d3566f8be1ecc5cd31b7bdf36d7",
     "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
-    "prepare.py": "c97b41c7adfac16704c5bc64c6c937ace039793cfa53481cda7c4c3688d6679d",
-    "CHANGES.md": "72c0b2f444eeea7c284d493119b4f714f2563bc424f751de44d62d6364a5b14a"
+    "prepare.py": "c4b3f0016cffbd557e106e9a986a53aba4a8eda3904fc9c977d35e54699a8b26",
+    "CHANGES.md": "6853e1142decf46cb89f6c4c31e68532a379940e64b98c5dbacce63bd85322e5"
   }
 }
