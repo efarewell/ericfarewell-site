@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-23.4
+
+Build your own second brain at [ericfarewell.com/secondbrain](https://ericfarewell.com/secondbrain). Paper Plane is Eric’s name for his. You choose yours first and can change it in Settings. The launcher continues to use an existing save folder. Keep a private backup before updating.
+
 ## 2026-12-23.3
 
 Paper Plane now prints a private local address for you to open yourself. The launcher no longer starts a browser. The new `--check` option tests local saving, restart and recovery with temporary fictional data. The prompt and exercises leave browser use to you. If you have an older starter, use `--no-browser` with the original start.py and review any custom shortcuts before running them. Back up your work before updating a private copy.

@@ -1,0 +1,16 @@
+{
+  "version": "2026-12-23.4",
+  "sha256": {
+    "README.md": "855ee0e82dd0386be111cff976676dd9d8827e2f43222cd7df5defd6855b8898",
+    "PROMPT.txt": "9ba82b026c01878cc6886461a0b1be6fcf0d19612d949251167b550a4bc05f17",
+    "BUILD.md": "e90285432e00785d0ab08b650e0691b6946a940ad48e8a8d24de0195c47c8ada",
+    "ACCEPTANCE.md": "ba4c838588038fff9bcebe54efe09e9a29a188c5cfae2a4e976dee5ba83fed62",
+    "REFERENCE.md": "f73228a43d35ac342fe6f5257fecf1c015e46f0cf1f878c050af22b9623690b6",
+    "START.md": "cb36c5ce7592ede17d7674b0408fd2240fe16491de754824edfeed0304101e9c",
+    "Second-Brain.html": "057c0c4a7ad5f34abee997c67e20d963370bb51aa5fe9c8a4e9c093cafdb03c7",
+    "start.py": "93238ef3f0db7ae49eee8287f334e0945fb9db8accddf47b236d4be6bb5c3504",
+    "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
+    "prepare.py": "fd576da278e079cfddbbd527621bc9a74e94696bb40da7840a28587999955550",
+    "CHANGES.md": "aa5823b287b5613af78b3ece6c99e28834e9e49a7214f7e94fe9533e000d92e0"
+  }
+}

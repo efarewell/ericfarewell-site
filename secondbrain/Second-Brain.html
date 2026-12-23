@@ -1,7 +1,7 @@
 <!doctype html><html lang="en" data-store="preview"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Paper Plane</title>
+<title>My second brain</title>
 <style>
 *{box-sizing:border-box}body{--bg:#0a141c;--surface:#101f2a;--ink:#edf3f5;--ink2:#b2c3cd;--accent:#efc47f;--line:#293a46;--cool:#73d7bd;--face:Georgia,serif;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0;color-scheme:dark;overflow-wrap:anywhere}
 body[data-theme="Dawn"]{--bg:#faf6ec;--surface:#fffdf8;--ink:#123633;--ink2:#445e58;--accent:#923c1b;--line:#dbd8c9;--cool:#146758;color-scheme:light}
@@ -29,10 +29,10 @@ summary{cursor:pointer;color:var(--accent);padding:9px 0}
 .wide .map svg{height:min(74vh,860px);min-height:330px}
 .wide #story{display:none}
 @media(max-width:580px){.map text{font-size:23px}.map .bar button{font-size:.82rem}.map .bar{gap:5px}.map .bar button[data-a=expand]{margin-left:auto}}
-</style></head>
-<body><header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M3 26 34 8 21 37 18 25 34 8M3 26l15-1"/></svg><span id="name">Paper Plane</span></div>
+#name{overflow-wrap:anywhere;min-width:0}.brand{max-width:100%}.brand svg{flex:none}#rename[hidden]{display:none}</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M3 26 34 8 21 37 18 25 34 8M3 26l15-1"/></svg><span id="name">My second brain</span></div>
 <nav aria-label="Views"></nav><div class="tools"><input id="search" type="search" placeholder="Find a person or note" aria-label="Find a person or note"><button data-a="add" class="go">+ Add</button><button data-a="settings">Settings</button></div></header>
-<div class="status"><span id="mode"></span><div class="row"><button data-a="undo" id="undo" class="quiet">Undo</button><button data-a="switch" class="link" id="swap"></button></div></div>
+<div class="status"><span id="mode"></span><div class="row"><button data-a="rename" id="rename" class="link" hidden>Name your second brain</button><button data-a="undo" id="undo" class="quiet">Undo</button><button data-a="switch" class="link" id="swap"></button></div></div>
 <div id="alert" role="status"></div><main tabindex="-1"></main>
 <dialog><div id="inside"></div></dialog>
 <script>
@@ -49,7 +49,7 @@ const band=(k,v)=>'<div class="over">'+h(k)+'</div><h2>'+h(v)+'</h2>';
 const empty=t=>'<p>'+h(t)+'</p>', row=s=>'<div class="row">'+s+'</div>', block=s=>'<div class="line">'+s+'</div>';
 const group=s=>'<section class="panel">'+s+'</section>';
 const safe = (m)=>{$('#alert').textContent=m};
-const fresh=space=>({format:1,space,name:'Paper Plane',theme:'Night',type:'Book',people:[],work:[],notes:[],reminders:[],pins:[],rest:''});
+const fresh=space=>({format:1,space,name:'My second brain',theme:'Night',type:'Book',people:[],work:[],notes:[],reminders:[],pins:[],rest:''});
 function demo(){
  const o=fresh('practice');
  const folks=[
@@ -389,7 +389,7 @@ function render(){
  document.title=db.name;$('#name').textContent=db.name;document.body.dataset.theme=db.theme;
  document.body.style.setProperty('--face',db.type==='Modern'?'system-ui,sans-serif':'Georgia,serif');
  $('#mode').textContent=(space==='practice'?'Fictional practice':'My workspace')+' · '+(local?'Local save':'Preview only · Reload resets changes');
- $('#swap').textContent=space==='practice'?'Open my workspace':'Back to practice';$('#undo').disabled=!undo;
+ $('#swap').textContent=space==='practice'?'Open my workspace':'Back to practice';$('#undo').disabled=!undo;$('#rename').hidden=db.name!=='My second brain';
  $('nav').innerHTML=tabs.map(t=>'<button data-a="'+t+'" aria-pressed="'+(tab===t)+'">'+t+'</button>').join('');
  root.innerHTML=tab==='Home'?home():tab==='Map'?mapPage():tab==='People'?directory():workPage();
  if(tab==='Map')dragMap()
@@ -397,10 +397,10 @@ function render(){
 
 function backup(){
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='paper-plane-'+space+'-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download=(db.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55)||'secondbrain')+'-'+space+'-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 function settings(){
- form('Settings',input('name','Workspace name',db.name,'text',true)+select('theme','Colors',['Night','Dawn','Forest'],db.theme)+select('type','Type',['Book','Modern'],db.type)+input('rest','Pause Home through',db.rest,'date')+
+ form('Settings',input('name','What would you like to call your second brain?',db.name,'text',true)+select('theme','Colors',['Night','Dawn','Forest'],db.theme)+select('type','Type',['Book','Modern'],db.type)+input('rest','Pause Home through',db.rest,'date')+
  '<details><summary>Pause a person</summary>'+empty('Hides them and linked work from these views. The local records, backups and other open windows are unchanged.')+
  db.people.map(p=>block(h(label(p))+' '+btn('pause',p.paused?'Resume':'Pause',p.id))).join('')+'</details>'+
  '<details><summary>Files and recovery</summary>'+empty('Backups include paused entries and original notes. Save them privately. These files are not encrypted.')+
@@ -450,6 +450,7 @@ function act(a,id=''){
  safe('');
  if(tabs.includes(a)||a==='person'||a==='project')return view(a,id);
  if(a==='dismiss'){dlg.close();staged=null;return}
+ if(a==='rename')return form('What would you like to call your second brain?',input('name','Your name for it','','text',true),v=>commit(o=>{if(!v.name)throw Error('Choose a name.');o.name=v.name}),'Use this name');
  if(a==='settings')return settings();
  if(a==='switch')return openSpace(space==='practice'?'personal':'practice');
  if(a==='undo'&&undo){const prev=undo;if(selected&&!get(prev.people,selected)||tab==='Work'&&scope&&!get(prev.work,scope))reset();return commit(o=>Object.assign(o,prev),'Undone.',false)}

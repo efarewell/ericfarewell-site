@@ -1,4 +1,4 @@
-"""Launch the Paper Plane starter locally with Python 3.9+. No packages needed."""
+"""Launch the Second Brain starter locally with Python 3.9+. No packages needed."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -18,7 +18,10 @@ os.umask(0o077)
 
 def open_store(folder):
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
-    db = folder / "paper-plane.sqlite"
+    legacy = folder / "paper-plane.sqlite"
+    db = folder / "secondbrain.sqlite"
+    if legacy.is_file() and not db.exists():
+        db = legacy
     if db.is_symlink():
         raise ValueError("Choose a private folder without linked files.")
     con = sqlite3.connect(db, timeout=5)
@@ -104,7 +107,7 @@ def local_server(folder):
         server.address = "127.0.0.1:" + str(server.server_port)
         server.key = "/" + secrets.token_urlsafe(24)
         server.folder = folder
-        server.page = (ROOT / "Paper-Plane.html").read_bytes().replace(b'data-store="preview"', b'data-store="local"', 1)
+        server.page = (ROOT / "Second-Brain.html").read_bytes().replace(b'data-store="preview"', b'data-store="local"', 1)
         yield server
 
 
@@ -182,7 +185,11 @@ def main():
             args.error("--check runs only in a temporary folder. Omit --folder and --personal.")
         check()
         return
-    folder = (opts.folder or Path.home() / ".paper-plane-starter").expanduser().resolve()
+    legacy = Path.home() / ".paper-plane-starter"
+    default = Path.home() / ".secondbrain"
+    if not opts.folder and not default.exists() and (legacy / "paper-plane.sqlite").is_file():
+        default = legacy
+    folder = (opts.folder or default).expanduser().resolve()
     print("Local unencrypted data folder:", folder)
     if not opts.folder and not folder.exists():
         if input("Create this private folder for your saves? [y/N] ").strip().lower() not in ("y", "yes"):

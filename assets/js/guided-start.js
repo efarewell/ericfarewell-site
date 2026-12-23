@@ -28,7 +28,7 @@
     unsure:['I need a question more than a system.','I feel overloaded and cannot tell what the real problem is.','Several of these are connected.','I would rather describe it in my own words.']
   };
   const recommendations={
-    memory:{id:'paper-plane',name:'Paper Plane',reason:'Build a private second brain with your AI. Pick up a project where you left off and remember what a friend told you the last time you talked.',question:'What’s one thing you wish you’d remembered this week?'},
+    memory:{id:'secondbrain',name:'Second Brain',reason:'Name your own second brain and build it with your AI. Pick up a project where you left off and remember what a friend told you the last time you talked.',question:'What’s one thing you wish you’d remembered this week?'},
     video:{id:'vibe-video',name:'Vibe Video (Editing)',publicUrl:'/vibe-video/',reason:'Give your assistant the footage and your brand pack. It makes a proof you can mark up before you approve the final cut.',question:'Which recording would you like to edit first?'},
     decision:{id:'hotseat',name:'The Solo Hot Seat',url:'hotseat.html?from=guided-start',reason:'The people around you may all have reasonable opinions, and every added voice can make your own harder to hear. The Solo Hot Seat asks you to set aside twenty-five quiet minutes, return to your body, and find what is actually true for you.',question:'What can you hear when nobody else gets a vote for twenty-five minutes?'},
     time:{id:'time-audit',name:'The Royals Time Audit',url:'/time-audit?from=guided-start',reason:'Your calendar reflects your true priorities. The Time Audit tracks importance and joy beside the hours so you can see what matters most, what brings you alive, and which responsibilities may be ready to change hands.',question:'Where are your hours going that your stated priorities are not?'},
@@ -82,7 +82,7 @@
     const websiteClarity=need==='website'||(need==='voice'&&selected('need_detail')==='I need to explain my offer or get clear about what belongs on my website.');
     const rec=websiteClarity?{id:'website-interview',name:'The Website Workbench',reason:'Talk through the work you do, find a clear offer and leave with a website brief and a practical next step.',question:'Who was the last person you were genuinely excited to help?'}:recommendations[need];
     if(!startMeasured){startMeasured=true;measure('guided_start_started')}
-    measure('guided_start_completed',rec.id);
+    measure('guided_start_completed',rec.id==='secondbrain'?'paper-plane':rec.id);
     result.querySelector('[data-result-name]').textContent=rec.name;
     result.querySelector('[data-result-reason]').textContent=rec.reason;
     result.querySelector('[data-result-question]').textContent=rec.question;

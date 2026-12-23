@@ -29,3 +29,13 @@
 /keith    /keith/    301
 /paperplane    /secondbrain    301
 /paperplane/    /secondbrain    301
+/secondbrain/    /secondbrain    301
+/paper-plane    /secondbrain    301
+/paper-plane/    /secondbrain    301
+/paper-plane.zip    /secondbrain.zip    301
+/paper-plane-full.txt    /secondbrain-full.txt    301
+/paper-plane/Paper-Plane.html    /secondbrain/Second-Brain    301
+/paper-plane/Paper-Plane    /secondbrain/Second-Brain    301
+/paper-plane/03-Start.html    /secondbrain/03-Start    301
+/paper-plane/*    /secondbrain/:splat    301
+/assets/images/paper-plane-map.png    /assets/images/secondbrain-map.png    301

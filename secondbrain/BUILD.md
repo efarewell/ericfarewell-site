@@ -20,7 +20,7 @@ If their tool cannot run code, demonstrate the fictional records in ACCEPTANCE.m
 
 ## 1. Ship a small working morning
 
-Follow START.md. Review the code, then run `python3 -I start.py --check` with Paper-Plane.html beside it. Preserve the overview, relationship history, multi-person projects, independent follow-ups, source review, separate practice and personal workspaces and durable saves. Offer 03-Start.html to the owner as a separate changed-plan exercise. Use the owner’s existing app when present. Keep private data separate. Treat the following sections as the target design, and report any gap between that target and the running build.
+Follow START.md. Review the code, then run `python3 -I start.py --check` with Second-Brain.html beside it. Preserve the overview, relationship history, multi-person projects, independent follow-ups, source review, separate practice and personal workspaces and durable saves. Offer 03-Start.html to the owner as a separate changed-plan exercise. Use the owner’s existing app when present. Keep private data separate. Treat the following sections as the target design, and report any gap between that target and the running build.
 
 Use a single trusted local application, a transactional store such as SQLite with full-text search, a local web view or native interface, and a plain text export. A small browser-only prototype can use IndexedDB after the owner approves. Explain where that browser stores the data and how clearing it affects recovery. Bind any local server only to loopback. Do not expose a home computer, expose a general command runner or request broad disk access.
 
