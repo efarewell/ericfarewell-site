@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>A second brain · Practice workspace</title>
+<style>
+*{box-sizing:border-box}body{--paper:#0b262c;--panel:#13343a;--ink:#fffbef;--soft:#c2d8d8;--a:#88dcca;--line:#36565b;margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body.light{--paper:#faf6ec;--panel:#fffdf8;--ink:#1e3135;--soft:#405457;--line:#cbd6d1}
+body.sans h1,body.sans h2{font-family:system-ui;font-weight:650}
+main{max-width:1060px;margin:auto;padding:24px}
+button,input,select{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:10px;font:inherit;max-width:100%}
+button{cursor:pointer;font-size:14px}button:hover,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+button[aria-pressed=true],.go{background:var(--a);color:var(--on,#0c2528);font-weight:bold;border-color:transparent}
+h1,h2{font:400 clamp(30px,5vw,54px)/1.09 Georgia,serif;letter-spacing:-.035em;margin:8px 0 14px;overflow-wrap:anywhere}h2{font-size:29px}p{margin:8px 0 14px}small,label{color:var(--soft);font-size:13px}b.k{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.row label{display:grid;gap:5px}.between{justify-content:space-between}
+details{padding:12px 0}summary{cursor:pointer;font-weight:600;margin-bottom:10px}.card{padding:19px;background:var(--panel);border:1px solid var(--line);border-radius:18px;min-width:0}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:15px;margin:18px 0}.map{position:relative;min-height:327px;isolation:isolate;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--a) 13%,transparent),transparent 68%)}
+.map svg{position:absolute;width:100%;height:100%;inset:0;z-index:-1}.map button{position:absolute;transform:translate(-50%,-50%);width:30%;min-height:57px;line-height:1.25;font-size:clamp(11px,2vw,14px);padding:6px;overflow-wrap:anywhere}.map .center{border-radius:50%;padding:8px 4px;min-height:87px;border:2px solid var(--a)}
+.map button::before{content:"";display:block;background:var(--a);border-radius:50%;height:6px;width:6px;margin:0 auto 6px}.map [aria-pressed=true]::before{background:currentColor}.list{display:flex;gap:6px;flex-wrap:wrap;padding:24px 0}.line{border-top:1px solid var(--line);padding:12px 0}.line strong{display:block}blockquote{border-left:3px solid var(--a);margin:10px 0;padding:5px 14px}#name{width:160px}#accent{padding:4px;width:58px;height:41px}#result{min-height:4em}
+@media(max-width:730px){main{padding:14px}.grid{grid-template-columns:1fr}.card{padding:13px}.map{min-height:288px}.map button{font-size:12px}.row input{max-width:100%}}
+</style></head><body><main>
+<div class="row between"><b class="k">Fictional workspace · Thursday, May 13</b><button id="reset">Reset example</button></div>
+<h1 id="title">My second brain</h1>
+<details open><summary>Make it yours</summary><div class="row">
+<label>What would you call it?<input id="name" maxlength="42" placeholder="Choose a name"></label>
+<label>Background<select id="mode"><option value="dark">Night</option><option value="light">Day</option></select></label>
+<label>Type<select id="style"><option>Book</option><option>Modern</option></select></label>
+<label>Accent<input type="color" value="#88dcca" id="accent"></label>
+<button id="save">Download my style</button></div></details>
+<div class="card"><b class="k">One thing for today</b><h2 id="next"></h2><p id="why"></p><div class="row"><button class="go" id="resume">Resume project</button><button id="complete">Mark café copy sent</button><button id="later">Review Friday</button></div></div>
+<div class="grid">
+<section class="card"><div class="row between"><b class="k">Where we cross paths</b><button id="view">Show list</button></div>
+<div id="map" class="map"></div><small>Solid lines are saved. Dotted lines are ideas to check.</small><div class="row" style="margin-top:13px"><input id="query" type="search" aria-label="Find a person" placeholder="Try Jo Finch"><button id="find">Find</button></div><small id="msg" role="status"></small></section>
+<section class="card" id="result" aria-live="polite"></section>
+</div>
+<div class="card"><b class="k">One more thing · Bike repair complete</b><p id="errand">Friday · Return the borrowed pump.</p><button id="pump">Mark pump returned</button></div>
+<p><small>This sample runs locally with invented records. Reload to start over. Downloading your style saves the name, colors and type choices only. Keep private material out of this example.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let selected=0,list=false,arrived=false,done=false,waiting=false,pump=false;
+const nodes=['Jo Finch','Photography','Outdoors','Print night','Motorcycles','The owl','Plans'];
+const places=[[50,50],[17,16],[83,16],[17,50],[83,50],[17,84],[83,84]];
+const entries=[
+ ['March 4 · Direct text · Jo','I’ve been trying to photograph the owl by the old quarry.'],
+ ['September 2 · Email · Jo','I finally got a photograph of the owl at the old quarry.'],
+ ['April 12 · Text · Jo','I’m camping at the lake in May. You’re welcome to use my tent.'],
+ ['April 14 · Text · Jo','I need to check. I’ll get back to you.'],
+ ['April 17 · Text · Jo','The tent ripped. Let’s skip the lake this time. Want to walk the quarry trail on Sunday?'],
+ ['May 10 · My project note','I’ll send the final poster to the library and the café by Thursday.'],
+ ['May 12 · Incoming mail','The library approved version two.'],
+ ['May 13 · My project note','Version three is final. The café still needs it. I’ll take the library a paper copy.'],
+ ['May 13 · My update','I handed the printed third version to the library.'],
+ ['September 7 · Group message','Someone called Jo asked about a motorcycle ride.']
+];
+function skin(){
+ const hex=$('accent').value,components=hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ const lum=components[0]*.2126+components[1]*.7152+components[2]*.0722;
+ document.body.className=$('mode').value+($('style').value==='Modern'?' sans':'');
+ document.body.style.setProperty('--a',hex);document.body.style.setProperty('--on',lum>.179?'#000':'#fff');
+ $('title').textContent=$('name').value.trim()||'My second brain'
+}
+function map(){
+ $('view').textContent=list?'Show map':'Show list';
+ $('map').className=list?'list':'map';
+ $('map').innerHTML=(list?'':'<svg aria-hidden="true">'+places.slice(1).map(([x,y],i)=>'<line x1="50%" y1="50%" x2="'+x+'%" y2="'+y+'%" stroke="var(--a)" stroke-width="1.4" '+([2,3].includes(i)?'stroke-dasharray="4 6"':'')+'/>').join('')+'</svg>')+nodes.map((v,i)=>'<button class="'+(i?'':'center')+'" data-i="'+i+'" aria-pressed="'+(selected===i)+'" style="left:'+places[i][0]+'%;top:'+places[i][1]+'%">'+v+'</button>').join('')
+}
+function render(i=selected){
+ selected=i;map();
+ $('next').textContent=done?'Nothing else due today':waiting?'Poster review moved to Friday':'Send the café the final poster';
+ $('why').textContent=done?'The library has the paper copy. The pump reminder is still separate.':waiting?'The café copy is still open. You chose when to see it again.':'The library has version three. The café copy is still open.';
+ $('complete').textContent=done?'Undo sent':'Mark café copy sent';$('later').hidden=done;$('later').textContent=waiting?'Bring back today':'Review Friday';
+ $('pump').textContent=pump?'Undo return':'Mark pump returned';$('errand').textContent=pump?'Pump returned.':'Friday · Return the borrowed pump.';
+ const views=[
+ ['A friend','Jo got the photo. Ask if you can see it.',arrived?[0,1,2,3,4]:[0,1,2,3]],
+ ['World · Two dates','The quarry came up in March and September.',[0,1]],
+ ['World · Invitation',arrived?'The lake plan changed. The walk needs an answer.':'Jo offered a tent. The weekend is still uncertain.',arrived?[2,3,4]:[2,3]],
+ ['Active project · My next step',done?'Both copies have gone out. No café reply is recorded.':waiting?'Waiting for Friday’s review.':'Send version three to the café. Check the audience before sending.',[5,6,7,8]],
+ ['Group mention · Check','A first name alone cannot connect this rider to Jo Finch.',[9]],
+ ['What changed','Jo’s September update changes the question I’d ask.',[0,1]],
+ ['Plans',arrived?'The lake plan is off. Would I like to walk on Sunday?':'The tent offer is open. The date is unconfirmed.',arrived?[2,3,4]:[2,3]]
+ ];
+ const [k,body,ids]=views[i];
+ $('result').innerHTML='<b class="k">'+k+'</b><h2>'+nodes[i]+'</h2><p>'+body+'</p>'+([0,2,6].includes(i)?'<button id="update">'+(arrived?'Undo new message':'Add Jo’s April 17 update')+'</button>':'')+
+ ids.map(n=>'<details class="line"><summary>'+entries[n][0]+'</summary><blockquote>'+entries[n][1]+'</blockquote></details>').join('')+(i?'<button id="back">Back to Jo</button>':'');
+ if($('update'))$('update').onclick=()=>{arrived=!arrived;render()};
+ if($('back'))$('back').onclick=()=>render(0)
+}
+for(const key of ['style','name','accent','mode'])$(key).oninput=skin;
+$('map').onclick=e=>{const b=e.target.closest('button');if(b){render(+b.dataset.i);$('map').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+$('query').onkeydown=e=>{if(e.key==='Enter')$('find').click()};
+$('find').onclick=()=>{const i=nodes.findIndex(n=>n.toLowerCase()===$('query').value.trim().toLowerCase());$('msg').textContent=i<0?'Try a full name. No automatic matches.':'';if(i>=0)render(i)};
+$('reset').onclick=()=>location.reload();
+$('resume').onclick=()=>{render(3);$('result').scrollIntoView({block:'nearest'})};
+$('complete').onclick=()=>{done=!done;waiting=false;render(3)};
+$('later').onclick=()=>{waiting=!waiting;render(3)};
+$('pump').onclick=()=>{pump=!pump;render()};
+$('view').onclick=()=>{list=!list;map()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({name:$('title').textContent,background:$('mode').value,accent:$('accent').value,type:$('style').value},null,2)],{type:'application/json'}));a.download='my-style.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+skin();render()
+</script></body></html>

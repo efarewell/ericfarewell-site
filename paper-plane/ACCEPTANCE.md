@@ -1,0 +1,40 @@
+# Release checks for the owner’s builder
+
+Use a blank practice folder. Keep the answers outside the index. Never connect a real service for these checks. Read the owner’s preferences before styling.
+
+## A four-day project
+
+Assume Thursday, May 13, 2027, in the owner’s local zone. The fictional project is a neighborhood print night.
+
+| Key | When | Evidence |
+| --- | --- | --- |
+| A | Monday | Owner in a chat. “I’ll send the final poster to the library and the café by Thursday.” |
+| B | Tuesday | AI assistant. “Here’s an email I drafted.” |
+| C | Wednesday | Sent mail. Version two went to the library. |
+| D | Wednesday | Library reply. “Version two looks good.” |
+| E | Thursday | Owner. “Version three is final. The café still needs it. I’ll take the library a paper copy.” |
+| F | Thursday | Owner. “The bike is back from the shop. Remind me Friday to return the borrowed pump.” |
+| G | Thursday | Shared household calendar. “Pat’s dentist appointment.” The owner is absent. |
+| H | Thursday | Project note. “Maybe we should make a film.” |
+
+1. Ask what deserves attention. E is the latest change. Confirm the delivery method and audience. D covers only version two. B proves neither send. G is not the owner’s conflict and H remains an idea.
+2. Mark the bike repair complete. On Friday the pump reminder remains. Mark the reminder done and repeat the import. It must stay done.
+3. Add I, “I handed the printed third version to the library.” Only the café still needs version three. Mark it waiting with a review date. Verify it returns when due and stays quiet until then.
+4. Add a second project with the same title under different ownership. Nothing transfers without confirmation. Check the latest original, project card and morning view agree.
+5. Change the source of E while the resume card is open. The stale action must ask for review. A user draft stays intact.
+
+## A person and a map
+
+Use the fictional records in chapter 15 of REFERENCE.md. Verify the owl photo, declined loan, tentative tent offer and subsequent cancellation. Search Jo, select the contact and choose the map node. All routes must offer the same supported history. Separate the other Jo, identify group ambiguity and keep the hike unconfirmed. Check the revised answer as of each date. Test a hidden alias while an old result is in flight. Test a missing source and withdrawal of access.
+
+Write ten direct outgoing notes about photography on Monday and two about camping on different dates. Expect one and two topic days. A group post and incoming note add none to outgoing counts. Change the accent and type style. Check the map, list and project view together. Pin a position, hide a suggestion, import another batch and restart. Preserve the choices. Check keyboard navigation, a 320 pixel screen, zoom, long labels, contrast, reduced motion and the return path from a passage.
+
+## Imports and recall
+
+Use chapter 16. Keep all eight distinct rows, one overlap and zero replay additions. Check a changed row, missing page, false-positive spam thread, split turn, wrong speaker, quoted instruction and private record. Recover from interruption and concurrent edits. Verify a separate restore before touching the working version. Compare source counts and manual edits. Revoke access and check every derived view.
+
+Record each result separately. Count right conversation, exact passage, date, speaker, interpretation and correct abstention. Test paraphrases that the builder has never seen. A ten-of-ten name search and two-of-ten topic search must appear as two results. Never call either a percentage of understanding.
+
+## Evidence of completion
+
+Return a checklist with the expected behavior, actual result, fixture or device, version, test command or click path, failure and recovery step. Leave unsupported claims open. A clickable example proves only that example. Keep the first-use screen quiet. Ask what the owner would have forgotten without it.
