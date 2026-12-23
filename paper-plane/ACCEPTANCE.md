@@ -9,6 +9,12 @@ Use a blank practice folder. Keep the answers outside the index. Never connect a
 3. Before connecting any account, show the owner a working screen. Can they tell what to do, why it matters and which note changed the plan? Can they get back to the work without looking through a conversation?
 4. In the persistent build, make a correction, close the app, reopen and check it. Ask what the owner would have done without this. If the answer is identical, simplify or replace that first suggestion.
 
+## The second morning
+
+Use only the interface the owner will have. Start from the main launcher. Add a new fictional person and a project to repair a shelf, with a source note, the exact sketch to resume, a next action and a reminder to return the borrowed clamp. Add a different project under the same person. Correct the first action. Close the first project. Stop the app, including any local server. Start again in a new session using the same private store.
+
+Find the person by search, map and list. Expect one person, two projects, the corrected action, the original note, the second project still active and the clamp reminder still open. Check a second person of the same name stays separate. Confirm an empty workspace contains no practice entries. Restore a backup into another empty location and compare. Record the results of the whole journey. Report each untested step explicitly.
+
 ## A four-day project
 
 Assume Thursday, May 13, 2027, in the owner’s local zone. The fictional project is a neighborhood print night.

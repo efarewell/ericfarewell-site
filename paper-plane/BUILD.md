@@ -26,6 +26,12 @@ Create an inventory before editing. Record the startup command, tests, approved 
 
 Show one card the owner could act on in sixty seconds. Rank a verified conflict affecting the owner first, then a time-sensitive personal promise, a follow-up due now and the next step on a chosen active project. Ask when ownership is unclear. If nothing needs attention, say so. Explain why each card appears. Let the owner choose a different order or dismiss the suggestion. Give them a way to see the rest without making the morning a dashboard of every unfinished thought.
 
+### Make the next entry possible
+
+The offline sample shows one story. A working build must handle a new story the owner types tomorrow. Give it a clear Add action for a person, project, source note, next action, handoff location and a separate follow-up. Allow an existing person to be selected by stable identity and a new person to share a display name. Keep project completion separate from reminder completion. Preserve the original note when the owner corrects the next action. Make new entries visible through search, the map, the equivalent list and project views. Keep example data in a separate practice workspace. Provide a blank private workspace and explicit save status.
+
+Check the launcher with an actual browser or native client. A static file and a separate successful server request leave the path between them untested. If using a local HTTP server, handle concurrent requests, bind only to loopback, validate host and origin, limit writes to the private session and use a separate database connection per request. Prevent stale edits from replacing newer ones. Save in an approved durable location. Give the owner startup, shutdown and recovery instructions for their device.
+
 ## 2. Track work across conversations
 
 Read at most the approved slice. Start with four local calendar days of project activity. Use the owner’s time zone. Check the older project record for context and the newest evidence for changes before offering a next step. If a source is stale, name its coverage gap. An old conversation can still contain an agreed follow-up. Carry that item forward independently of the recent window.

@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-22.3
+
+The first build now asks for an Add action, a second person and two projects, a clean workspace and a real restart and recovery test. The practice example remains session-only.
+
 ## 2026-12-22.2
 
 Complete reading sequence, offline file checks, chapter checklist, single text attachment and a first-day test. The sample still starts fresh on reload.

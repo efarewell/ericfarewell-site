@@ -1,4 +1,4 @@
-Paper Plane • 2026-12-22.2
+Paper Plane • 2026-12-22.3
 Start with PROMPT.txt. Read each file below in full after the first answer.
 
 ===== BEGIN PROMPT.txt =====
@@ -22,6 +22,10 @@ For a small context window, work in consecutive batches. Keep a private checklis
 Ask “What’s one thing you wish you’d remembered this week?” One question at a time. I can give you an invented example. Reuse answers. Ask only what you need to show me something useful. Learn what should stay out, my colors, style and the words I use for the different parts of my life. Make the first screen mine. Use accessible defaults I can change.
 
 With coding tools, open the offline example, test it, then adapt a separate copy in my approved private workspace. Give me a working preview, not just a plan. Show one next step with the exact place to resume a project, one thing worth remembering about someone and the evidence behind both. Connect them on a map with a keyboard-friendly list. Find the same person through search and a click. Show how a later message changes a plan. Let me correct it, undo and reopen it. Keep a follow-up alive when the project closes. Separate promises, invitations and guesses. Test the changes against ACCEPTANCE.md. Keep building the remaining capabilities in tested increments.
+
+Before calling the first build usable, let me add another person, project, source note, next step, exact place to resume and independent follow-up through the interface. Let me reuse that person for a second project. I should never have to edit code to add something. Use stable IDs, keep the original note and let me fix mistakes. Keep examples separate and let me start empty. Ask where I want my private version saved before putting anything personal in it.
+
+Run the finished app the way I will. In the actual interface, add a second fictional person, attach two projects, change a next step and close one project. Quit the app and its server completely. Relaunch with a fresh browser session or native window. Verify the correction, the other project, the separate reminder, search, map and source. Test a backup restore somewhere empty. Fix failures and repeat. Give me a simple way to open it tomorrow, explain where it saves and label any session-only preview. If you lack the tools or my permission for a step, name the gap.
 
 If you can only chat, play through the first day right here with fictional data and my preferences. Let me choose an action, update the view, then give me a ready-to-run handoff for a coding assistant with the complete kit, decisions, boundaries, what remains and the next test.
 
@@ -87,6 +91,12 @@ Use a single trusted local application, a transactional store such as SQLite wit
 Create an inventory before editing. Record the startup command, tests, approved paths, version, scope, expiry of permission and rollback procedure. Keep original inputs read-only. Separate the owner’s edits from the derived index. Never overwrite an unsaved draft during a refresh.
 
 Show one card the owner could act on in sixty seconds. Rank a verified conflict affecting the owner first, then a time-sensitive personal promise, a follow-up due now and the next step on a chosen active project. Ask when ownership is unclear. If nothing needs attention, say so. Explain why each card appears. Let the owner choose a different order or dismiss the suggestion. Give them a way to see the rest without making the morning a dashboard of every unfinished thought.
+
+### Make the next entry possible
+
+The offline sample shows one story. A working build must handle a new story the owner types tomorrow. Give it a clear Add action for a person, project, source note, next action, handoff location and a separate follow-up. Allow an existing person to be selected by stable identity and a new person to share a display name. Keep project completion separate from reminder completion. Preserve the original note when the owner corrects the next action. Make new entries visible through search, the map, the equivalent list and project views. Keep example data in a separate practice workspace. Provide a blank private workspace and explicit save status.
+
+Check the launcher with an actual browser or native client. A static file and a separate successful server request leave the path between them untested. If using a local HTTP server, handle concurrent requests, bind only to loopback, validate host and origin, limit writes to the private session and use a separate database connection per request. Prevent stale edits from replacing newer ones. Save in an approved durable location. Give the owner startup, shutdown and recovery instructions for their device.
 
 ## 2. Track work across conversations
 
@@ -170,6 +180,12 @@ Use a blank practice folder. Keep the answers outside the index. Never connect a
 2. Name the workspace and change its colors. Ask what the owner would like to remember. Offer the invented case below if they would rather keep that private.
 3. Before connecting any account, show the owner a working screen. Can they tell what to do, why it matters and which note changed the plan? Can they get back to the work without looking through a conversation?
 4. In the persistent build, make a correction, close the app, reopen and check it. Ask what the owner would have done without this. If the answer is identical, simplify or replace that first suggestion.
+
+## The second morning
+
+Use only the interface the owner will have. Start from the main launcher. Add a new fictional person and a project to repair a shelf, with a source note, the exact sketch to resume, a next action and a reminder to return the borrowed clamp. Add a different project under the same person. Correct the first action. Close the first project. Stop the app, including any local server. Start again in a new session using the same private store.
+
+Find the person by search, map and list. Expect one person, two projects, the corrected action, the original note, the second project still active and the clamp reminder still open. Check a second person of the same name stays separate. Confirm an empty workspace contains no practice entries. Restore a backup into another empty location and compare. Record the results of the whole journey. Report each untested step explicitly.
 
 ## A four-day project
 
@@ -2196,6 +2212,10 @@ print("Open the fictional practice workspace at", (root / "03-Start.html").as_ur
 ===== BEGIN CHANGES.md =====
 # Release notes
 
+## 2026-12-22.3
+
+The first build now asks for an Add action, a second person and two projects, a clean workspace and a real restart and recovery test. The practice example remains session-only.
+
 ## 2026-12-22.2
 
 Complete reading sequence, offline file checks, chapter checklist, single text attachment and a first-day test. The sample still starts fresh on reload.
@@ -2207,18 +2227,18 @@ Name-first setup, customizable practice map, project handoff, independent remind
 
 ===== BEGIN manifest.json =====
 {
-  "version": "2026-12-22.2",
+  "version": "2026-12-22.3",
   "sha256": {
     "README.md": "f9b81b7fe2f7461308c8f70f936365eb982731a2ed0fa4cc307c5d5ad1938fae",
-    "PROMPT.txt": "ffe426f52b54a18cca274a50b3818fb600fc40444815ea63ccaeb51b84f7e94f",
-    "BUILD.md": "0f7ef6c2435590d4de845565f1f63f8a506c2bda97553e7a2cf6b477cd3332ff",
-    "ACCEPTANCE.md": "89f7ea1a741b6e7ae5ee66642f4fb4e1b8aef4d4c471abf5d04f32bd87fd93c3",
+    "PROMPT.txt": "d865a189863e789e85b3c2f73296d1755b7dfc15cccbdd82667c63321dffcbf1",
+    "BUILD.md": "a38cdbc4de844b512e537eec41523e0573bebb249b72555bcecd6be2c3e378a6",
+    "ACCEPTANCE.md": "76e5b9a02d9c4d4b674e9d5e21a91da1d59bc5d31ac141788a9837ebcbae6d8b",
     "REFERENCE.md": "47c6db5449850287ab2bcc7f5f028402a5e2da7d82bb3808273d63dcba1f954e",
     "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
     "prepare.py": "c97b41c7adfac16704c5bc64c6c937ace039793cfa53481cda7c4c3688d6679d",
-    "CHANGES.md": "4c272cd9e0ed2c5614951a0f00569c7cb11dd4715b64af06f3649c12e6940f6d"
+    "CHANGES.md": "72c0b2f444eeea7c284d493119b4f714f2563bc424f751de44d62d6364a5b14a"
   }
 }
 ===== END manifest.json =====
 
-===== END PAPER PLANE 2026-12-22.2 =====
+===== END PAPER PLANE 2026-12-22.3 =====

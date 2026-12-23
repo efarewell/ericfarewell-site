@@ -138,7 +138,7 @@
     <ol>
       <li>Copy the prompt into a fresh chat with an AI that can build and run files. Give it an empty folder to work in.</li>
       <li>Tell it what you’d like to call your second brain. It’ll ask for the full kit if it can’t get it online. Attach the ZIP or <a href="/paper-plane-full.txt" download>download the entire guide as one text file</a>.</li>
-      <li>Give it one thing you wish you’d remembered this week. Try a made-up example first. See if you’d actually open what it builds tomorrow.</li>
+      <li>Give it one thing you wish you’d remembered this week. Try a made-up example first. Then add a second person and project yourself, close the app and open it again. Make sure your changes are still there.</li>
     </ol>
     <div class="btns"><button class="btn btn-gold" type="button" id="copy" hidden>Copy the prompt</button>
       <a class="btn btn-ghost" href="/paper-plane.zip" download>Download the ZIP</a></div>
@@ -165,6 +165,10 @@ Ask “What’s one thing you wish you’d remembered this week?” One question
 
 With coding tools, open the offline example, test it, then adapt a separate copy in my approved private workspace. Give me a working preview, not just a plan. Show one next step with the exact place to resume a project, one thing worth remembering about someone and the evidence behind both. Connect them on a map with a keyboard-friendly list. Find the same person through search and a click. Show how a later message changes a plan. Let me correct it, undo and reopen it. Keep a follow-up alive when the project closes. Separate promises, invitations and guesses. Test the changes against ACCEPTANCE.md. Keep building the remaining capabilities in tested increments.
 
+Before calling the first build usable, let me add another person, project, source note, next step, exact place to resume and independent follow-up through the interface. Let me reuse that person for a second project. I should never have to edit code to add something. Use stable IDs, keep the original note and let me fix mistakes. Keep examples separate and let me start empty. Ask where I want my private version saved before putting anything personal in it.
+
+Run the finished app the way I will. In the actual interface, add a second fictional person, attach two projects, change a next step and close one project. Quit the app and its server completely. Relaunch with a fresh browser session or native window. Verify the correction, the other project, the separate reminder, search, map and source. Test a backup restore somewhere empty. Fix failures and repeat. Give me a simple way to open it tomorrow, explain where it saves and label any session-only preview. If you lack the tools or my permission for a step, name the gap.
+
 If you can only chat, play through the first day right here with fictional data and my preferences. Let me choose an action, update the view, then give me a ready-to-run handoff for a coding assistant with the complete kit, decisions, boundaries, what remains and the next test.
 
 Keep private information outside the public kit. Begin with fictional data. Get my permission for each real source, cost, storage location, connection, scheduled job, upload or external action. No messages on my behalf. Preserve existing work. Test recovery before replacing anything. Finish with what I can open, what actually worked, what was simulated and one way to tell tomorrow whether this helped.</textarea>
@@ -189,7 +193,7 @@ Keep private information outside the public kit. Begin with fictional data. Get 
   <div class="container pp-text">
     <span class="eyebrow">My free tools</span>
     <h2>Come back to <span class="italic-gold">Paper Plane.</span></h2>
-    <p>Open Paper Plane from my free tools library whenever you want the latest kit. Signing in gives you access to the other tools and the short email series introducing them. Your own map stays with you.</p>
+    <p>The prompt and downloads above are free. You can also sign in to my tools library to find Paper Plane again and get the short email series introducing the other tools. Your own map stays with you.</p>
     <div class="btns"><a class="btn btn-gold" href="/auth/sign-in?tool=paper-plane&amp;need=ai&amp;next=%2Ftools-library&amp;source=tool">Open my free tools library</a><a class="btn btn-ghost" href="/tool-list">Browse all tools</a></div>
   </div>
 </section>
@@ -244,7 +248,7 @@ all.onclick=async()=>{
     const response=await fetch('/paper-plane-full.txt',{cache:'no-cache'});
     if(!response.ok)throw Error();
     const text=await response.text();
-    if(!text.includes(box.value)||!text.trimEnd().endsWith('===== END PAPER PLANE 2026-12-22.2 =====')||
+    if(!text.includes(box.value)||!text.trimEnd().endsWith('===== END PAPER PLANE 2026-12-22.3 =====')||
        !Array.from({length:18},(_,i)=>'# '+String(i+1).padStart(2,'0')+' · ').every(h=>text.includes(h)))throw Error();
     await navigator.clipboard.writeText(text);
     status.textContent='Copied the prompt and the entire kit. Paste them into a fresh chat.';
