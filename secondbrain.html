@@ -11,14 +11,14 @@
 <meta property="og:title" content="Build your own second brain">
 <meta property="og:description" content="A map of the people, projects and promises you care about. Give your AI my complete build kit and make it yours.">
 <meta property="og:url" content="https://ericfarewell.com/secondbrain">
-<meta property="og:image" content="https://ericfarewell.com/assets/images/secondbrain-map.png">
-<meta property="og:image:width" content="2526">
-<meta property="og:image:height" content="1438">
+<meta property="og:image" content="https://ericfarewell.com/assets/images/secondbrain-map.png?v=20261223-0954">
+<meta property="og:image:width" content="2558">
+<meta property="og:image:height" content="1724">
 <meta property="og:image:alt" content="Eric’s Paper Plane map of the people and projects crossing different parts of his life">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Build your own second brain | Eric Farewell">
 <meta name="twitter:description" content="Build your own private second brain with my free kit.">
-<meta name="twitter:image" content="https://ericfarewell.com/assets/images/secondbrain-map.png">
+<meta name="twitter:image" content="https://ericfarewell.com/assets/images/secondbrain-map.png?v=20261223-0954">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Great+Vibes&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
 <style>
 .pp-top{padding:clamp(114px,10vw,148px) 0 0}
 .pp-intro{display:grid;grid-template-columns:1fr 1.12fr;gap:5%;align-items:center;margin-bottom:34px}
-.pp-top h1{font-size:clamp(3.5rem,6.35vw,5.9rem);margin:0 0 .1em}
+.pp-top h1{font-size:clamp(3.5rem,6.35vw,5.7rem);white-space:nowrap;margin:0 0 .1em}
 .pp-top .lede{margin:0;max-width:48ch}
 .pp-top .btns{margin-top:22px;gap:12px}
 .pp-top .btn{padding:13px 23px}
@@ -40,7 +40,9 @@
 .pp-map figcaption a,.pp-text a:not(.btn){color:var(--gold-bright);text-decoration:underline;text-underline-offset:4px}
 .pp-map figcaption a{border:0;box-shadow:none;border-radius:0;overflow:visible}
 .pp-text{max-width:850px}
-.pp-text h2{font-size:clamp(2.7rem,5.3vw,4.7rem)}
+.pp-text h2{font-size:min(clamp(2.7rem,5.3vw,4.7rem),calc(10vw - 4px));text-wrap:balance}
+.pp-text h2 .italic-gold{white-space:nowrap}
+.pp-text .why-heading .italic-gold{display:block}
 .pp-text p,.pp-text li{font-size:clamp(1.04rem,1.5vw,1.22rem)}
 .pp-text ol{padding-left:1.3em}
 .pp-text li{padding-left:.45em;margin-bottom:.65em}
@@ -55,7 +57,7 @@
 .pp-text #notice:empty,#all-status:empty,[hidden]{display:none!important}
 #build{scroll-margin-top:68px;background:var(--ink-2)}
 .pp-text a:focus-visible,.pp-text button:focus-visible,.pp-map a:focus-visible{outline:3px solid var(--gold-bright);outline-offset:5px}
-@media(max-width:940px){.pp-intro{display:block;margin-bottom:24px}.pp-top h1{font-size:clamp(2.7rem,11.5vw,5.8rem)}.pp-top .lede{max-width:58ch}.pp-top .eyebrow{margin-bottom:10px}.pp-top .container-wide{max-width:850px}}
+@media(max-width:940px){.pp-intro{display:block;margin-bottom:24px}.pp-top h1{font-size:min(11.5vw,5.8rem)}.pp-top .lede{max-width:58ch}.pp-top .eyebrow{margin-bottom:10px}.pp-top .container-wide{max-width:850px}}
 @media(max-width:560px){.pp-top .container-wide,.pp-text{padding-inline:20px}.pp-top .lede{font-size:1.04rem}.pp-top .btns{gap:9px}.pp-top .btn{padding:12px 16px;font-size:.77rem;letter-spacing:.07em}.pp-top .eyebrow{letter-spacing:.12em;font-size:.72rem}.pp-map{margin-inline:-9px}.pp-map figcaption{padding-inline:9px;gap:6px}.pp-text .btn{width:100%}}
 </style>
 </head>
@@ -113,17 +115,17 @@
       </div>
     </div>
     <figure class="pp-map">
-      <a href="/assets/images/secondbrain-map.png" target="_blank" rel="noopener" aria-label="Open my full Paper Plane map in a new tab">
-        <img src="/assets/images/secondbrain-map.png" width="2526" height="1438" fetchpriority="high" alt="My Paper Plane map over 30 days. Lines connect friends and family with flying, photography, coaching, writing and the other parts of my life.">
+      <a href="/assets/images/secondbrain-map.png?v=20261223-0954" target="_blank" rel="noopener" aria-label="Open my full Paper Plane map in a new tab">
+        <img src="/assets/images/secondbrain-map.png?v=20261223-0954" width="2558" height="1724" fetchpriority="high" alt="My Paper Plane map over 30 days. Lines connect friends and family with flying, photography, coaching and projects like PresentLove and Lived &amp; Bound.">
       </a>
-      <figcaption><span>Thirty days of my life in Paper Plane.</span><a href="/assets/images/secondbrain-map.png" target="_blank" rel="noopener">See the full map</a></figcaption>
+      <figcaption><span>Thirty days of my life in Paper Plane.</span><a href="/assets/images/secondbrain-map.png?v=20261223-0954" target="_blank" rel="noopener">See the full map</a></figcaption>
     </figure>
   </div>
 </section>
 <section>
   <div class="container pp-text">
     <span class="eyebrow">Why I built it</span>
-    <h2>I’d love to remember <span class="italic-gold">to ask.</span></h2>
+    <h2 class="why-heading">I’d love to remember <span class="italic-gold">to ask.</span></h2>
     <p>Say a friend tells me he’s taking his daughter camping for the first time. Three weeks go by. I see him again. I’d love to remember to ask him how it went.</p>
     <p>He might be somebody I fly with, somebody I work with and somebody I’d invite over for dinner. It’s the same guy. That’s what I love about seeing all those lines on the map.</p>
     <p>I also want to sit down in the morning, open the project I was working on yesterday and know exactly where to pick it up. I’m still figuring out what earns a place on that first screen.</p>
@@ -197,7 +199,7 @@ Keep private information outside the public kit. Begin with fictional data. Get 
 <section>
   <div class="container pp-text">
     <span class="eyebrow">My free tools</span>
-    <h2>Keep the kit <span class="italic-gold">handy.</span></h2>
+    <h2>Keep the <span class="italic-gold">kit handy.</span></h2>
     <p>The prompt and downloads above are free. You can also sign in to my tools library to find Second Brain again and get the short email series introducing the other tools. Your own map stays with you.</p>
     <div class="btns"><a class="btn btn-gold" href="/auth/sign-in?tool=secondbrain&amp;need=ai&amp;next=%2Ftools-library&amp;source=tool">Open my free tools library</a><a class="btn btn-ghost" href="/tool-list">Browse all tools</a></div>
   </div>
