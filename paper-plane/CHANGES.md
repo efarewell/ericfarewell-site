@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-23.3
+
+Paper Plane now prints a private local address for you to open yourself. The launcher no longer starts a browser. The new `--check` option tests local saving, restart and recovery with temporary fictional data. The prompt and exercises leave browser use to you. If you have an older starter, use `--no-browser` with the original start.py and review any custom shortcuts before running them. Back up your work before updating a private copy.
+
 ## 2026-12-23.2
 
 A second blind trial surfaced a gap in how the app handles dates. The prompt now distinguishes a recap from a direct message and a recording date from an event date. Home keeps an outstanding follow-up visible after the project closes. Project corrections retain prior steps. Notes from a shared project start unassigned. The map has a wider view and links back from profiles. The starter can browse older unassigned notes.

@@ -1,5 +1,7 @@
 # Build the owner’s second brain
 
+**For the assistant.** Keep all setup and tests browser-free. Never start a browser, use an existing tab, spawn a headless browser or fresh profile, take screenshots, invoke a desktop opener or access Keychain or other credentials. Preserve this rule in shortcuts and adapted launchers. If a system prompt appears, stop only your own test processes and report it. Do not retry, approve, reset or change any settings. Screen instructions below are for the owner to try manually. Leave unobserved steps pending.
+
 This is a working brief for the AI doing the build. Follow the owner’s answers and the privacy boundaries of the device. Keep the public examples separate from the owner’s material. Never upload a personal workspace to the repository that supplied this kit.
 
 ## 0. Start with a name
@@ -18,7 +20,7 @@ If their tool cannot run code, demonstrate the fictional records in ACCEPTANCE.m
 
 ## 1. Ship a small working morning
 
-Follow START.md. Open and test the working Paper-Plane.html and start.py pair. Preserve the overview, relationship history, multi-person projects, independent follow-ups, source review, separate practice and personal workspaces and durable saves. Run 03-Start.html as a separate changed-plan exercise. Use the owner’s existing app when present. Keep private data separate. Treat the following sections as the target design, and report any gap between that target and the running build.
+Follow START.md. Review the code, then run `python3 -I start.py --check` with Paper-Plane.html beside it. Preserve the overview, relationship history, multi-person projects, independent follow-ups, source review, separate practice and personal workspaces and durable saves. Offer 03-Start.html to the owner as a separate changed-plan exercise. Use the owner’s existing app when present. Keep private data separate. Treat the following sections as the target design, and report any gap between that target and the running build.
 
 Use a single trusted local application, a transactional store such as SQLite with full-text search, a local web view or native interface, and a plain text export. A small browser-only prototype can use IndexedDB after the owner approves. Explain where that browser stores the data and how clearing it affects recovery. Bind any local server only to loopback. Do not expose a home computer, expose a general command runner or request broad disk access.
 
@@ -30,7 +32,7 @@ Show one card the owner could act on in sixty seconds. Rank a verified conflict 
 
 The offline sample shows one story. A working build must handle a new story the owner types tomorrow. Give it a clear Add action for a person, project, source note, next action, handoff location and a separate follow-up. Allow an existing person to be selected by stable identity and a new person to share a display name. Keep project completion separate from reminder completion. Preserve the original note when the owner corrects the next action. Make new entries visible through search, the map, the equivalent list and project views. Keep example data in a separate practice workspace. Provide a blank private workspace and explicit save status.
 
-Check the launcher with an actual browser or native client. A static file and a separate successful server request leave the path between them untested. If using a local HTTP server, handle concurrent requests, bind only to loopback, validate host and origin, limit writes to the private session and use a separate database connection per request. Prevent stale edits from replacing newer ones. Save in an approved durable location. Give the owner startup, shutdown and recovery instructions for their device.
+Have the owner try the interface manually when ready. A static file and a separate successful server request leave the path between them untested. If using a local HTTP server, handle concurrent requests, bind only to loopback, validate host and origin, limit writes to the private session and use a separate database connection per request. Prevent stale edits from replacing newer ones. Save in an approved durable location. Give the owner startup, shutdown and recovery instructions for their device.
 
 ## 2. Track work across conversations
 

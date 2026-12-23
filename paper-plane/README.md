@@ -6,22 +6,19 @@ I call mine Paper Plane. You get to name yours.
 
 1. [Explore the map](https://ericfarewell.com/paper-plane/Paper-Plane.html#map). Find Jo Finch and see what you might ask her on your next walk. The demo resets on reload.
 2. [Copy the prompt](https://ericfarewell.com/secondbrain#build) into a new chat. A coding assistant with internet access can get this whole folder itself.
-3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/paper-plane-full.txt) or the [ZIP](https://ericfarewell.com/paper-plane.zip). Keep your personal material out of this public folder.
+3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/paper-plane-full.txt?v=20261223-3) or the [ZIP](https://ericfarewell.com/paper-plane.zip?v=20261223-3). Keep your personal material out of this public folder.
 
 ## For the assistant
 
+**For the assistant.** Keep all setup and tests browser-free. Never start a browser, use an existing tab, spawn a headless browser or fresh profile, take screenshots, invoke a desktop opener or access Keychain or other credentials. Preserve this rule in shortcuts and adapted launchers. If a system prompt appears, stop only your own test processes and report it. Do not retry, approve, reset or change any settings. Screen instructions below are for the owner to try manually. Leave unobserved steps pending.
+
 Start with [PROMPT.txt](PROMPT.txt). Read every file in this folder, including all 18 chapters in REFERENCE.md. Use BUILD.md as the working specification and ACCEPTANCE.md to test behavior. Old prompts inside exercises are examples. Work in the owner’s private workspace.
 
-With Git and Python 3, use a clean staging directory and a fresh destination. Skip the clone if the complete kit is already attached.
-
-    git clone --depth 1 --filter=blob:none --sparse https://github.com/efarewell/ericfarewell-site.git kit-source
-    cd kit-source
-    git sparse-checkout set paper-plane
-    cd paper-plane
+Use an attached kit, or read this entire public folder or the matching ZIP through an anonymous file download. If access requires a sign-in or a browser, ask for the attachment.
 
 Inspect prepare.py before running it. Use python3 -I prepare.py to compare the eleven source files with manifest.json and split the guide into an ordered reading folder with a checklist. This checks consistency. Verify the source independently before trusting a download. Nothing is installed. The helper works offline and never reads the owner’s accounts. The complete text attachment contains the same source files, including the HTML and Python as text.
 
-Start with [the runnable app and recovery instructions](START.md). Paper-Plane.html opens as a temporary preview. Run start.py locally with permission to keep changes in an unencrypted SQLite file. The app has no live accounts, background worker or private data. Keep personal files, credentials, real examples and generated indexes outside this repository.
+Start with [the runnable app and recovery instructions](START.md). Paper-Plane.html opens as a temporary preview. Review the launcher and use `python3 -I start.py --check` in a writable copy for a temporary test. For local saves the owner runs `python3 -I start.py` and manually pastes the printed address into an already open tab. Local SQLite saves are unencrypted. The app has no live accounts, background worker or private data. Keep personal files, credentials, real examples and generated indexes outside this repository.
 
 ## Updates
 

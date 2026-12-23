@@ -6,7 +6,10 @@ import os
 from pathlib import Path
 import secrets
 import sqlite3
-import webbrowser
+from contextlib import contextmanager
+from http.client import HTTPConnection
+from tempfile import TemporaryDirectory
+from threading import Thread
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 4_000_000
@@ -95,28 +98,101 @@ class Page(BaseHTTPRequestHandler):
             con.close()
 
 
+@contextmanager
+def local_server(folder):
+    with ThreadingHTTPServer(("127.0.0.1", 0), Page) as server:
+        server.address = "127.0.0.1:" + str(server.server_port)
+        server.key = "/" + secrets.token_urlsafe(24)
+        server.folder = folder
+        server.page = (ROOT / "Paper-Plane.html").read_bytes().replace(b'data-store="preview"', b'data-store="local"', 1)
+        yield server
+
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+@contextmanager
+def test_session(folder):
+    with local_server(folder) as server:
+        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread.start()
+        try:
+            yield server
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def exchange(server, space=None, item=None, expected=200):
+    headers = {}
+    if space:
+        headers["X-Paper-Plane"] = space
+    if item is not None:
+        headers.update({"Origin": "http://" + server.address, "Content-Type": "application/json"})
+    conn = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+    try:
+        conn.request("GET" if item is None else "POST", server.key,
+                     body=None if item is None else json.dumps(item), headers=headers)
+        response = conn.getresponse()
+        data = response.read()
+        require(response.status == expected, "Unexpected local response during the check.")
+        return json.loads(data) if space else data
+    finally:
+        conn.close()
+
+
+def check():
+    """Exercise the real loopback service. Never open personal data or a browser."""
+    space = "practice"
+    sample = dict(format=1, space=space, name="Example", theme="Night", type="Book",
+                  people=[], work=[], notes=[], pins=[], rest="",
+                  reminders=[dict(id="r1", title="Return the level", who="", work="", due="", done=False)])
+    with TemporaryDirectory(prefix="check-", dir=ROOT) as tmp:
+        trial = Path(tmp) / "trial"
+        with test_session(trial) as server:
+            page = exchange(server)
+            require(b'data-store="local"' in page and b"<script" in page, "Starter page unavailable.")
+            require(exchange(server, space) == {"rev": 0, "data": None}, "Expected empty practice data.")
+            write = {"rev": 0, "data": sample}
+            require(exchange(server, space, write) == {"rev": 1}, "Could not save the example.")
+            exchange(server, space, write, expected=409)
+            require(exchange(server, "personal") == {"rev": 0, "data": None}, "Workspace separation failed.")
+        with test_session(trial) as server:
+            saved = exchange(server, space)
+            require(saved == {"rev": 1, "data": sample}, "Data changed on restart.")
+            backup = json.dumps(saved["data"])
+        with test_session(Path(tmp) / "restore") as server:
+            exchange(server, space, {"rev": 0, "data": json.loads(backup)})
+            require(exchange(server, space) == saved, "JSON round trip failed.")
+    print("Passed: local page, save, stale edit rejection, workspace separation, restart and JSON recovery.")
+    print("No browser opened. The interface and its export and restore buttons still need a manual check.")
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--folder", type=Path, help="Private, unsynced save directory")
-    args.add_argument("--no-browser", action="store_true")
+    args.add_argument("--no-browser", action="store_true", help="Compatibility flag. Launch is always manual.")
+    args.add_argument("--check", action="store_true", help="Test with temporary fictional data and exit.")
     args.add_argument("--personal", action="store_true", help="Open the personal workspace first")
     opts = args.parse_args()
+    if opts.check:
+        if opts.folder or opts.personal:
+            args.error("--check runs only in a temporary folder. Omit --folder and --personal.")
+        check()
+        return
     folder = (opts.folder or Path.home() / ".paper-plane-starter").expanduser().resolve()
     print("Local unencrypted data folder:", folder)
     if not opts.folder and not folder.exists():
         if input("Create this private folder for your saves? [y/N] ").strip().lower() not in ("y", "yes"):
             return
     open_store(folder).close()
-    with ThreadingHTTPServer(("127.0.0.1", 0), Page) as server:
-        server.address = "127.0.0.1:" + str(server.server_port)
-        server.key = "/" + secrets.token_urlsafe(24)
-        server.folder = folder
-        server.page = (ROOT / "Paper-Plane.html").read_bytes().replace(b'data-store="preview"', b'data-store="local"', 1)
+    with local_server(folder) as server:
         url = "http://" + server.address + server.key + ("#personal" if opts.personal else "")
-        print("Keep this window open. Press Ctrl+C to quit. Open this address only on this device.", flush=True)
+        print("Paste this private address into a tab you already have open on this device.")
+        print("Keep this window open. Press Ctrl+C to quit. Keep the address out of chat.")
         print(url, flush=True)
-        if not opts.no_browser:
-            webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -124,4 +200,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except PermissionError:
+        raise SystemExit("Could not access the local folder or loopback port. Stop here. "
+                         "No browser or account access is required.")

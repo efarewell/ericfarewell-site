@@ -1,5 +1,7 @@
 # Design library for the builder
 
+**For the assistant.** Keep all setup and tests browser-free. Never start a browser, use an existing tab, spawn a headless browser or fresh profile, take screenshots, invoke a desktop opener or access Keychain or other credentials. Preserve this rule in shortcuts and adapted launchers. If a system prompt appears, stop only your own test processes and report it. Do not retry, approve, reset or change any settings. Screen instructions below are for the owner to try manually. Leave unobserved steps pending.
+
 Read all the numbered exercises below. Choose what to implement with the owner. These are examples and test scenarios. Use the main PROMPT.txt first. Some examples start a chat differently. Keep those inside the test. Use the owner’s own answers to design the working version. Verify current export menus on the owner’s device.
 
 # 01 · A day worth protecting
@@ -1358,7 +1360,7 @@ Try it again with the correction cut off halfway through. Keep the last complete
 
 Take away the last reply. I want to see that the check started. I still don’t know whether the book came back. Edit a note by hand and make sure that doesn’t count as a scheduled check. Give me a way to pause the reminder.
 
-Try the shared morning with a fixed clock in offline Chromium using Playwright. Use invented records and simulate saving. Put the last calendar read just beyond the limit you chose for trusting it. Make sure the time of that read is visible. Try a protected day and check that the space stays quiet.
+Have the owner try the shared morning manually with a fixed clock and fictional data. Use invented records and simulate saving. Put the last calendar read just beyond the limit you chose for trusting it. Make sure the time of that read is visible. Try a protected day and check that the space stays quiet.
 
 ## When did the calendar last come through?
 
@@ -1487,7 +1489,7 @@ Use what you already know. Here’s one small version a builder can make on a la
 | Find the exact words | SQLite full-text search | Separate full-name matching from stemming and ordinary word search |
 | Find a related idea | An optional local sentence model | Record the model version, coverage and source fingerprint. Rerank only eligible passages. |
 | Show the result | A desktop window or a local web app | Keep it on this device, no analytics, remote fonts or third-party scripts |
-| Test the user’s actions | Unit tests, a browser test runner and an actual device check | Invented records, network disabled and a temporary test folder |
+| Test the user’s actions | Browser-free unit tests and a manual device check by the owner | Invented records, network disabled and a temporary test folder |
 | Recover | Versioned copies and a plain text export | Restore to an empty location and compare the contents before replacing anything |
 
 A Mac builder might use Swift and a web view. A cross-platform builder could use a small local application with a browser interface. Ask how it starts, how to quit, which process is listening and what happens if another window opens. A browser page that looks like an app still has to pass the save and reopen test.

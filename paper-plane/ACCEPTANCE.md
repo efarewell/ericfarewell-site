@@ -1,8 +1,14 @@
 # Release checks for the owner’s builder
 
+**For the assistant.** Keep all setup and tests browser-free. Never start a browser, use an existing tab, spawn a headless browser or fresh profile, take screenshots, invoke a desktop opener or access Keychain or other credentials. Preserve this rule in shortcuts and adapted launchers. If a system prompt appears, stop only your own test processes and report it. Do not retry, approve, reset or change any settings. Screen instructions below are for the owner to try manually. Leave unobserved steps pending.
+
 Use a blank practice folder. Keep the answers outside the index. Never connect a real service for these checks. Read the owner’s preferences before styling.
 
-## Before accepting a replacement for the starter
+## Automated test
+
+Review the launcher. In an approved disposable folder, run `python3 -I start.py --check`. It must exit without opening a browser or writing a persistent workspace. Verify shortcuts and the normal launcher only print a private local address for the owner to use manually. Do not copy the address into a report. If the check is blocked, leave it pending.
+
+## Owner walkthrough before accepting a replacement for the starter
 
 Run the app from START.md with a new approved folder. Use fictional data. Keep a feature-by-feature result with a short reproduction step. Mark target capabilities that still need building.
 
@@ -12,7 +18,7 @@ Run the app from START.md with a new approved folder. Use fictional data. Keep a
 4. Pause a person and check linked work, map, search and Home. Resume them. Pause Home through today. Test a future date and a deferred project. Check the saved name and style after relaunch. Restore a backup into a separate empty personal workspace and compare contents.
 
 5. Close the only active project with an overdue reminder. Home must still show the reminder. Mark it done and undo. Defer a project and check its return date. Review the earlier step after editing. Confirm a project note starts without an author, a profile note starts on that person, and a group or draft clears that assignment. Add seven unassigned notes and browse to the oldest without knowing its text.
-6. Give the builder an undated, secondhand story. Ask when the promise was made. Check that it can tell you when the story was recorded and that it leaves the actual date open. Verify every displayed name, date and relationship against the fictional brief. Use an isolated browser to capture the actual build.
+6. Give the builder an undated, secondhand story. Ask when the promise was made. Check that it can tell you when the story was recorded and that it leaves the actual date open. Verify every displayed name, date and relationship against the fictional brief. Keep screenshots optional and owner-controlled.
 
 ## The first ten minutes
 

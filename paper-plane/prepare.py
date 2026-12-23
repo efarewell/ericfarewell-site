@@ -37,4 +37,4 @@ for name in names:
 (out / "CHECKLIST.md").write_text("\n".join(index) + "\n", encoding="utf-8")
 print(manifest["version"], "verified", len(names), "files and 18 chapters.")
 print("Read in order and record your decisions in", out / "CHECKLIST.md")
-print("Open the fictional practice workspace at", (root / "Paper-Plane.html").as_uri())
+print("Review start.py, then run python3 -I start.py --check. Leave browser use to the owner.")
