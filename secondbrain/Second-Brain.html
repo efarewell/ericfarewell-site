@@ -34,7 +34,7 @@ dialog .panel{margin-block:.7rem}dialog blockquote,.line,.panel{overflow-wrap:an
 h1,h2,h3{text-wrap:balance}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M3 26 34 8 21 37 18 25 34 8M3 26l15-1"/></svg><span id="name">My second brain</span></div>
-<nav aria-label="Views"></nav><div class="tools"><input id="search" type="search" placeholder="Find a person or note" aria-label="Find a person or note"><button data-a="ask">Ask my notes</button><button data-a="add" class="go">+ Add</button><button data-a="settings">Settings</button></div></header>
+<nav aria-label="Views"></nav><div class="tools"><input id="search" type="search" placeholder="Find a person or note" aria-label="Find a person or note"><button data-a="ask">Ask my notes</button><button data-a="add" class="go">+ Add</button><button data-a="library">Library</button><button data-a="settings">Settings</button></div></header>
 <div class="status"><span id="mode"></span><div class="row"><button data-a="rename" id="rename" class="link" hidden>Name your second brain</button><button data-a="undo" id="undo" class="quiet">Undo</button><button data-a="switch" class="link" id="swap"></button></div></div>
 <div id="alert" role="status"></div>
 <aside id="count-invite" hidden style="width:min(1280px,92%);margin:10px auto;color:var(--ink2);line-height:1.6">
@@ -153,7 +153,7 @@ function hideInvite(){
  $('#count-link').removeAttribute('href');
 }
 $('#hide-invite').onclick=hideInvite;
-function reset(){pathPage=0;hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
+function reset(){libraryState={};searchSpec={};searchPage=null;lookupRound++;pathPage=0;hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
 async function openSpace(next){
  if(busy)return;busy=true;const old=space;space=next;
  try{
@@ -596,7 +596,7 @@ function personBrief(id){
  return (latest?block('<small>'+h([t?t.stage:latest.kind,t?t.day:stamp(latest),latest.via].join(' · '))+'</small>'+empty(t?t.words:latest.words)+
   btn('node','Read the original','N'+latest.id,'link')):'')+
  (item?block('<small>'+h(item.role||'Follow-up')+'</small>'+followRow(item)):'')+
- row(btn('ask','Ask about this person',id,'go')+sources.map(v=>btn('channel',v+' · '+timeline.filter(n=>n.via===v).length,v)).join(''))
+ row(btn('ask','Ask about this person',id,'go')+(canReadHistory()?btn('library','Explore past conversations',id):'')+sources.map(v=>btn('channel',v+' · '+timeline.filter(n=>n.via===v).length,v)).join(''))
 }
 
 function network(){
@@ -774,11 +774,142 @@ function view(a,id){
  render();window.scrollTo(0,0);
  if(a==='person'){const s=$('#story');s.tabIndex=-1;s.focus({preventScroll:true})}
 }
+// The history service is reachable only in the local personal workspace.
+let libraryState={},searchSpec={},searchPage,lookupRound=0;
+const canReadHistory=()=>local&&space==='personal';
+async function libraryCall(payload){
+ if(!canReadHistory())throw Error('Open your personal workspace with the local launcher first.');
+ const revision=rev;
+ const result=await request({rev:revision,history:payload});
+ if(!canReadHistory()||revision!==rev)throw Error('Reopen your library after this change.');
+ return result
+}
+function libraryAction(action,id){
+ const round=++lookupRound;
+ const run=async(payload,then)=>{
+  try{
+   const result=await libraryCall(payload);
+   if(round===lookupRound&&dlg.open)then(result)
+  }catch(e){if(round===lookupRound&&dlg.open)$('#error').textContent='Couldn’t finish. Check the launcher, history.py and your filters. Reopen after edits. For model help, check the local service and selected passages.'}
+ };
+ const state=libraryState;
+ const sourceChoices=()=>state.sources.map(s=>s.name);
+ const identity=(s)=>s.src+' · '+s.party;
+ const personChoice=(who)=>select('who','Person',[['','Choose a person'],...people().map(p=>[p.id,label(p)])],who);
+ const back=()=>btn('library','Back to library','','link');
+ const sourceLine=x=>[x.src,x.stamp||'Unknown date',x.role,x.party,x.topic].filter(Boolean).join(' · ');
+ const show=x=>block('<small>'+h(sourceLine(x))+'</small><blockquote>'+h(x.excerpt)+'</blockquote>'+btn('libRead','Read original · '+x.id,x.id,'link'));
+ function results(r){
+  searchPage=r;
+  const area=$('#historyResults');
+  const max=Math.max(1,...r.series.map(b=>b.n));
+  area.innerHTML='<h3>'+h(r.total)+' matches</h3>'+row(r.series.map(b=>'<button data-a="libYear" data-id="'+h(b.year)+'" '+(!b.year?'disabled':'')+'><span style="display:block;background:var(--cool);height:4px;width:'+Math.ceil(100*b.n/max)+'%"></span>'+h(b.year||'Undated')+' · '+b.n+'</button>').join(''))+
+   (r.span?empty('One last matching record per dated year, alternating newest and oldest. Unknown dates stay in All matches.'):'')+
+   (searchSpec.view==='promises'?empty('English wording to review. Check the speaker, quoted replies and later messages before making a reminder.'):'')+
+   (r.themes.length?empty('Repeated words on this page')+row(r.themes.map(w=>btn('libTheme',w,w)).join('')):'')+
+   (r.claims?group(band('Check the quotes','Draft interpretation')+(r.claims.map(c=>block(empty(c.text)+'<blockquote>'+h(c.quote)+'</blockquote>'+btn('libRead','Source '+c.id,c.id))).join('')||empty('No answer with a matching quote.'))):'')+
+   (!r.hits.length?empty('No matching passages. Check the source, dates and person links.'):'')+
+   (state.model&&state.prefs.model&&r.hits.some(x=>['me','direct'].includes(x.role))?btn('libThink','Review with my local model'):'')+
+   (r.earliest?'<h3>First dated or undated record</h3>'+show(r.earliest):'')+
+   (r.hits.length?'<h3>'+(r.span?'Year samples':'Newest first')+' · '+(searchSpec.offset+1)+' to '+(searchSpec.offset+r.hits.length)+'</h3>':'')+r.hits.map(show).join('')+
+   row((searchSpec.offset?btn('libPage','Previous',searchSpec.offset-12):'')+(r.available>searchSpec.offset+12?btn('libPage','Next',searchSpec.offset+12):''));
+  area.scrollIntoView?.({block:'nearest'})
+ }
+ function librarySearch(spec,load=false){
+  searchSpec=spec;
+  const {src='',who='',role='',text='',since='',until='',view=''}=spec;
+  const options=sourceChoices();
+  form(state.prefs.name||'My library',back()+empty('Choose a source or a linked person. A person can span several accounts. Search by a few words, or leave them blank to see the years.')+
+   select('src','Source',[['','All linked sources for one person'],...options],src)+personChoice(who)+
+   input('text','Words in the conversation',text)+select('view','Show me',[['','All matches'],['years','Across the years'],['promises','Possible promises I wrote']],view)+select('role','Whose words?',[['','Any speaker'],['me','My words'],['direct','Direct replies'],['group','Groups and uncertain senders'],['calendar','Calendar context'],['assistant','AI replies'],['context','Other context']],role)+
+   row(input('since','From',since,'date')+input('until','Through',until,'date'))+
+   '<section id="historyResults" aria-live="polite"></section>',v=>{
+    if(!v.src&&!v.who)throw Error('Choose a person or source.');
+    searchSpec={...v,offset:0};libraryAction('libFind','')
+   },'Find passages');
+  if(load)libraryAction('libFind','')
+ }
+ if(action==='library'){
+  if(!canReadHistory())return openDialog('Your private library',empty('Start the downloaded kit with start.py and open your own workspace. Practice and the online preview can’t read your library.')+empty('The setup guide is in CONNECTIONS.md. Start with its fictional example.'));
+  openDialog('Opening your library',empty('Reading local source labels.'));
+  return run({op:'info'},r=>{
+   libraryState=r;
+   if(id&&active(id)&&r.links.some(x=>x.person===id))return libraryAction('libPerson',id);
+   const rows=r.sources.map(s=>{
+    const c=JSON.parse(s.receipt);
+    return block('<h3>'+h(s.name)+'</h3>'+empty('Last completed batch · '+s.latest.slice(0,10)+' · '+c.added+' saved · '+c.duplicate+' repeats · '+c.changed+' changed '+(c.replace?'(replaced)':'(kept previous)')+' · '+c.skipped+' skipped · '+c.ignored+' excluded · '+c.undated+' saved without dates')+row(btn('libSource','Explore',s.name)+btn('libLink','Match a person',s.name)))
+   }).join('');
+   openDialog(r.prefs.name||'Your private library',empty(r.prefs.style||'What would you like help remembering?')+
+   row(btn('libSetup',r.prefs.name?'Assistant settings':'Name my assistant','','go')+btn('libHelp','Connect a source')+(rows?btn('libSearch','Search history'):'')+btn('libAdd','Add a person'))+
+   (id?empty('Match a source identity to this person first.'):'')+
+   (rows||empty('Start with one small export. Your private folder holds the originals. Only the passages you choose become notes.'))+
+   r.links.map((x,i)=>block(empty(identity(x))+row(btn('libPerson',label(person(x.person)),x.person)+btn('libUnlink','Unlink',i)))).join(''))
+  })
+ }
+ if(action==='libAdd')return editWho('');
+ if(action==='libSetup')return form('Your assistant',back()+input('name','What would you like to call your assistant?',state.prefs.name,'text',true)+input('style','How should it help? Shown here and included in optional model questions.',state.prefs.style)+
+ input('model','Optional local model name',state.prefs.model)+empty('Search works without AI. Local drafts require a separate opt-in at launch. Never enter passwords here.'),v=>run({op:'setup',...v},()=>libraryAction('library','')));
+ if(action==='libHelp')return openDialog('Connect a source',back()+band('On this computer','Start with one week')+
+  empty('Ask your coding assistant to follow CONNECTIONS.md. Choose a Gmail or primary Google Calendar read, or one file from Messenger, ChatGPT, Claude, a mailbox or a connected tool.')+
+  empty('Run history.py in your own terminal with the same private save folder. Check the account and dates. Only you open the Google consent link. Reopen Library after the pull.')+
+  empty('Your library is unencrypted. Back up the whole folder with the app closed. A workspace JSON backup contains only the notes you chose to save. The forget command removes one local source. It leaves your saved notes alone.'));
+ if(action==='libSource')return librarySearch({src:id,offset:0},true);
+ if(action==='libSearch')return librarySearch({offset:0});
+ if(action==='libPerson')return librarySearch({who:id,offset:0},true);
+ if(action==='libFind'){
+  $('#historyResults').innerHTML=empty('Looking through this selection…');
+  return run({op:'search',...searchSpec},results)
+ }
+ if(action==='libPage')return librarySearch({...searchSpec,offset:Number(id)},true);
+ if(action==='libTheme')return librarySearch({...searchSpec,text:id,offset:0},true);
+ if(action==='libYear')return librarySearch({...searchSpec,view:'',since:id+'-01-01',until:id+'-12-31',offset:0},true);
+ if(action==='libThink'){
+  const sample=searchPage.hits.filter(x=>['direct','me'].includes(x.role)).slice(0,8);
+  return form('Review the selected words',empty('Check that your model runs locally with cloud access off. Send these excerpts, dates, titles, roles, style and question to '+state.prefs.model+' on this device? Nothing will be saved as a fact.')+input('question','What would you like to know?','','text',true)+sample.map(show).join('')+btn('libReturn','Back to results'),v=>
+   run({op:'search',...searchSpec,propose:true,question:v.question,selection:sample.map(x=>x.id)},r=>{librarySearch(searchSpec);results(r)}),'Send these excerpts')
+ }
+ if(action==='libReturn')return librarySearch(searchSpec,true);
+ if(action==='libLink'){
+  form('Match a person',back()+empty('Use an exact address or a thread you recognize. Check the original first. Matching applies to past and future direct entries for that identity. A shared address can be misleading.')+
+    input('filter','Part of the identity')+'<div id="matching"></div>',v=>run({op:'identities',src:id,text:v.filter},r=>{
+     state.options=r.options.map(x=>({...x,src:id}));
+     $('#matching').innerHTML=state.options.map((x,i)=>block(btn('libChoose',x.party+' · '+x.n,i))).join('')||empty('No unlinked direct identities here.')
+    }),'Find identities');
+  return
+ }
+ if(action==='libChoose'){
+  const x=state.options[Number(id)];
+  return form('Confirm the match',back()+empty(identity(x))+personChoice('')+empty('Confirm only if these records belong to this person. You can unlink later.'),v=>{
+   if(!v.who)throw Error('Choose a person first.');
+   run({op:'link',src:x.src,party:x.party,who:v.who},()=>libraryAction('library',''))
+  },'Link this identity')
+ }
+ if(action==='libUnlink'){
+  const x=state.links[Number(id)];
+  return form('Unlink this identity?',empty(identity(x))+empty('The original records will still be searchable by source. Copied notes stay in place.'),()=>run({op:'unlink',src:x.src,party:x.party,who:x.person},()=>libraryAction('library','')),'Unlink')
+ }
+ if(action==='libRead')return run({op:'read',id},x=>{
+  const p=state.links.find(t=>t.party===x.party&&t.src===x.src)?.person;
+  const allowed=['me','direct'].includes(x.role);
+  const saved='arc-'+x.ref;
+  const body=btn('libReturn','Back to results')+empty(sourceLine(x))+'<blockquote style="white-space:pre-wrap">'+h(x.words)+'</blockquote>'+btn('libIgnore','Exclude this record',x.id,'quiet');
+  if(!allowed||get(db.notes,saved)||x.words.length>15000)return openDialog('Original passage',body+empty(!allowed?'Context only.':get(db.notes,saved)?'You already kept this note.':'Too long for a single note. Keep a short recap separately.'));
+  form('Keep a copy?',body+empty(p?'Linked to '+label(person(p)):'Unassigned. Match an identity first to see this on a person’s map.')+workPicker('')+
+   select('kind','How should I remember this?',kinds,'Memory')+empty('This becomes a separate note. Removing the source later leaves this copy in place.'),v=>
+    run({op:'read',id},again=>{
+     if(again.ref!==x.ref||again.words!==x.words||again.person!==(p||''))return safe('Check this source again.');
+     commit(o=>o.notes.push({id:saved,...recorded({day:x.stamp}),via:x.role==='me'?'Note':'Message',kind:v.kind,who:p||'',work:v.work,words:sourceLine(x)+' · '+x.ref+'\n'+x.words}))
+    }),'Keep this note')
+ });
+ if(action==='libIgnore')return form('Exclude this record?',empty('Remove the library copy and skip its ID on future pulls. Existing notes and backups remain.'),()=>run({op:'ignore',id},()=>libraryAction('libReturn','')),'Exclude');
+}
+
 function act(a,id=''){
  if(!db||busy)return;
  safe('');
+ if(a.startsWith("lib"))return libraryAction(a,id);
  if(tabs.includes(a)||a==='person'||a==='project')return view(a,id);
- if(a==='dismiss'){dlg.close();staged=null;return}
+ if(a==='dismiss'){lookupRound++;dlg.close();staged=null;return}
  if(a==='rename')return form('What would you like to call your second brain?',input('name','Your name for it','','text',true),v=>commit(o=>{if(!v.name)throw Error('Choose a name.');o.name=v.name}),'Use this name');
  if(a==='ask')return localQuestion(id||selected);
  if(a==='channel'&&selected&&active(selected))return openDialog(label(person(selected))+' · '+id,notes().filter(n=>n.who===selected&&n.via===id).map(source).join(''));

@@ -139,3 +139,8 @@ Could I pick up the right draft without reopening yesterday’s chat? Ask what t
 Use the same ID for a person reached by name, dot and list. Ask the owner to choose between namesakes. Label projects when space allows. Keep pins on the overview. In a person's view put them in the center, label their connections, and page through the rest without dropping any history. A shared project explains why two people appear together. It cannot prove they talked. Keep tentative material clearly labeled in history and out of direct dots and personal prompts.
 
 Keep the chosen name and theme in fresh() and fictional records in demo(). Keep the name editable. Check the title, shortcut, guide, settings, personal workspace and empty restore. Try the Map first, then Home. Test the adapted app with its own data and preserve the original test in the clean kit. Call the local question picker a local search. It can show saved wording and confirmed reminders. It cannot infer a change of plan from arbitrary text.
+
+
+## A memory the owner can check
+
+Implement the personal Library in [CONNECTIONS.md](CONNECTIONS.md). The offline exercises come first. Keep the private index, exact source IDs, original wording and explicit identity links separate from the small map. Use the same private folder for the launcher and reader. Connect one source only on request. Show the owner the difference between yesterday's guess and a fact they confirmed. Give them a way to change it, pause a relationship, remove an import and test recovery. Keep credentials outside the build and any conversation.

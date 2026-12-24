@@ -29,6 +29,17 @@ def open_store(folder):
     return con
 
 
+def library():
+    import importlib.util
+    path = ROOT / 'history.py'
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Missing history module.")
+    spec = importlib.util.spec_from_file_location("local_history", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 class Page(BaseHTTPRequestHandler):
     timeout = 6
 
@@ -80,6 +91,21 @@ class Page(BaseHTTPRequestHandler):
                 return self.reply({}, 413)
             item = json.loads(self.rfile.read(n))
             rev = item["rev"]
+            if "history" in item:
+                if space != "personal" or type(rev) is not int or n > 32000:
+                    return self.reply({}, 403)
+                con = open_store(self.server.folder)
+                try:
+                    saved = con.execute("SELECT rev,body FROM workspace WHERE id=?", (space,)).fetchone()
+                    if rev != (saved[0] if saved else 0):
+                        return self.reply({}, 409)
+                    people = json.loads(saved[1])["people"] if saved else []
+                    result = library().handle(self.server.folder, item["history"], people, self.server.model_enabled)
+                    return self.reply(result)
+                except Exception:
+                    return self.reply({}, 400)
+                finally:
+                    con.close()
             data = item["data"]
             if type(rev) is not int or rev < 0 or data["format"] != 1 or data["space"] != space:
                 raise ValueError()
@@ -107,6 +133,7 @@ def local_server(folder):
         server.address = "127.0.0.1:" + str(server.server_port)
         server.key = "/" + secrets.token_urlsafe(24)
         server.folder = folder
+        server.model_enabled = False
         server.page = (ROOT / "Second-Brain.html").read_bytes().replace(b'data-store="preview"', b'data-store="local"', 1)
         yield server
 
@@ -181,9 +208,10 @@ def main():
     args.add_argument("--no-browser", action="store_true", help="Compatibility flag. Launch is always manual.")
     args.add_argument("--check", action="store_true", help="Test with temporary fictional data and exit.")
     args.add_argument("--personal", action="store_true", help="Open the personal workspace first")
+    args.add_argument("--local-model", action="store_true", help="Allow reviewed excerpts to go to a local-only Ollama service")
     opts = args.parse_args()
     if opts.check:
-        if opts.folder or opts.personal:
+        if opts.folder or opts.personal or opts.local_model:
             args.error("--check runs only in a temporary folder. Omit --folder and --personal.")
         check()
         return
@@ -198,6 +226,9 @@ def main():
             return
     open_store(folder).close()
     with local_server(folder) as server:
+        if opts.local_model:
+            print("Only use a trusted local Ollama service with cloud disabled. Review the excerpts before each request.")
+            server.model_enabled = True
         url = "http://" + server.address + server.key + ("#personal" if opts.personal else "")
         print("Paste this private address into a tab you already have open on this device.")
         print("Keep this window open. Press Ctrl+C to quit. Keep the address out of chat.")

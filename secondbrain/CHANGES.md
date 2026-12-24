@@ -1,10 +1,14 @@
 # Release notes
 
-## 2026-12-24.2
+## 2026-12-24.3
+
+Name your assistant. Search across years of conversation exports, connect Gmail or primary Google Calendar with read-only consent, and choose what belongs on a person's map. The optional local model sees only the reviewed selection. Start with the fictional example in CONNECTIONS.md. Keep history.py beside start.py. Quit the app before backing up your entire private folder. A workspace JSON backup omits the separate history database.
+
+## 2026-12-24.3
 
 Find a person by name or click their dot. See shared projects, other people and original notes around them. Ask about a promise or a saved place using local filters. Search now finds project sections. The test kit supports a map-first app and a customized practice story. Existing saves keep their format.
 
-## 2026-12-24.2
+## 2026-12-24.3
 
 Try **What needs me today?** on Home. Save a moment on a quiet day. Keep separate places in a project. Compare two meeting notes and confirm one follow-up. Record what happened after a request. Check the last completed result when a later attempt fails.
 

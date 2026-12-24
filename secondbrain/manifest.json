@@ -1,17 +1,20 @@
 {
-  "version": "2026-12-24.2",
+  "version": "2026-12-24.3",
   "sha256": {
-    "README.md": "48e899092828280402809e002c3546449ba9ce83e7bf4fd13e0957982cd09ef4",
-    "PROMPT.txt": "085d174baa8d5f54575ebdbbad40f48f149185c1bfadf0cea470e2b5eccf4097",
-    "BUILD.md": "00333c58d36cc4b968ba2c83b5d3a682da076d93ed5ecd967e13e0a5184b1e57",
-    "ACCEPTANCE.md": "ab7b0b2e9a1d0026aad8898622c52a6c40db442e9a1591726e6f1e0218958bac",
+    "README.md": "5307157eff9d238304da5d795e62b390c93f39bcd538407745ba9fb40a26eeee",
+    "PROMPT.txt": "9cb7bdc2135bd5e4f26227c40400f5aaa772a8f4003fe66aefd62281ca17855d",
+    "BUILD.md": "a1230c4714b30a7c286939920843556e699afa35a187276a59e699db84fb7ef5",
+    "ACCEPTANCE.md": "5aae8b70e591b086a8c68a4682dd6c8c10389ed511db102372a3e585ef3eb83d",
     "REFERENCE.md": "858a0f29abecb6eafcf570c3bd42dc2b0ab1900e399a119101e755c7e400201e",
-    "START.md": "4c8e81160c27cc95cc593eab13a45de58267a9db6bbfd5c9a167335b7a57aadc",
-    "Second-Brain.html": "35f86340c365df16716161a6c0e43e72c87926082d7c99f82e19a83fd6f4510b",
-    "start.py": "b520fc40a5e6bd897f418ff558c3c747c6a8927f451b93788a0e42dfe6e7714f",
+    "START.md": "bd47b9fb566211d63a45d936ad6270167537006e0946c389913f918a68784408",
+    "Second-Brain.html": "449a1b643b83ad53da66e1a28bdb2861c072d8b50e8d2331471e40fa5c233e1b",
+    "start.py": "75b4a7925d701dca6098e25eb7413bbcabff1e8acfb2fe9f86a1919b30c2ca8f",
     "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
-    "prepare.py": "2faa5cad002c5ae87ca43d9b552d637cbdb6d4ee119601cc8302d972bd4b1927",
+    "prepare.py": "5caef6261e3ddd54c0cea6049f4566450f4554de4de674547fd51ac7b6869cf4",
     "morning-check.cjs": "d6868d48e814904b8d4c22f08aa451c55afe517c14d35d2e13db97bad46d0745",
-    "CHANGES.md": "c4b7802fdf64c18860e045249a50e26e333fe2e9df9de25fb9fbda8826684a00"
+    "CONNECTIONS.md": "bb58e93551fc6fe1fe099fd3d2f93e615e96554ee65c45c5536df3c1ce925a04",
+    "history.py": "00ea8fe011b33a28abe482d2f54de883ddff2d3afc13a4f10803c06e6b6d9784",
+    "history-check.py": "686334f50d1b4c136588d3db8abddb338c227e47dd62761cd1e7dc05852adbdb",
+    "CHANGES.md": "8688fbff6004be08560a7e68e0bee9e27dc219bf0f8a5fb7c5c2df12ed97a629"
   }
 }

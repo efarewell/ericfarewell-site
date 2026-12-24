@@ -6,7 +6,7 @@ I call mine Paper Plane. You get to name yours. Your AI will ask you what you’
 
 1. [Explore the map](https://ericfarewell.com/secondbrain/Second-Brain.html#map). Find Jo Finch and see what you might ask her on your next walk. The demo resets on reload.
 2. [Copy the prompt](https://ericfarewell.com/secondbrain#build) into a new chat. A coding assistant with internet access can get this whole folder itself.
-3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/secondbrain-full.txt?v=20261224-2) or the [ZIP](https://ericfarewell.com/secondbrain.zip?v=20261224-2). Keep your personal material out of this public folder.
+3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/secondbrain-full.txt?v=20261224-3) or the [ZIP](https://ericfarewell.com/secondbrain.zip?v=20261224-3). Keep your personal material out of this public folder.
 
 ## Try one morning
 
@@ -24,13 +24,19 @@ Start with [PROMPT.txt](PROMPT.txt). Read every file in this folder, including a
 
 Use an attached kit, or read this entire public folder or the matching ZIP through an anonymous file download. If access requires a sign-in or a browser, ask for the attachment.
 
-Inspect prepare.py before running it. Use python3 -I prepare.py to compare the twelve source files with manifest.json and split the guide into an ordered reading folder with a checklist. This checks consistency. Verify the source independently before trusting a download. Nothing is installed. The helper works offline and never reads the owner’s accounts. The complete text attachment contains the same source files, including the HTML and Python as text.
+Inspect prepare.py before running it. Use python3 -I prepare.py to compare the fifteen source files with manifest.json and split the guide into an ordered reading folder with a checklist. This checks consistency. Verify the source independently before trusting a download. Nothing is installed. The helper works offline and never reads the owner’s accounts. The complete text attachment contains the same source files, including the HTML and Python as text.
 
-Start with [the runnable app and recovery instructions](START.md). Second-Brain.html opens as a temporary preview. Review the launcher and use `python3 -I start.py --check` in a writable copy for a temporary test. For local saves the owner runs `python3 -I start.py` and manually pastes the printed address into an already open tab. Local SQLite saves are unencrypted. The app has no live accounts, background worker or private data. Keep personal files, credentials, real examples and generated indexes outside this repository.
+Start with [the runnable app and recovery instructions](START.md). Second-Brain.html opens as a temporary preview. Review the launcher and use `python3 -I start.py --check` in a writable copy for a temporary test. For local saves the owner runs `python3 -I start.py` and manually pastes the printed address into an already open tab. Local SQLite saves are unencrypted. The starter ships with fictional examples. The optional Library supports owner-initiated account reads and local interpretation. No background worker runs. Keep personal files, credentials, real examples and generated indexes outside this repository.
 
 ## Updates
 
 This folder is the public source for the kit. Bookmark [the tool](https://ericfarewell.com/secondbrain) for the current ZIP. Compare versions before adopting changes. Keep your edits, data, name, colors and privacy choices. Do not replace a working installation with the practice example.
+
+## What should your assistant remember?
+
+You get to name your assistant too. Try [the three-message example](CONNECTIONS.md). Then pick one person and see what you’d love to remember the next time you’re together.
+
+The local Library can read a Google account with your permission, search years of exported conversations and keep an original passage on your map. You choose what to bring in. Read the setup and privacy notes before using real data. The public preview stays separate.
 
 ## Try a question
 

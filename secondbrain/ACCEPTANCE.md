@@ -87,3 +87,8 @@ Review and run `node morning-check.cjs` if Node 18 or newer is already present. 
 2. Record a changed plan and a confirmed reminder. Ask what you promised. Find the current reminder and both original passages. Try a date filter, an unknown phrase and a group message. Confirm the limits are clear and no new promise appears.
 3. Search for a phrase that occurs only in a project section. Find the exact place. Pause the person. Check the map, search and local questions again. Resume them. Open an empty personal workspace and check that the chosen name and style remain without practice data.
 4. Run the original morning check and the adapted check described in START.md. Record which assertions ran, which required changes, what the owner actually tried and what remains untested.
+
+
+## A conversation that spans years
+
+Run python3 -I history-check.py and the fictional journey in CONNECTIONS.md. Test missing dates and conflicting messages. Check the owner’s words separately from a model reply, then confirm a second account identity. Prove that a namesake and a paused person stay out. Save a reviewed excerpt, open it on the map and compare its source. Restart and restore both files together. Record whether Google consent, real read access and local model generation were exercised separately. Simulated responses count only as interface tests.
