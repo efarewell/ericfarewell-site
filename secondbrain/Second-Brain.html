@@ -29,7 +29,10 @@ summary{cursor:pointer;color:var(--accent);padding:9px 0}
 .wide .map svg{height:min(74vh,860px);min-height:330px}
 .wide #story{display:none}
 @media(max-width:580px){.map text{font-size:23px}.map .bar button{font-size:.82rem}.map .bar{gap:5px}.map .bar button[data-a=expand]{margin-left:auto}}
-#name{overflow-wrap:anywhere;min-width:0}.brand{max-width:100%}.brand svg{flex:none}#rename[hidden]{display:none}</style></head>
+#name{overflow-wrap:anywhere;min-width:0}.brand{max-width:100%}.brand svg{flex:none}#rename[hidden]{display:none}.todayTools{margin:0 0 1rem}.todayTools p{flex:1 1 12rem;margin:0;overflow-wrap:anywhere}
+dialog .panel{margin-block:.7rem}dialog blockquote,.line,.panel{overflow-wrap:anywhere}
+h1,h2,h3{text-wrap:balance}
+</style></head>
 <body><header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M3 26 34 8 21 37 18 25 34 8M3 26l15-1"/></svg><span id="name">My second brain</span></div>
 <nav aria-label="Views"></nav><div class="tools"><input id="search" type="search" placeholder="Find a person or note" aria-label="Find a person or note"><button data-a="add" class="go">+ Add</button><button data-a="settings">Settings</button></div></header>
 <div class="status"><span id="mode"></span><div class="row"><button data-a="rename" id="rename" class="link" hidden>Name your second brain</button><button data-a="undo" id="undo" class="quiet">Undo</button><button data-a="switch" class="link" id="swap"></button></div></div>
@@ -54,7 +57,7 @@ const band=(k,v)=>'<div class="over">'+h(k)+'</div><h2>'+h(v)+'</h2>';
 const empty=t=>'<p>'+h(t)+'</p>', row=s=>'<div class="row">'+s+'</div>', block=s=>'<div class="line">'+s+'</div>';
 const group=s=>'<section class="panel">'+s+'</section>';
 const safe = (m)=>{$('#alert').textContent=m};
-const fresh=space=>({format:1,space,name:'My second brain',theme:'Night',type:'Book',people:[],work:[],notes:[],reminders:[],pins:[],rest:''});
+const fresh=space=>({format:1,space,name:'My second brain',theme:'Night',type:'Book',people:[],work:[],notes:[],reminders:[],pins:[],rest:'',days:[],receipts:[]});
 function demo(){
  const o=fresh('practice');
  const folks=[
@@ -92,6 +95,12 @@ function demo(){
  ['p7','w0',-4,'Email','Offer','Nia offered to set up the room.']];
  o.notes=log.map(([who,work,d,via,kind,words],i)=>({id:'n'+i,who,work,day:date(d),via,kind,words}));
  o.reminders=[{id:'r1',title:'Return the borrowed pump',who:'p3',work:'w2',due:date(1),done:false},{id:'r2',title:'Bring the library a paper copy',who:'p1',work:'w0',due:date(1),done:false}];
+ o.work[0].mode='My decision';
+ o.work[0].tracks=[{id:'layout',name:'Poster layouts',place:'Layout 4',done:true,day:date(-1)},{id:'captions',name:'Captions',place:'Proofs · Caption 3',done:false,day:date(-1)}];
+ o.reminders[0].role='I promised';
+ o.notes[12].steps=[{day:date(-3),stage:'Asked for help',words:'Cleo asked if I could lend her a wrench.',proof:'Call after the ride'}];
+ o.notes.push({id:'second-copy',who:'p2',work:'w3',day:date(-1),kind:'Memory',via:'Meeting',words:'Trail call, second recording. Eli found a new trail. The recording ends before we agree on a route.'});
+ o.receipts=[{day:date(-2),name:'Print folder',result:'Completed',proof:'Read all four proofs.',gap:''},{day:date(-1),name:'Print folder',result:'Partial',proof:'Two files opened.',gap:'Check the last two by hand.'}];
  return o;
 }
 let db,rev=0,undo=null,busy=false,space='practice',tab='Home',selected='',scope='',list=false,zoom=1,cx=420,cy=315,staged=null;
@@ -129,6 +138,9 @@ function check(o){
  o.notes.some(x=>!strings(x,['day','via','kind','words'])||!channels.includes(x.via)||!kinds.includes(x.kind)||!x.words.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(x.day))||
  o.reminders.some(x=>!strings(x,['due','title'])||typeof x.done!=='boolean')||
  o.pins.some(x=>!text(x.id)||!Number.isFinite(x.x)||!Number.isFinite(x.y)))throw Error('Check the record fields and references.');
+ if(o.days===undefined)o.days=[];
+ if(o.receipts===undefined)o.receipts=[];
+ checkMorning(o,text,validDay);
  return o;
 }
 async function request(payload){
@@ -205,7 +217,7 @@ function editWho(id){
  if(id)Object.assign(get(o.people,id),v);else o.people.push({...v,id:uid(),paused:false})}))
 }
 function editWork(id){
- const w=project(id);form('Edit project',input('title','Project',w.title,'text',true)+input('next','Next step',w.next,'text',true)+input('place','Pick up here',w.place)+input('topics','Worlds, separated by commas',w.topics)+input('due','Due',w.due,'date')+input('later','Keep off Home until',w.later,'date')+
+ const w=project(id);form('Edit project',input('title','Project',w.title,'text',true)+input('next','Next step',w.next,'text',true)+input('place','Pick up here',w.place)+input('topics','Worlds, separated by commas',w.topics)+input('due','Due',w.due,'date')+input('later','Keep off Home until',w.later,'date')+select('mode','Whose move?',workModes,w.mode||workModes[0])+
  people().map(p=>'<label class="row"><input style="width:20px" type="checkbox" name="member_'+h(p.id)+'" '+(w.who.includes(p.id)?'checked':'')+'>'+h(label(p))+'</label>').join(''),v=>commit(o=>{
  const who=people().filter(p=>v['member_'+p.id]).map(p=>p.id);
  const {title,next,place,topics,due,later}=v;
@@ -214,12 +226,12 @@ function editWork(id){
  if(next!==item.next||place!==item.place||due!==item.due){
   item.previous=[{day:date(),next:item.next,place:item.place,due:item.due},...(item.previous||[])]
  }
- Object.assign(item,{title,next,place,topics,due,later,who})
+ Object.assign(item,{title,next,place,topics,due,later,who,mode:v.mode})
  }))
 }
 function addNote(id,follow=false){
  const w=project(id),who=selected||'';
- form(follow?'Add a follow-up':'Add a source',personPicker(who)+workPicker(w?.id||'')+(follow?input('title','Remember to','','text',true)+input('due','Bring it back on','','date'):sourceDay()+select('via','Where it came from',channels,'Note')+select('kind','What it means',kinds,'Memory')+area('words','Original note','',true)),v=>commit(o=>{
+ form(follow?'Add a follow-up':'Add a source',personPicker(who)+workPicker(w?.id||'')+(follow?select('role','What is this?',roles,'Remember')+input('title','Remember to','','text',true)+input('due','Bring it back on','','date'):sourceDay()+select('via','Where it came from',channels,'Note')+select('kind','What it means',kinds,'Memory')+area('words','Original note','',true)),v=>commit(o=>{
  if(follow)o.reminders.push({...v,id:uid(),done:false});else o.notes.push({...v,...recorded(v),who:v.who||'',id:uid()})
  }))
  if(!follow){
@@ -235,35 +247,218 @@ function addNote(id,follow=false){
 const stamp=n=>n.recordedOnly?'Recorded '+n.day+' · Event date unknown':n.day;
 function source(n){
  const tentative=['Calendar','AI draft','Group'].includes(n.via);
- return block('<small>'+h(stamp(n)+' · '+n.via+' · '+n.kind)+(tentative?' · Context only':'')+'</small><blockquote>'+h(n.words)+'</blockquote>'+row(
+ return block('<small>'+h(stamp(n)+' · '+n.via+' · '+n.kind)+(tentative?' · Context only':'')+'</small><blockquote>'+h(n.words)+'</blockquote>'+story(n)+row(
+ (n.who&&!tentative?btn('turn','What happened next?',n.id):'')+
+ (n.via==='Meeting'?btn('meeting',linkedMeeting(n.id)?'Review follow-up':'Check recordings',n.id):'')+
  (n.who?btn('person',label(person(n.who)),n.who,'link'):'')+(n.work?btn('project',project(n.work).title,n.work,'link'):'')+btn('remove','Remove note',n.id,'quiet')))
 }
 function followRow(t){
- return block('<h3>'+h(t.title)+'</h3><small>'+h([t.due||'No date',person(t.who)?.name,project(t.work)?.title].filter(Boolean).join(' · '))+'</small>'+row(btn('finish',t.done?'Reopen':'Done',t.id)+btn('move','Change date',t.id)+(t.who?btn('person','History',t.who,'link'):'')))
+ return block('<h3>'+h(t.title)+'</h3><small>'+h([t.role||'Remember',t.due||'No date',person(t.who)?.name,project(t.work)?.title].filter(Boolean).join(' · '))+'</small>'+row((t.sources?btn('meeting','Evidence',t.sources[0]):'')+btn('finish',t.done?'Reopen':'Done',t.id)+btn('move','Change date',t.id)+(t.who?btn('person','History',t.who,'link'):'')))
 }
+// Optional fields keep older workspaces readable. Every change uses the existing undo and save path.
+const turns=['Mentioned','Asked for help','I offered','I helped','They helped me','Resolved','Reopened'];
+const roles=['Remember','I promised','Waiting on someone','My decision','Ask about this'];
+const results=['Completed','Partial','Failed','Scheduled only'];
+const workModes=['My next step','My decision','Waiting on someone'];
+function checkMorning(o,text,day){
+ const dateOK=d=>typeof d==='string'&&!!d&&day(d);
+ const list=(a,test)=>a===undefined||Array.isArray(a)&&a.length<=5000&&a.every(x=>x&&test(x));
+ const full=s=>text(s)&&s.trim().length>0;
+ const seen=new Set(),used=new Set();
+ const unique=k=>!seen.has(k)&&seen.add(k);
+ if(!list(o.days,x=>dateOK(x.day)&&unique(x.day)&&text(x.intent)&&text(x.memory))||
+    !list(o.receipts,x=>dateOK(x.day)&&results.includes(x.result)&&full(x.name)&&full(x.proof)&&text(x.gap)&&
+    (!['Failed','Partial'].includes(x.result)||full(x.gap))))throw Error('Check the daily entries or the results.');
+ for(const w of o.work){
+  if(w.mode!==undefined&&!workModes.includes(w.mode)||!list(w.tracks,t=>full(t.id)&&/^[\w-]{1,100}$/.test(t.id)&&unique('track/'+t.id)&&full(t.name)&&full(t.place)&&dateOK(t.day)&&typeof t.done==='boolean'))throw Error('Check the project and its saved places.');
+ }
+ for(const n of o.notes){
+  if(!list(n.steps,x=>n.who&&!['AI draft','Calendar','Group'].includes(n.via)&&turns.includes(x.stage)&&dateOK(x.day)&&full(x.words)&&full(x.proof)))throw Error('Check the dated updates.');
+ }
+ for(const t of o.reminders){
+  if(t.role!==undefined&&!roles.includes(t.role))throw Error('Check the reminder owner.');
+  if(t.sources!==undefined){
+   if(!Array.isArray(t.sources)||![1,2].includes(t.sources.length)||!full(t.proof)||!dateOK(t.confirmed)||
+    !t.sources.every(id=>{const n=get(o.notes,id);if(!n||used.has(id)||n.via!=='Meeting'||n.who!==t.who||n.work!==t.work)return false;used.add(id);return true}))
+    throw Error('A recording may belong to only one follow-up. Check its person and project.');
+  }
+ }
+}
+const tracks=w=>w.tracks||[];
+const progress=w=>tracks(w).map(t=>block('<small>'+h(t.day+' · '+(t.done?'Reviewed':'Pick up here'))+'</small><h3>'+h(t.name)+'</h3>'+empty(t.place)+btn('track','Update place',t.id,'link'))).join('');
+const nextPlace=w=>tracks(w).filter(t=>!t.done).map(t=>t.name+' · '+t.place).join(' / ');
+function editPlace(id,create){
+ const w=jobs().find(w=>create?w.id===id:get(tracks(w),id));if(!w)return;
+ const t=create?null:get(tracks(w),id);
+ form('Save my place',empty(w.title)+input('name','Which part?',t?.name||'','text',true)+
+  input('place','File, page or item to come back to',t?.place||'','text',true)+
+  select('state','My review',['In progress','Reviewed'],t?.done?'Reviewed':'In progress')+
+  empty('Reviewing one part leaves everything else open.'),v=>commit(o=>{
+   const parts=get(o.work,w.id).tracks??=[];
+   if(parts.some(x=>x.id!==t?.id&&clean(x.name)===clean(v.name)))throw Error('That part already has a place. Update it there.');
+   const updated={name:v.name,place:v.place,day:date(),done:v.state==='Reviewed'};
+   if(t)Object.assign(get(parts,id),updated);else parts.push({id:uid(),...updated})
+  }))
+}
+function moment(){
+ const day=date(),saved=db.days.find(x=>x.day===day);
+ form('A little time today',input('intent','Who or what deserves some time today?',saved?.intent)+
+  area('memory','A moment I want to keep',saved?.memory)+empty('Your intention appears on Home. Find your moments in Settings.'),v=>commit(o=>{
+   if(day!==date())throw Error('The day changed. Reopen today before saving.');
+   if(!v.intent&&!v.memory)throw Error('Write one thought to keep.');
+   if(saved)Object.assign(o.days.find(x=>x.day===day),v);else o.days.push({day,...v})
+  }))
+}
+function moments(){
+ openDialog('Moments I kept',db.days.slice().reverse().map(x=>block('<small>'+h(x.day)+'</small>'+empty(x.intent)+empty(x.memory))).join('')||empty('You can save a moment from Home.'))
+}
+function intention(){
+ const saved=db.days.find(x=>x.day===date());
+ return (saved?.intent?empty(saved.intent):'')+btn('moment',saved?'Return to today':'Save a moment')
+}
+function story(n){
+ const log=(n.steps||[]).slice().sort((a,b)=>a.day.localeCompare(b.day));
+ return log.map(x=>block('<small>'+h(x.day+' · '+x.stage)+'</small>'+empty(x.words)+empty(x.proof))).join('')
+}
+function addTurn(id){
+ const n=notes().find(x=>x.id===id);
+ if(!n?.who||['Group','AI draft','Calendar'].includes(n.via))return;
+ form('What happened next?',empty(n.words)+input('day','When?',date(),'date',true)+select('stage','What do I know?',turns,'Mentioned')+
+  area('words','What did we say or do?','',true)+input('proof','Where can I check it?','','text',true)+
+  empty('This stays with this conversation. A promise or reminder takes its own decision.'),v=>commit(o=>{
+   const entries=get(o.notes,id).steps??=[];
+   if(v.day>date()||entries.some(x=>x.day===v.day&&x.stage===v.stage&&x.words===v.words&&x.proof===v.proof))throw Error('Check the date and earlier updates.');
+   entries.push(v)
+  }))
+}
+function checkIn(){
+ const candidates=notes().filter(n=>n.who&&!n.recordedOnly&&n.day<=date()&&!['Calendar','Group','AI draft'].includes(n.via));
+ for(const n of candidates){
+  const log=(n.steps||[]).slice().sort((a,b)=>a.day.localeCompare(b.day)),last=log.at(-1);
+  if(last?['Resolved','I helped','They helped me'].includes(last.stage):!['Question','Invitation'].includes(n.kind))continue;
+  return group(band('Something I could ask',label(person(n.who)))+empty(last?.words||n.words)+
+   empty(last?last.day+' · '+last.stage:stamp(n)+' · '+n.kind)+row(btn('node','Read the exchange','N'+n.id,'link')+btn('turn','Add an update',n.id)))
+ }
+ return ''
+}
+const linkedMeeting=id=>db.reminders.find(r=>r.sources?.includes(id));
+function compareCopies(a,b){
+ if(!a||!b)return 'Only one source here. Check the ending before relying on it.';
+ const words=s=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+ const [x,y]=[a,b].map(s=>words(s));
+ if(Math.min(x.length,y.length)<30)return 'Short passages. Check the time, people and ending yourself.';
+ function anchors(z){
+  const out=new Map();
+  for(let i=0;i+5<=z.length;i++){
+   const chunk=z.slice(i,i+5);if(new Set(chunk).size<4)continue;
+   const k=chunk.join(' ');out.set(k,out.has(k)?-1:i)
+  }
+  return out
+ }
+ const left=anchors(x),right=anchors(y),pairs=[];
+ for(const [k,i] of left){
+  const j=right.get(k),prev=pairs.at(-1);
+  if(i>=0&&j>=0&&(!prev||i>=prev[0]+5&&j>=prev[1]+5))pairs.push([i,j])
+ }
+ if(pairs.length<3)return 'Too little shared wording. Verify these are the same conversation.';
+ const gaps=['beginning','middle','ending'].filter((_,k)=>[x,y].some((z,i)=>!pairs.some(p=>Math.floor(3*(p[i]+2)/z.length)===k)));
+ return (Math.min(x.length,y.length)<.65*Math.max(x.length,y.length)?'One copy is much shorter. ':'')+
+  (gaps.length?'Compare the '+gaps.join(' and ')+'. I couldn’t line up those passages.':'I found shared words in each third. Check who agreed and how the conversation ended.')
+}
+function meeting(id){
+ const n=notes().find(x=>x.id===id&&x.via==='Meeting');if(!n)return;
+ const saved=linkedMeeting(id);
+ 
+ const other=notes().filter(x=>x.via==='Meeting'&&x.id!==id&&!linkedMeeting(x.id)&&x.work===n.work&&x.who===n.who);
+ if(saved){
+  const originals=saved.sources.map(k=>get(db.notes,k));
+  const copies=originals.map(x=>block(empty(stamp(x))+'<blockquote>'+h(x.words)+'</blockquote>')).join('');
+  const compare=originals.length===2?empty(compareCopies(...originals.map(x=>x.words))):'';
+  const more=originals.length===1?other.map(x=>block(empty(stamp(x))+'<blockquote>'+h(x.words)+'</blockquote>'+empty(compareCopies(n.words,x.words))+
+     btn('attach','I verified the same conversation and next step',id+'|'+x.id))).join(''):'';
+  return openDialog('Meeting follow-up',empty(saved.title)+empty(saved.confirmed+' · '+saved.proof)+
+    row(btn('finish',saved.done?'Reopen':'Done',saved.id)+btn('move','Edit reminder',saved.id))+copies+compare+more)
+ }
+ form('Check the conversation',empty(stamp(n))+'<blockquote>'+h(n.words)+'</blockquote>'+
+  select('other','Compare a second note',[['','One source only'],...other.map((x,i)=>[x.id,(i+1)+' · '+stamp(x)+' · '+x.words.slice(0,60)])],'')+
+  '<div id="comparison" aria-live="polite">'+empty(compareCopies(n.words))+'</div>'+
+  empty('Check the people, time and ending in the originals. If they disagree, close this and leave the notes separate.')+
+  input('proof','Who agreed to what? Include a time or source.','','text',true)+input('title','My follow-up','','text',true)+
+  select('role','Whose move?',roles,'Remember')+input('due','Bring this back on','','date')+
+  '<label><input type="checkbox" name="verified" required> I checked the conversation and confirmed the next step.</label>',v=>commit(o=>{
+   if(!v.verified||!v.title||!v.proof||v.other&&!get(other,v.other))throw Error('Check the sources and next step.');
+   o.reminders.push({id:uid(),who:n.who,work:n.work,title:v.title,due:v.due,role:v.role,proof:v.proof,confirmed:date(),done:false,sources:[id,v.other].filter(Boolean)})
+  }),'Keep one follow-up');
+ const pick=$('dialog [name=other]');
+ pick.onchange=()=>{
+  const b=get(other,pick.value);
+  $('#comparison').innerHTML=(b?'<blockquote>'+h(b.words)+'</blockquote>':'')+empty(compareCopies(n.words,b?.words));
+  $('dialog [name=verified]').checked=false
+ }
+}
+function pairLater(key){
+ const [first,second]=key.split('|'),a=notes().find(n=>n.id===first),b=notes().find(n=>n.id===second);
+ const t=linkedMeeting(first);
+ if(!a||!b||!t||t.sources.length!==1||linkedMeeting(second)||b.work!==a.work||b.who!==a.who||b.via!=='Meeting')return;
+ return commit(o=>{get(o.reminders,t.id).sources.push(second)})
+}
+function receipt(){
+ form('What actually ran?',input('name','Name of the check','','text',true)+input('day','Date',date(),'date',true)+
+  select('result','What happened?',results,'Scheduled only')+area('proof','What came back, or what was scheduled?','',true)+
+  input('gap','What still needs attention?')+empty('This is a private log. It won’t connect to an account or schedule anything.'),v=>commit(o=>{
+   if(v.result!=='Scheduled only'&&v.day>date())throw Error('Check when this ran.');
+   o.receipts.push(v)
+  }))
+}
+function receiptLog(){
+ const all=db.receipts.slice().reverse().sort((a,b)=>b.day.localeCompare(a.day));
+ const line=x=>empty(x.day+' · '+x.result+' · '+x.proof)+(x.gap?empty('Still open · '+x.gap):'');
+ const cards=[...new Set(all.map(x=>clean(x.name)))].map(key=>{
+  const log=all.filter(x=>clean(x.name)===key),run=log.find(x=>x.result!=='Scheduled only'),ok=log.find(x=>x.result==='Completed');
+  return block('<h3>'+h(log[0].name)+'</h3>'+(log[0].result==='Scheduled only'?line(log[0]):'')+
+   (run?line(run):empty('No verified run.'))+(ok&&ok!==run?'<strong>Last completed check</strong>'+line(ok):!ok?empty('No completed check yet.'):'')+
+   '<details><summary>All entries</summary>'+log.map(line).join('')+'</details>')
+ });
+ openDialog('Checks and results',empty('Only the results you record here appear in this log.')+btn('receipt','Log a result','','go')+cards.join(''))
+}
+function firstLook(){
+ if(db.rest>=date())return moment();
+ const open=tasks().filter(t=>!t.done&&(!t.due||t.due<=date())).sort(byDay);
+ const live=jobs().filter(w=>!w.done&&w.later<=date());
+ const lane=(title,rows)=>rows.length?group(band('Today',title)+rows.join('')):'';
+ const projects=mode=>live.filter(w=>(w.mode||workModes[0])===mode).sort(byDay).map(workRow);
+ const reminders=role=>open.filter(t=>(t.role||'Remember')===role).map(followRow);
+ const own=reminders('I promised');
+ openDialog('What needs me today?',row(btn('moment','Save a moment')+btn('checks','Checks and results'))+
+  (lane('What I promised',own)||empty('No open promise marked for today.'))+
+  lane('My decisions',projects('My decision').concat(reminders('My decision')))+
+  lane('Where I left off',projects('My next step'))+lane('Waiting on someone',projects('Waiting on someone').concat(reminders('Waiting on someone')))+
+  lane('Things to remember',reminders('Remember').concat(reminders('Ask about this')))+checkIn())
+}
+
 function workRow(w){
- return block(btn('project',w.title,w.id,'link')+'<p>'+h(w.done?'Closed · Last step: '+w.next:w.next)+'</p><small>'+h([w.place,w.due,w.later?'Back '+w.later:''].filter(Boolean).join(' · '))+'</small>')
+ return block(btn('project',w.title,w.id,'link')+'<p>'+h(w.done?'Closed · Last step: '+w.next:w.next)+'</p><small>'+h([nextPlace(w)||w.place,w.mode,w.due,w.later?'Back '+w.later:''].filter(Boolean).join(' · '))+'</small>')
 }
 function workPage(){
  const w=jobs().find(w=>w.id===scope);
- if(!w)return '<div class="split">'+group(band('Work','Pick up a project')+btn('add','Add project','','go')+jobs().sort((a,b)=>a.done-b.done||byDay(a,b)).map(workRow).join(''))+
+ if(!w)return '<div class="split">'+group(band('Work','Pick up a project')+row(btn('add','Add project','','go')+btn('checks','Checks and results'))+jobs().sort((a,b)=>a.done-b.done||byDay(a,b)).map(workRow).join(''))+
  group(band('Independent follow-ups','Still on my mind')+btn('follow','Add follow-up')+tasks().sort((a,b)=>a.done-b.done||byDay(a,b)).map(followRow).join(''))+'</div>';
  const sourceList=notes().filter(n=>n.work===w.id);
- return btn('Work','‹ All work','','link')+'<div class="split"><div class="stack">'+group(band(w.done?'Closed':'Active',w.title)+'<h3>'+h(w.next)+'</h3><p>'+h(w.place)+'</p>'+empty([w.due?'Due '+w.due:'',w.later?'Return '+w.later:''].filter(Boolean).join(' · '))+
+ return btn('Work','‹ All work','','link')+'<div class="split"><div class="stack">'+group(band(w.done?'Closed':w.mode||'Active',w.title)+'<h3>'+h(w.next)+'</h3><p>'+h(w.place)+'</p>'+empty([w.due?'Due '+w.due:'',w.later?'Return '+w.later:''].filter(Boolean).join(' · '))+
  (w.previous?.length?'<details><summary>Previous steps ('+w.previous.length+')</summary>'+w.previous.map(t=>block('<small>Changed '+h(t.day)+'</small><p>'+h(t.next)+'</p>'+empty([t.place,t.due?'Due '+t.due:''].filter(Boolean).join(' · ')))).join('')+'</details>':'')+
  row(w.who.map(k=>btn('person',label(person(k)),k,'link')).join(''))+row(btn('edit','Edit step',w.id,'go')+btn('complete',w.done?'Reopen project':'Close project',w.id)+btn('follow','Add follow-up',w.id)))+
- group(band('Follow-ups','Keep these separate')+tasks().filter(t=>t.work===w.id).map(followRow).join(''))+'</div>'+group(band('History','What changed?')+btn('note','Add a source',w.id)+sourceList.map(source).join(''))+'</div>'
+ group(band('Review','Where I left off')+progress(w)+btn('part','Save a place',w.id))+group(band('Follow-ups','Keep these separate')+tasks().filter(t=>t.work===w.id).map(followRow).join(''))+'</div>'+group(band('History','What changed?')+btn('note','Add a source',w.id)+sourceList.map(source).join(''))+'</div>'
 }
 function reminderLead(t){
  const w=project(t.work),p=person(t.who);
  const when=!t.due?'Follow-up':t.due<date()?'Overdue · '+t.due:t.due===date()?'Due today':'Coming up · '+t.due;
- return '<section class="lead"><div class="over">'+h(when)+'</div><h1>'+h(t.title)+'</h1>'+
- row(btn('finish','Done',t.id,'go')+btn('move','Change date',t.id))+
+ return '<section class="lead"><div class="over">'+h((t.role?t.role+' · ':'')+when)+'</div><h1>'+h(t.title)+'</h1>'+
+ row((t.sources?btn('meeting','Evidence',t.sources[0]):'')+btn('finish','Done',t.id,'go')+btn('move','Change date',t.id))+
  (p||w?block(row((p?btn('person',label(p),p.id,'link'):'')+(w?btn('project',w.title+(w.done?' · Closed':''),w.id,'link'):''))):'')+'</section>'
 }
 function home(){
- if(db.rest>=date())return group(band('Quiet day','Home is paused.')+empty('Your work is still available. The morning view returns after '+db.rest+'.')+btn('resume','Bring it back now'));
- const w=jobs().filter(w=>!w.done&&w.later<=date()).sort(byDay)[0],pending=tasks().filter(t=>!t.done).sort(byDay);
+ if(db.rest>=date())return group(band('Quiet day','What would you like to remember?')+intention()+empty('Your work is still available. The morning view returns after '+db.rest+'.')+btn('resume','Bring it back now'));
+ const w=jobs().filter(w=>!w.done&&w.mode!=='Waiting on someone'&&w.later<=date()).sort(byDay)[0],pending=tasks().filter(t=>!t.done&&(t.role!=='Waiting on someone'||t.due&&t.due<=date())).sort(byDay);
  const next=pending[0],first=next&&(!w||next.due&&next.due<=date()&&(!w.due||next.due<w.due));
  const later=jobs().filter(j=>!j.done&&j.later>date()).sort((a,b)=>a.later.localeCompare(b.later))[0];
  const history=w?notes().filter(n=>n.work===w.id):[];
@@ -273,12 +468,12 @@ function home(){
  const p=person(first?next.who:'')||involved.find(q=>q.question)||person(n?.who)||involved[0]||people().find(q=>q.question)||people()[0];
  const memory=p&&notes().find(x=>x.who===p.id&&x.id!==n?.id&&!['Calendar','Group','AI draft'].includes(x.via));
  const other=first?pending.slice(1):pending;
- const projectLead='<section class="lead"><div class="over">'+h(w?.title||'Today')+'</div><h1>'+h(w?.next||(later?'Set aside for later':jobs().length?'You’re caught up.':'Where did you leave off?'))+'</h1>'+
- (w?'<p>'+h([w.place,w.due?'Due '+w.due:''].filter(Boolean).join(' · '))+'</p>'+row(btn('project','Resume project',w.id,'go')+btn('later','Tomorrow',w.id)+btn('edit','Correct',w.id))+
- (n?'<div class="mt"><small>'+(n.recordedOnly?'Source':'Latest dated source')+' · '+h(n.via)+' · '+h(stamp(n))+(['Group','AI draft','Calendar'].includes(n.via)?' · Context only':'')+'</small><blockquote>'+h(n.words)+'</blockquote></div>':'')+(promise?btn('node','Promise · '+stamp(promise),'N'+promise.id,'link'):''):later?empty('Your next project returns on '+later.later+'.')+btn('Work','See work'):empty('Add a project with one next step and the place to find it.')+btn('add','Add project','','go'))+'</section>';
- return '<div class="split"><div class="stack">'+(first?reminderLead(next)+(w?group(band('Next project',w.title)+empty(w.next)+empty(w.place)+btn('project','Resume project',w.id)):''):projectLead)+group(band('Your worlds','Where life overlaps')+empty(people().length+(people().length===1?' person':' people')+' · '+jobs().length+(jobs().length===1?' project':' projects')+' · '+notes().length+(notes().length===1?' note':' notes'))+btn('Map','Explore the map'))+'</div><div class="stack">'+
+ const projectLead='<section class="lead"><div class="over">'+h(w?.title||'Today')+'</div><h1>'+h(w?.next||(later?'Set aside for later':jobs().some(j=>!j.done)?'Waiting on someone':jobs().length?'You’re caught up.':'Where did you leave off?'))+'</h1>'+
+ (w?'<p>'+h([w.place,nextPlace(w),w.due?'Due '+w.due:''].filter(Boolean).join(' · '))+'</p>'+row(btn('project','Resume project',w.id,'go')+btn('later','Tomorrow',w.id)+btn('edit','Correct',w.id))+
+ (n?'<div class="mt"><small>'+(n.recordedOnly?'Source':'Latest dated source')+' · '+h(n.via)+' · '+h(stamp(n))+(['Group','AI draft','Calendar'].includes(n.via)?' · Context only':'')+'</small><blockquote>'+h(n.words)+'</blockquote></div>':'')+(promise?btn('node','Original promise · '+stamp(promise),'N'+promise.id,'link'):''):later?empty('Your next project returns on '+later.later+'.')+btn('Work','See work'):empty('Add a project with one next step and the place to find it.')+btn('add','Add project','','go'))+'</section>';
+ return '<div class="todayTools">'+row(btn('today','What needs me today?','','go')+intention())+'</div><div class="split"><div class="stack">'+(first?reminderLead(next)+(w?group(band('Next project',w.title)+empty(w.next)+empty(nextPlace(w)||w.place)+btn('project','Resume project',w.id)):''):projectLead)+group(band('Your worlds','Where life overlaps')+empty(people().length+(people().length===1?' person':' people')+' · '+jobs().length+(jobs().length===1?' project':' projects')+' · '+notes().length+(notes().length===1?' note':' notes'))+btn('Map','Explore the map'))+'</div><div class="stack">'+
  (p?group(band('Before you talk',p.name)+empty(p.question||p.context||'Make room to listen.')+
- (memory?'<small>'+h(stamp(memory)+' · '+memory.via+' · '+memory.kind)+'</small><blockquote>'+h(memory.words.slice(0,220)+(memory.words.length>220?'…':''))+'</blockquote>':'')+btn('person','See the story',p.id,'link')):'')+
+ (memory?'<small>'+h(stamp(memory)+' · '+memory.via+' · '+memory.kind)+'</small><blockquote>'+h(memory.words.slice(0,220)+(memory.words.length>220?'…':''))+'</blockquote>'+(memory.steps?.length?story(memory):''):'')+btn('person','See the story',p.id,'link')):'')+
  group(band('Follow-ups',first?'Anything else?':'Still open')+(other.slice(0,3).map(followRow).join('')||empty(first?'No other open follow-ups.':'Nothing here yet.'))+row(btn('follow','Add follow-up')+btn('Work','See all','','link')))+'</div></div>'
 }
 function profile(id){
@@ -295,7 +490,7 @@ function personRow(p){
 }
 function directory(){
  const q=clean(query),matches=p=>clean(p).includes(q);
- const found=notes().filter(n=>matches([n.words,n.day,n.via,n.kind].join(' ')));
+ const found=notes().filter(n=>matches([n.words,n.day,n.via,n.kind,...(n.steps||[]).flatMap(x=>[x.stage,x.words,x.day,x.proof])].join(' ')));
  const filtered=people().filter(p=>matches([p.name,p.topics,p.context,p.question].join(' ')));
  return '<div class="split"><div class="stack">'+group(band('People',q?'Search results':'Who’s on your mind?')+row(btn('newperson','Add person')+btn('note','Add a source'))+
  (filtered.map(personRow).join('')||empty('No matching person.')))+
@@ -415,14 +610,14 @@ function backup(){
 }
 function settings(){
  form('Settings',input('name','What would you like to call your second brain?',db.name,'text',true)+select('theme','Colors',['Night','Dawn','Forest'],db.theme)+select('type','Type',['Book','Modern'],db.type)+input('rest','Pause Home through',db.rest,'date')+
- '<details><summary>Pause a person</summary>'+empty('Hides them and linked work from these views. The local records, backups and other open windows are unchanged.')+
+ row(btn('moments','Moments I kept')+btn('checks','Checks and results'))+'<details><summary>Pause a person</summary>'+empty('Hides them and linked work from these views. The local records, backups and other open windows are unchanged.')+
  db.people.map(p=>block(h(label(p))+' '+btn('pause',p.paused?'Resume':'Pause',p.id))).join('')+'</details>'+
  '<details><summary>Files and recovery</summary>'+empty('Backups include paused entries and original notes. Save them privately. These files are not encrypted.')+
  row(btn('export','Save a backup')+btn('restore','Restore into empty workspace')+btn('import','Import notes'))+'</details>'+
  empty(local?'Saves go to the folder shown by the launcher.':'This preview resets on reload. Try fictional data only. Run start.py from the downloaded kit for local saves.'),v=>commit(o=>{if(!v.name)throw Error('Choose a name.');Object.assign(o,v)}))
 }
 function importFile(restore){
- const blank=!db.people.length&&!db.work.length&&!db.reminders.length&&!db.notes.length;
+ const blank=!db.days.length&&!db.receipts.length&&!db.rest&&db.name==='My second brain'&&db.type==='Book'&&db.theme==='Night'&&!db.people.length&&!db.work.length&&!db.reminders.length&&!db.notes.length;
  if(restore&&!blank){$('#error').textContent='Open an empty workspace first. Use a new save folder to test recovery.';return}
  openDialog(restore?'Restore a backup':'Import notes',empty(restore?'Use a backup of this workspace. Check the counts before saving.':'Choose an array of source notes in the kit format. IDs must match existing people and projects. You can use an empty ID field for an unassigned person or project.')+'<input aria-label="Choose JSON" type="file" accept=".json" id="file"><div id="review"></div>');
  staged=null;
@@ -432,7 +627,7 @@ function importFile(restore){
   if(!f||f.size>4000000)throw Error('Choose a JSON file under 4 MB.');
   const raw=JSON.parse(await f.text());if(!dlg.open||panel!==$('#review')||f!==e.target.files[0])return;
   if(restore){
-   staged=check(raw);panel.innerHTML=empty([raw.people.length+' people',raw.work.length+' projects',raw.notes.length+' sources',raw.reminders.length+' reminders'].join(' · '))+btn('apply','Restore now','','go');
+   staged=check(raw);panel.innerHTML=empty([raw.people.length+' people',raw.work.length+' projects',raw.notes.length+' sources',raw.reminders.length+' reminders',raw.days.length+' days',raw.receipts.length+' checks'].join(' · '))+btn('apply','Restore now','','go');
   }else{
    if(!Array.isArray(raw)||!raw.length)throw Error('Choose a list of source notes.');
    const result=structuredClone(db);let count=0,same=0,conflict=0;
@@ -465,6 +660,15 @@ function act(a,id=''){
  if(tabs.includes(a)||a==='person'||a==='project')return view(a,id);
  if(a==='dismiss'){dlg.close();staged=null;return}
  if(a==='rename')return form('What would you like to call your second brain?',input('name','Your name for it','','text',true),v=>commit(o=>{if(!v.name)throw Error('Choose a name.');o.name=v.name}),'Use this name');
+ if(a==='today')return firstLook();
+ if(a==='moment')return moment();
+ if(a==='moments')return moments();
+ if(a==='part'||a==='track')return editPlace(id,a==='part');
+ if(a==='turn')return addTurn(id);
+ if(a==='meeting')return meeting(id);
+ if(a==='attach')return pairLater(id);
+ if(a==='receipt')return receipt();
+ if(a==='checks')return receiptLog();
  if(a==='settings')return settings();
  if(a==='switch')return openSpace(space==='practice'?'personal':'practice');
  if(a==='undo'&&undo){const prev=undo;if(selected&&!get(prev.people,selected)||tab==='Work'&&scope&&!get(prev.work,scope))reset();return commit(o=>Object.assign(o,prev),'Undone.',false)}
@@ -475,11 +679,14 @@ function act(a,id=''){
  if(a==='complete')return commit(o=>{const w=get(o.work,id);w.done=!w.done});
  if(a==='later')return commit(o=>{get(o.work,id).later=date(1)});
  if(a==='finish')return commit(o=>{const r=get(o.reminders,id);r.done=!r.done});
- if(a==='move'){let r=get(db.reminders,id);return form('Follow-up',input('title','What should I remember?',r.title,'text',true)+input('due','Bring it back on',r.due,'date'),v=>commit(o=>Object.assign(get(o.reminders,id),v)))}
+ if(a==='move'){let r=get(db.reminders,id);return form('Follow-up',select('role','What is this?',roles,r.role||'Remember')+input('title','What should I remember?',r.title,'text',true)+input('due','Bring it back on',r.due,'date'),v=>commit(o=>Object.assign(get(o.reminders,id),v)))}
  if(a==='pause'){reset();return commit(o=>{const p=get(o.people,id);p.paused=!p.paused})}
  if(a==='resume')return commit(o=>{o.rest=''});
+ if(a==='remove'&&linkedMeeting(id))return openDialog('Keep the follow-up?',empty('Removing this note will detach the recording links and proof. The reminder stays. You can undo this change.')+btn('delete','Remove and detach',id,'go'));
  if(a==='remove')return openDialog('Remove this source?',empty('This removes it from the timeline and map. Review any saved questions or next steps that relied on it. Backups stay as they are.')+btn('delete','Remove note',id,'go'));
- if(a==='delete')return commit(o=>{o.notes=o.notes.filter(n=>n.id!==id);o.pins=o.pins.filter(p=>p.id!=='N'+id)});
+ if(a==='delete')return commit(o=>{for(const t of o.reminders)if(t.sources?.includes(id)){
+  delete t.sources;delete t.proof;delete t.confirmed
+ }o.notes=o.notes.filter(n=>n.id!==id);o.pins=o.pins.filter(p=>p.id!=='N'+id)});
  if(a==='export')return backup();
  if(a==='restore'||a==='import')return importFile(a==='restore');
  if(a==='apply'&&staged){reset();return commit(o=>Object.assign(o,staged))}

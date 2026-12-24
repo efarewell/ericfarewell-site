@@ -151,6 +151,8 @@ def check():
     space = "practice"
     sample = dict(format=1, space=space, name="Example", theme="Night", type="Book",
                   people=[], work=[], notes=[], pins=[], rest="",
+                  days=[dict(day="2026-04-15", intent="Take a walk", memory="First heron")],
+                  receipts=[dict(day="2026-04-15", name="Proofs", result="Partial", proof="Read two", gap="Two left")],
                   reminders=[dict(id="r1", title="Return the level", who="", work="", due="", done=False)])
     with TemporaryDirectory(prefix="check-", dir=ROOT) as tmp:
         trial = Path(tmp) / "trial"

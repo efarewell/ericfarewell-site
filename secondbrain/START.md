@@ -33,6 +33,22 @@ If you remember a conversation in your own words, choose Recap. Leave the event 
 
 Edit a project and check Previous steps. The original note stays available. If a follow-up is overdue, closing the last project brings that reminder to the top of Home. Choose Done when you finish it. Undo reverses the last change in this workspace during the current session.
 
+## Five things to try
+
+Start in **Fictional practice**. The preview resets on reload. To keep changes between sessions, follow the local instructions above. Use your own examples only in your private workspace.
+
+1. **Give yourself a quiet morning.** In Settings, pause Home through today. Save a moment. Put one intention on Home and a detail you want to remember in **Settings → Moments I kept**. Bring Home back when you’re ready. Open **What needs me today?** for decisions, promises and things you’re waiting on. Set a follow-up’s role when you know who owns it. A source marked Promise stays evidence until you choose a follow-up.
+2. **Leave your place.** In Work, open Neighborhood print night. Choose **Update place** on Captions. Leave Poster layouts reviewed. Use **Save a place** to add another part to any project. Review and project completion are separate choices. **Edit step** lets you say whose move it is. Work you’re waiting on stays in the review and out of the main next step.
+3. **Check two accounts.** Open Family ride in Work. In History, choose **Check recordings** under a meeting note. Select the second account. Read the endings. In this example the route is still undecided. Close the form. For a second test, add two fictional Meeting notes with the same person and project and a clearly agreed next step. Confirm it once. Opening either note should take you back to one reminder. For a late second copy, open the first reminder’s evidence and verify the match. Different people or projects stay separate.
+4. **Remember the answer.** Find Jo Finch, open the walk invitation and choose **What happened next?** Add a dated update. Try Resolved. The original invitation stays in the story. A later update can reopen it. If you also made a promise, decide separately whether you kept it.
+5. **Check the last good result.** In Work, open **Checks and results**. The print folder has a complete check followed by a partial one. Log a failed attempt and look for the earlier success. You supply these results. The starter never signs in or runs jobs.
+
+You can test the data and actions with Node 18 or newer if it’s already installed. Review the HTML and script first. Run `node morning-check.cjs` from this folder. The check exercises the practice app in memory with fictional inputs. It doesn’t open a browser, access a real workspace or verify layout.
+
+### Bringing an earlier version forward
+
+Keep a private backup and leave the old folder intact. Quit the old launcher. Use a separate copy of the new kit, an empty save folder and the matching workspace. Restore your backup there. Check your name, colors, paused people and next steps. Keep any custom code separate and compare your changes before switching. New practice examples appear in fresh practice workspaces only. Don’t open a new backup with an older app.
+
 ## Local source exercise
 
 In the fictional practice workspace, choose Settings → Files and recovery → Import notes. Save this array as a temporary UTF-8 JSON file. Inspect the preview before adding it.

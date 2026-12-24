@@ -69,3 +69,14 @@ Record each result separately. Count right conversation, exact passage, date, sp
 ## Evidence of completion
 
 Return a checklist with the expected behavior, actual result, fixture or device, version, test command or click path, failure and recovery step. Leave unsupported claims open. A clickable example proves only that example. Keep the first-use screen quiet. Ask what the owner would have forgotten without it.
+
+## Morning regression checks
+
+Review and run `node morning-check.cjs` if Node 18 or newer is already present. These are separate from the local launcher test. Keep actual screen and keyboard checks for the owner. Use made-up data.
+
+- Open an older backup without the new fields. Keep the name and theme. Save one quiet-day intention. Verify the memory is available separately. Switching to an empty workspace must reveal none of it.
+- Track proofs and captions separately. Change caption three to four. Undo. Close the project. Find the independent paper-copy reminder in Work.
+- Compare a short note, two matching accounts, an early ending and two unrelated meetings. Do not confirm an uncertain pair. Confirm one fictional next step and open it through either source. Attach a second copy later. Reject reuse of a source by another reminder.
+- Add a request and resolution to a specific invitation. Keep the original. Search for the update. Pause the person and verify the linked reminder, sources and projects disappear. Resume the person and recover the links.
+- Record a completed read, a partial read, a failure and a future schedule. The last complete result should survive. Log a successful retry. See it replace the earlier success while preserving history.
+- For any later connector, test interrupted pagination, a corrected ending under the same ID and a repeated title with a different time. Leave connector verification pending with no accounts attached.

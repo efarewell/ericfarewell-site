@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-24.1
+
+Try **What needs me today?** on Home. Save a moment on a quiet day. Keep separate places in a project. Compare two meeting notes and confirm one follow-up. Record what happened after a request. Check the last completed result when a later attempt fails.
+
+The practice workspace includes a print night and two accounts of a trail conversation. The new offline test uses fictional data. Older workspaces keep their existing entries. Back up before upgrading and try the new version in a separate folder. See [the walkthrough](START.md#five-things-to-try).
+
 ## 2026-12-23.5
 
 The public page can count copies and downloads once per browser. The first successful save in your personal workspace offers an optional way to count your start. Only you can confirm it on Eric’s website. The launcher and app still work offline.

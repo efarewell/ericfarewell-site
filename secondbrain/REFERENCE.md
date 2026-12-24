@@ -1834,6 +1834,14 @@ Start with a narrow preview. Try an actual phone later. Check large type, tappin
 
 After a month, try a day without opening the app. What did you actually miss?
 
+## Leave something unfinished on purpose
+
+Imagine helping at a neighborhood theater. The four costume sketches are approved. You stopped at lighting cue three of six. Someone mentioned a broken latch. Later they asked you for a screwdriver. The second recording of rehearsal ends before you hear their answer.
+
+> Show me where I left off tomorrow. Let me check whether I offered the tool, handed it over or heard that the latch was fixed. Keep the two recordings. Tell me which part I need to listen to again. If I choose a quiet morning, give me a place to save what I’d love to remember about the day.
+
+Now add a note that someone fixed the latch. Leave the separate reminder to bring the screwdriver home. Verify that the sketches stay reviewed, the third cue is easy to find and the reminder survives. A file that stopped halfway through copying should still say what’s missing.
+
 ## Before you give this to a friend
 
 Start from a clean copy of the exercises. Choose the public filenames individually. Exclude private notes, real examples, addresses, chat transcripts, screenshots, backups, access keys, hidden files and local links. Open the finished package in a clean folder. Count the files, follow the links and run the first example. Verify the actual file you intend to give them. Let your friend decide what to call the system and which parts deserve a place in their life.

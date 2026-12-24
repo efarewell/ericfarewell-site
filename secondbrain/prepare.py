@@ -9,7 +9,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent
 names = ("README.md", "PROMPT.txt", "BUILD.md", "ACCEPTANCE.md", "REFERENCE.md",
-         "START.md", "Second-Brain.html", "start.py", "03-Start.html", "prepare.py", "CHANGES.md")
+         "START.md", "Second-Brain.html", "start.py", "03-Start.html", "prepare.py", "morning-check.cjs", "CHANGES.md")
 manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
 if set(manifest["sha256"]) != set(names):
     raise SystemExit("The kit's file list changed. Check the published version.")
