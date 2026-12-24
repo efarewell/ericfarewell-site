@@ -3,6 +3,7 @@
   "include": [
     "/vibe-video/walkthrough-1da732eeb0.mp4",
     "/api/augustsignature/*",
+    "/api/secondbrain-count",
     "/time-audit",
     "/time-audit/*",
     "/tools-library",
