@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-24.6
+
+Feedback changes the order without removing earlier evidence from later comparisons. The daily review now recognizes more changes of plan, including replies that omit the original noun. Home gives previously displayed suggestions a rest on later days. Try the fictional morning while your assistant finishes reading.
+
 ## 2026-12-24.5
 
 Try a [daily review](DAILY.md) with a changed plan. The assistant can compare approved messages, surface writing about an open project and adjust priorities from your feedback. Continuing file or Google reads, a background schedule and local model drafts are separate options. All start off. A new fictional test covers missed days, account errors, pauses and recovery.

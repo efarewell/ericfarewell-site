@@ -844,11 +844,11 @@ function view(a,id){
 // The history service is reachable only in the local personal workspace.
 let dailyVersion=0,dailyUndo=null;
 const dailyButtons=(s)=>s.enabled?btn('dailyPause','Pause',s.src):btn('dailyResume','Resume',s.src);
-const dailyLabel={project:'From my own writing',memory:'From the archive · Historical only',change:'A possible change',promise:'Something I may have promised',question:'A question worth checking',pattern:'A subject that came up again'};
+const dailyLabel={reply:'A later reply · Check the plan',project:'From my own writing',memory:'From the archive · Historical only',change:'A possible change',promise:'Something I may have promised',question:'A question worth checking',pattern:'A subject that came up again'};
 function dailyMarkup(r){
  const source=x=>block('<small>'+h([x.src,x.stamp,x.role==='me'?'My words':'Direct reply'].join(' · '))+'</small><blockquote>'+h(x.excerpt.slice(0,280))+(x.excerpt.length>280?'…':'')+'</blockquote>'+btn('dailyRead','Open original',x.id,'link'));
  const entries=r.items.map(x=>group(band(dailyLabel[x.kind],x.project?project(x.project).title:label(person(x.who)))+
-  (x.prior?empty('A shared word to check · '+x.tag)+source(x.prior):'')+source(x.now)+
+  (x.prior?empty(x.tag?'A shared word to check · '+x.tag:'An earlier promise in this conversation. Check whether the reply changes it.')+source(x.prior):'')+source(x.now)+
   (x.claims||[]).map(c=>block('<small>Local draft · Check the interpretation</small>'+empty(c.text)+'<blockquote>'+h(c.quote)+'</blockquote>'+btn('dailyRead','Check quote',c.id,'link'))).join('')+
   row((x.project?btn('project','Resume project',x.project):btn('person','See history',x.who))+btn('dailyUseful','Helpful',x.now.id)+btn('dailyLess','Less like this',x.now.id)+btn('dailyDismiss','Dismiss',x.now.id,'quiet')))).join('');
  const attention=r.status.filter(s=>s.enabled&&s.state!=='Checked');
@@ -861,7 +861,7 @@ async function refreshDaily(){
  if(!canReadHistory()||!['Home','Map'].includes(tab)||tab==='Map'&&!selected||tab==='Home'&&db.rest>=date())return;
  const slot=$('#dailySlot');if(!slot)return;
  try{
-  const result=await libraryCall({op:'daily_status',who:selected});
+  const result=await libraryCall({op:'daily_status',who:selected,display:!document.hidden});
   if(version===dailyVersion&&slot===$('#dailySlot'))slot.innerHTML=dailyMarkup(result)
  }catch(e){if(version===dailyVersion)slot.innerHTML=empty('Daily review unavailable. Check the local launcher and daily.py.')}
 }
@@ -879,7 +879,7 @@ async function dailyAction(a,id){
   }
   if(a==='dailyOpen'){
    openDialog('Daily learning',empty('Checking your local sources…'));
-   const info=await libraryCall({op:'info'}),result=await libraryCall({op:'daily_status'});
+   const info=await libraryCall({op:'info'}),result=await libraryCall({op:'daily_status',display:false});
    if(!valid()||!dlg.open)return;
    const rows=info.sources.map(x=>{
     const s=result.status.find(y=>y.src===x.name);

@@ -93,6 +93,22 @@ def run(folder):
     with d.single(folder) as locked:
         assert locked and check()=='busy'
     print('Off by default, day rollover, deduplication, years, namesakes, pause, feedback, undo, stop and lock passed.')
+    h.ingest(db,'Pier','fiction',[record('p3','2026-05-10','I will bring a projector.','me')])
+    h.service(db,dict(op='link',who='a',src='Pier',party=addr),p['people'])
+    d.subscribe(db,folder,'Pier')
+    d.cycle(folder,d.today(),d.today())
+    previous=items()[0]['now']['id']
+    call('vote',id=previous,choice='useful')
+    h.ingest(db,'Pier','fiction',[record('p4','2026-05-11','No need to pack it. Can you bring a screen?')])
+    with patch.object(d,'today',return_value=dt.date(2026,5,11)):
+        d.cycle(folder,d.today(),d.today())
+        follow=items()[0]
+        assert follow['prior']['id']==previous and follow['kind']=='change'
+    with patch.object(d,'today',return_value=dt.date(2026,5,12)):
+        d.cycle(folder,d.today(),d.today())
+        assert not items() and call('status',who='a')['items']
+    call('stop',src='Pier')
+    print('Helpful preserves earlier evidence. Changed plan paired. Unchanged next morning stayed quiet.')
     if os.name=='posix':
         file=folder.parent/'selected.jsonl'
         grant='only-for-this-test'

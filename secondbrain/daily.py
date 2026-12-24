@@ -29,6 +29,10 @@ def tables(db):
       src TEXT PRIMARY KEY, lane TEXT, enabled INTEGER, machine TEXT, generation TEXT,
       through TEXT DEFAULT '', success TEXT DEFAULT '', tried TEXT DEFAULT '', state TEXT DEFAULT 'Waiting',
       added INTEGER DEFAULT 0, detail TEXT DEFAULT '',model TEXT DEFAULT '',outcome TEXT DEFAULT '');
+    CREATE TABLE IF NOT EXISTS seen_home(item INTEGER PRIMARY KEY,person TEXT,day TEXT);
+    CREATE TRIGGER IF NOT EXISTS clear_seen AFTER DELETE ON items BEGIN
+      DELETE FROM seen_home WHERE item=old.id;
+    END;
     CREATE TABLE IF NOT EXISTS readings(item INTEGER PRIMARY KEY,generation TEXT,person TEXT,older INTEGER,claims TEXT);
     CREATE INDEX IF NOT EXISTS linked_person ON links(person,src,party);
     CREATE TRIGGER IF NOT EXISTS clear_permission AFTER DELETE ON subscriptions BEGIN
@@ -65,6 +69,7 @@ def subscribe(db,folder,src,lane='library',start='',generation=None):
     if not db.execute('SELECT 1 FROM sources WHERE name=?',(src,)).fetchone():
         raise ValueError('Test a manual import and review the source first.')
     with db:
+        db.execute('DELETE FROM subscriptions WHERE src=? AND machine<>?',(src,install_id(folder)))
         db.execute('INSERT INTO subscriptions(src,lane,enabled,machine,generation,through) VALUES (?,?,1,?,?,?)',
                    (src,lane,install_id(folder),generation or secrets.token_hex(16),start))
 
@@ -92,7 +97,7 @@ def category(r):
     sample=re.split(r'(?m)^(?:>|On .{1,220}wrote:|From:|-----Original Message)',r['words'])[0][:1000].strip().lower()
     if not sample:
         return ''
-    if re.search(r"\b(instead|change of plan|already|finished|resolved|cancelled|canceled|no longer|completed|called off|finally|never mind)\b",sample):
+    if re.search(r"\b(instead|change of plans?|no need|never mind|skip that|all sorted|sorted here|not needed|don['’]t (?:need|bring|pack)|already|finished|resolved|cancelled|canceled|no longer|completed|called off|finally|never mind)\b",sample):
         return 'change'
     if r['role']=='me' and re.search(r"\bi(?:’ll|'ll| will| promised| agreed| owe)\b",sample):
         return 'promise'
@@ -156,7 +161,7 @@ def learn(db,folder,data,day):
     linked={x[0] for x in db.execute('SELECT DISTINCT person FROM links')}
     for who in sorted(users.keys() & linked):
         # Bounded even for decades of history. Cross-account evidence needs an explicit link.
-        rows=list(db.execute('SELECT i.id,i.stamp,i.role,substr(i.words,1,1100) words'+JOIN+
+        rows=list(db.execute('SELECT i.id,i.stamp,i.role,i.topic,i.src,i.party,substr(i.words,1,1100) words'+JOIN+
             ' AND l.person=? ORDER BY i.stamp DESC,i.id DESC LIMIT 160',(uid,end,who)))
         if not rows:
             continue
@@ -175,10 +180,22 @@ def learn(db,folder,data,day):
             continue
         seen=set()
         indexed=[tokens(r) for r in rows]
+        def same_thread(a,b):
+            return (a['src']==b['src'] and a['party']==b['party'] and a['topic']==b['topic'] and
+                0<=(dt.date.fromisoformat(a['stamp'])-dt.date.fromisoformat(b['stamp'])).days<=14)
+        def follows(a,b):
+            if a['role']!='direct' or category(b)!='promise' or not same_thread(a,b):
+                return False
+            # Proximity alone can't explain a change of subject.
+            cue=re.search(r"\b(instead|no need|don't bring|don’t bring|don’t pack|don't pack|no longer need|never mind|sorted here|skip that|we have one|we found one|could you bring|can you bring)\b",a['words'][:400].casefold())
+            return bool(cue or (tokens(a)&tokens(b) and category(a) in ('question','change')))
         for i,row in enumerate(rows[:24]):
             if row['stamp']<recent:
                 break
             kind=category(row)
+            reply=next((old for old in rows[i+1:i+7] if follows(row,old)),None)
+            if reply and kind!='change':
+                kind='reply'
             if not kind or kind in seen:
                 continue
             seen.add(kind)
@@ -188,19 +205,24 @@ def learn(db,folder,data,day):
             tag=''
             for j in range(i+1,len(rows)):
                 common=indexed[i]&indexed[j]
-                if common and rows[j]['stamp']!=row['stamp'] and rows[j]['id'] not in hidden:
+                if common and rows[j]['stamp']!=row['stamp']:
                     tag=sorted(common,key=lambda x:(-len(x),x))[0]
                     prior=rows[j]['id']
                     break
+            if reply:
+                # Feedback controls which item leads, never which evidence still exists.
+                prior=reply['id']
+                overlap=indexed[i]&tokens(reply)
+                tag=sorted(overlap,key=lambda x:(-len(x),x))[0] if overlap else ''
             if kind=='pattern' and not prior:
                 continue
             if kind in ('question','promise') and any(
-                category(newer)=='change' or (kind=='question' and newer['role']=='me') for newer in rows[:i]):
+                (same_thread(newer,row) and ((kind=='question' and (newer['role']=='me' or category(newer)=='change')) or follows(newer,row) or (category(newer)=='change' and tokens(newer)&tokens(row)))) for newer in rows[:i]):
                 continue
             age=(day-dt.date.fromisoformat(row['stamp'])).days
             if age>14 and kind!='pattern':
                 continue
-            weight={'change':30,'promise':27,'question':24,'pattern':19}[kind]
+            weight={'reply':28,'change':30,'promise':27,'question':24,'pattern':19}[kind]
             weight+=max(-12,min(12,votes[kind]*4))-age+(4 if prior else 0)
             candidates.append((row['id'],who,prior,kind,weight,tag))
     with db:
@@ -222,6 +244,8 @@ def cards(db,folder,data,day,who=''):
     for r in db.execute('SELECT * FROM ideas WHERE item NOT IN (SELECT item FROM response) ORDER BY weight DESC,item DESC'):
         p=r['who']
         if (p not in users and p not in projects) or (who and p!=who) or (not who and p in seen):
+            continue
+        if not who and db.execute('SELECT 1 FROM seen_home WHERE item=? AND person=? AND day<?',(r['item'],p,day.isoformat())).fetchone():
             continue
         if p in projects:
             row=db.execute('SELECT i.*'+AUTHOR+' AND i.id=?',params+(r['item'],)).fetchone()
@@ -292,7 +316,12 @@ def api(folder,v,data):
         if mode in ('daily_on','daily_resume','daily_vote','daily_pause','daily_stop'):
             learn(db,folder,data,today())
         status=[dict(x) for x in db.execute('SELECT src,lane,enabled,success,tried,state,added,detail,through,model,outcome FROM subscriptions WHERE machine=? ORDER BY src',(ident,))]
-        return dict(status=status,items=cards(db,folder,data,today(),v.get('who','')),name=h.prefs(db).get('name','My assistant'),built=h.prefs(db).get('daily_build',''))
+        visible=cards(db,folder,data,today(),v.get('who',''))
+        if mode=='daily_status' and visible and not v.get('who') and v.get('display',True):
+            with db:
+                db.executemany('INSERT OR REPLACE INTO seen_home VALUES(?,?,?)',
+                   [(x['now']['id'],x['who'] or 'project:'+x['project'],today().isoformat()) for x in visible])
+        return dict(status=status,items=visible,name=h.prefs(db).get('name','My assistant'),built=h.prefs(db).get('daily_build',''))
 
 
 def permit(folder,src):
@@ -543,7 +572,7 @@ def connect(a,folder):
         raise ValueError()
     with contextlib.closing(open_db(folder)) as db:
         found=db.execute('SELECT origin FROM sources WHERE name=?',(src,)).fetchone()
-        if not found or db.execute('SELECT 1 FROM subscriptions WHERE src=?',(src,)).fetchone():
+        if not found or db.execute('SELECT 1 FROM subscriptions WHERE src=? AND machine=?',(src,install_id(folder))).fetchone():
             raise ValueError('Import first. Stop any previous subscription before replacing it.')
         if a.kind!='library' and found[0]!=a.kind+':'+h.key(a.owner.casefold()):
             raise ValueError('Check the original source type and owner.')
