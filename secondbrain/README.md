@@ -6,7 +6,7 @@ I call mine Paper Plane. You get to name yours. Your AI will ask you what you’
 
 1. [Explore the map](https://ericfarewell.com/secondbrain/Second-Brain.html#map). Find Jo Finch and see what you might ask her on your next walk. The demo resets on reload.
 2. [Copy the prompt](https://ericfarewell.com/secondbrain#build) into a new chat. A coding assistant with internet access can get this whole folder itself.
-3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/secondbrain-full.txt?v=20261224-3) or the [ZIP](https://ericfarewell.com/secondbrain.zip?v=20261224-3). Keep your personal material out of this public folder.
+3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/secondbrain-full.txt?v=20261224-4) or the [ZIP](https://ericfarewell.com/secondbrain.zip?v=20261224-4). Keep your personal material out of this public folder.
 
 ## Try one morning
 

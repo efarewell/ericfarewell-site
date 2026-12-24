@@ -55,6 +55,15 @@ function paths(){
   assert.doesNotMatch(ctx.directory(),/Wall 917/);
   assert.equal(ctx.personGraph(pid).nodes.length,0);
   assert.equal(run("network().nodes.some(n=>n.id==='P'+testID)"),false);
+  run("db=fresh('practice');db.people=Array.from({length:450},(_,i)=>({id:'row'+i,name:'Fiction '+i,topics:'Area '+i%26+', Area '+(i+1)%26,context:'sample',question:'',paused:i===0})); view('Map')");
+  assert.match(screen(),/data-grouped/);assert.equal(run("atlasData().items.length"),449);
+  assert.doesNotMatch(screen(),/Fiction 0 ·/);
+  const overview=screen();click('atlasNext');assert.notEqual(screen(),overview);
+  click('node','TArea 1');assert.match(screen(),/Fiction 1 ·/);
+  click('list');assert.match(screen(),/Fiction 27 ·/);
+  click('node','Prow1');assert.equal(run('selected'),'row1');
+  assert.match(screen(),/translate\(420 315\)/);
+  console.log('Passed grouped map, paging and list for 450 profiles across 26 worlds.');
   console.log('Passed person focus, search, note filters, saved places, page changes and pause.')
  }finally{ctx.snapshot=saved;run("db=snapshot;view('Home')")}
 }

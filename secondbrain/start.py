@@ -202,6 +202,53 @@ def check():
     print("No browser opened. The interface and its export and restore buttons still need a manual check.")
 
 
+def guided_example(folder):
+    """One disposable, fully linked fictional example for a local walkthrough."""
+    module = library()
+    db = module.database(folder)
+    try:
+        people = [dict(id='sky',name='Sky Reed',context='Airplane builder',topics='Flying, Friends',
+                       question='How did the first flight feel?',paused=False)]
+        for src,party,rows in [
+            ('Letters','sky@example.org',[('2019-03-01','direct','Someday I want to build my own airplane.'),
+             ('2021-08-01','me','I will bring the spruce.')]),
+            ('Workshop','sky-workshop',[('2025-08-02','direct','We have the spruce. Can you bring clamps instead?'),
+             ('2025-08-03','me','I will bring the clamps on Saturday.'),
+             ('2026-04-12','direct','The first flight went beautifully.')])
+        ]:
+            module.ingest(db,src,'fiction',[module.record(d,d,party,role,'Wing',text) for d,role,text in rows])
+            module.service(db,dict(op='link',src=src,party=party,who='sky'),people)
+        module.service(db,dict(op='setup',name='My assistant',style='Show me the earlier plan and what changed.',model='',terms='clamps tools'),people)
+        source = module.service(db,dict(op='search',who='sky',text='first flight'),people)['hits'][0]
+        note = dict(id='arc-'+source['ref'],day=source['stamp'],who='sky',via='Message',work='wing',kind='Memory',
+                    words='Workshop · '+source['ref']+'\n'+source['excerpt'])
+        project = dict(id='wing',title='First flight',next='Ask Sky about the first flight',place='Flight log',topics='Flying',
+                       who=['sky'],due='',later='',done=False,mode='My next step')
+        data = dict(format=1,space='personal',name='Fictional workshop',theme='Night',type='Book',people=people,
+                    work=[project],notes=[note],pins=[],rest='',reminders=[],days=[],receipts=[])
+        con = open_store(folder)
+        try:
+            with con:
+                con.execute("INSERT INTO workspace VALUES('personal',1,?)",(json.dumps(data),))
+        finally:
+            con.close()
+    finally:
+        db.close()
+
+def demonstrate():
+    with TemporaryDirectory(prefix='fictional-workshop-') as tmp:
+        folder = Path(tmp)
+        guided_example(folder)
+        with local_server(folder) as server:
+            server.page=server.page.replace(b'data-store="local"', b'data-store="local" data-example="yes"',1)
+            print('Fictional example only. Changes are temporary. Do not add personal material.')
+            print('Paste this address into an existing tab. Choose Library, then Sky Reed. Press Control+C here to finish.')
+            print('http://'+server.address+server.key+'#personal',flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--folder", type=Path, help="Private, unsynced save directory")
@@ -209,7 +256,13 @@ def main():
     args.add_argument("--check", action="store_true", help="Test with temporary fictional data and exit.")
     args.add_argument("--personal", action="store_true", help="Open the personal workspace first")
     args.add_argument("--local-model", action="store_true", help="Allow reviewed excerpts to go to a local-only Ollama service")
+    args.add_argument("--example",action="store_true",help="A temporary linked library with fictional records")
     opts = args.parse_args()
+    if opts.example:
+        if opts.check or opts.folder or opts.personal or opts.local_model:
+            args.error("Run --example separately, without a personal folder or model.")
+        demonstrate()
+        return
     if opts.check:
         if opts.folder or opts.personal or opts.local_model:
             args.error("--check runs only in a temporary folder. Omit --folder and --personal.")

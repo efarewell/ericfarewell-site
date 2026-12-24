@@ -8,6 +8,10 @@ There’s a little thing I’d love for you to try. Find Jo Finch on the map. Yo
 
 **Keep your changes.** Ask your coding assistant to handle the steps below with you. Keep using made-up examples until you’ve agreed on a private location, tested recovery and decided what belongs here.
 
+## Try a connected example
+
+Run **python3 -I start.py --example** from the reviewed folder. Open the address yourself. Choose **Library → Sky Reed**. Try “What did I agree to bring?” Compare both promises. Use the year view with no query for the rest of the conversation. Changes in this example are temporary.
+
 ## Find your way back
 
 Type part of a saved project step in search. Open the person from the results or from the map. Pick a source to see where the story came from. With **Ask my notes**, pick a question and narrow it by date or source if you like. A reminder can exist without a dated source. Clear those filters to include it. **All worlds** returns to the big picture.
@@ -78,3 +82,8 @@ The app is for small, private trials. Workspace JSON is limited to 3.4 MB and ea
 The local personal workspace includes an optional Library. Follow [CONNECTIONS.md](CONNECTIONS.md) for reviewed imports, Google consent, local interpretation and full-folder recovery. Keep conversation archives out of the small workspace JSON. The preview has no account access. No background sync or scheduled reminders are installed.
 
 In the customized copy, also run **node morning-check.cjs --adapted** with at least one fictional person who has a direct note. This checks the common paths without assuming a particular name, theme or starting view. It skips the full morning scenario. Port that scenario and its checks to your owner's example before calling it tested.
+
+
+## When the map gets busy
+
+With more than 32 people and projects combined or more than 12 worlds, the overview groups them. Each world counts its members once. Someone can belong to several worlds. A line means at least one person or project belongs to both worlds on this page. Choose **Next worlds** for additional pages. Choose a world to see everyone in it, or use **All worlds → List** for the full directory. The overview groups approved map entries only. The private archive remains behind the person's **Explore past conversations** button. Pins stay in the detailed layout.

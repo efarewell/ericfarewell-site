@@ -10,7 +10,11 @@ Build the connection with the owner, one source at a time. First learn what they
 
 Use a private local folder outside source control, synced folders and shared drives. Review history.py, history-check.py and start.py. Keep these beside Second-Brain.html. Python 3.9+ with SQLite FTS5 is required for history. With Python 3.9 or 3.10, use a supported environment for optional packages if needed. On Windows substitute py -3 for python3. Use a fresh working directory for this exercise. Never put a private path, token, sign-in link, OAuth file, source text or backup into a shared prompt or repo.
 
-### Try it in five minutes
+### A first try with one command
+
+In a reviewed working copy run **python3 -I start.py --example**. The owner opens the address manually. On Home, open Library and choose Sky Reed. Two fictional sources are already linked. Ask “What did I agree to bring?” Compare the earlier offer of spruce and the later promise of clamps. Clear the words and choose Across the years to read both sides of the change. The example lives in a temporary folder and is discarded on normal shutdown. Keep real data out. Use Control+C to quit.
+
+### Build a second example from files
 
 1. Run `python3 -I history-check.py`. Optional `--large` creates 427,060 synthetic records in a temporary folder. Allow room for the index. The check exercises replay, date filters, sender separation, citations, account fixtures, rollback and the local server. It never signs in. If loopback is blocked, report that. Leave the owner's browser, passwords and Keychain alone.
 2. In a new empty test folder create demo.jsonl with the following three lines. Save as UTF-8.
@@ -47,7 +51,7 @@ python3 -I history.py mbox --name Inbox --file saved.mbox --owner me@example.org
 python3 -I history.py jsonl --name Meetings --file notes.jsonl --folder ./private-data
 ```
 
-ChatGPT reads visible text on the active branch of a mapping export. Claude reads human and assistant text in chat_messages. Messenger reads a single thread file, with a thread identifier on direct matches. Repeat for each approved part using the same label and owner. Verify direct threads yourself. Display names and addresses can be shared. Unsupported attachments, hidden branches and missing text aren't knowledge. Use one source label per account and format. JSON documents are loaded one at a time in memory. Use JSONL or MBOX for streaming large archives. Keep originals offline. If an export format differs, test an adapter on a small fictional example first.
+ChatGPT reads visible text on the active branch of a mapping export. Claude reads human and assistant text in chat_messages. Messenger reads a single thread file, with a thread identifier on direct matches. Repeat for each approved part using the same label and owner. Explicit group flags override participant count. Verify direct threads yourself. If you previously read Messenger with 2026-12-24.3, repeat each file with its original source label and owner so records with group flags lose direct attribution. Review any saved copies independently. Display names and addresses can be shared. Unsupported attachments, hidden branches and missing text aren't knowledge. Use one source label per account and format. JSON documents are loaded one at a time in memory. Use JSONL or MBOX for streaming large archives. Keep originals offline. If an export format differs, test an adapter on a small fictional example first.
 
 ### Read Gmail or Google Calendar
 
@@ -74,7 +78,7 @@ python3 -m venv .reader
 
 ## What the assistant can learn
 
-A local full-text index finds terms in original text and thread titles. Search a few words, then use dates, speakers, identities and sources to check the surrounding story. All entered terms must match. Across the years picks the last dated match per year, alternating recent and early years. Year counts refer to matching records. Repeated words describe just the current page. Possible promises looks for a few English phrases. Check quoted text, speaker, later changes and completion before adding a reminder. A record count never measures comprehension.
+A local full-text index finds terms in original text and thread titles. Search a few words, then use dates, speakers, identities and sources to check the surrounding story. Plain terms must all match. Short English questions such as “What did I agree to bring?” can narrow the search to possible promises and show the words used. Review that filter. This is a limited language shortcut. In Assistant settings you can teach your own vocabulary. For example, enter “fasteners screws bolts” as a group. Searching any one now checks all three. Separate groups with a semicolon. These are your own search preferences. They never change the underlying text. Across the years picks the first and last dated matches per year, alternating recent and early years. Year counts refer to matching records. Repeated words describe just the current page. Possible promises looks for a few English phrases. Check quoted text, speaker, later changes and completion before adding a reminder. A record count never measures comprehension.
 
 Let the owner decide what to keep. Each saved copy carries a source label and reference. Add the right project and kind. Update the person’s question, worlds and next steps with permission. Use **What happened next?** for changes. A correction takes priority over an older theory. Link another account's identity to the same person only after checking the actual passages. Keep unrelated namesakes separate. Don't turn suggested topics, invitations or model claims into obligations.
 

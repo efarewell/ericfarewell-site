@@ -153,7 +153,7 @@ function hideInvite(){
  $('#count-link').removeAttribute('href');
 }
 $('#hide-invite').onclick=hideInvite;
-function reset(){libraryState={};searchSpec={};searchPage=null;lookupRound++;pathPage=0;hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
+function reset(){atlasPage=0;libraryState={};searchSpec={};searchPage=null;lookupRound++;pathPage=0;hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
 async function openSpace(next){
  if(busy)return;busy=true;const old=space;space=next;
  try{
@@ -173,7 +173,7 @@ async function commit(change,message='Saved.',keep=true){
   db=copy;undo=keep?previous:null;dlg.close();staged=null;
   if(selected&&!active(selected))selected='';
   safe(local?message:'Preview only. Changes last until you reload.');render();
-  if(local && space==='personal' && rev===1){
+  if(local && !document.documentElement.dataset.example && space==='personal' && rev===1){
    $('#count-link').href='https://ericfarewell.com/secondbrain#first-save';
    $('#count-invite').hidden=false;
   }
@@ -653,7 +653,71 @@ function mapLabels(nodes){
  return labels
 }
 
+// At scale, count each approved person or project once in each of its worlds.
+// Edges count shared members. A message count never sets a relationship's weight.
+function atlasData(){
+ const pp=people(),ww=jobs(),groups=new Map(),items=[];
+ const collect=(entry,kind)=>{
+  const tags=split(entry.topics).map(w=>'T'+w);
+  const item={entry,kind,tags,id:kind+entry.id};
+  items.push(item);
+  for(const id of tags.length?tags:['U']){
+   if(!groups.has(id))groups.set(id,{id,title:id==='U'?'No world yet':id.slice(1),members:[]});
+   groups.get(id).members.push(item)
+  }
+ };
+ pp.forEach(x=>collect(x,'P'));ww.forEach(x=>collect(x,'W'));
+ const groupsByName=[...groups.values()].sort((a,b)=>a.title.localeCompare(b.title));
+ return {groupsByName,items,groups}
+}
+let atlasPage=0;
+function atlas({groupsByName:all,items,groups}){
+ const activeGroup=groups.get(scope),size=20,pages=Math.ceil(all.length/size);
+ if(activeGroup)atlasPage=Math.floor(all.indexOf(activeGroup)/size);
+ const start=(atlasPage%pages)*size;
+ const shown=all.slice(start,start+size);
+ const cols=Math.min(shown.length,Math.ceil(Math.sqrt(shown.length*1.22))),rows=Math.ceil(shown.length/cols);
+ const palette=colors(),points=new Map(),links=[],marks=[],heads=[];
+ const tag=(id,n,label,svg)=>'<g role="button" tabindex="0" data-a="node" data-id="'+h(id)+'" aria-label="'+h(label)+'" transform="translate('+n.x+' '+n.y+')"><title>'+h(label)+'</title>'+svg+'</g>';
+ const personOrJob=m=>m.kind==='P'?label(m.entry):m.entry.title;
+ const biggest=Math.max(...shown.map(n=>n.members.length));
+ shown.forEach((n,i)=>{
+  const row=Math.floor(i/cols),len=Math.min(cols,shown.length-row*cols);
+  const x=(i%cols+.5)*840/len+Math.sin(i*3.7)*9,y=(row+.5)*616/rows-8+Math.cos(2*i)*7;
+  points.set(n.id,{x,y,color:palette[(i+start)%palette.length]})
+ });
+ for(const n of shown){
+  const a=points.get(n.id),amount=n.members.length;
+  const r=12+11*Math.sqrt(amount/biggest),neighbors=new Map();
+  for(const m of n.members)for(const other of m.tags)if(other>n.id&&points.has(other))neighbors.set(other,(neighbors.get(other)||0)+1);
+  for(const [other,count] of neighbors){
+   const b=points.get(other),highlight=other===scope||n.id===scope;
+   links.push('<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+(highlight?'var(--accent)':a.color)+'" stroke-width="'+Math.min(5,1+Math.log2(count))+'" opacity="'+(activeGroup?(highlight?.8:.06):.29)+'"><title>'+h(n.title+' · '+groups.get(other).title+' · '+count+' shared')+'</title></line>')
+  }
+  const cap=Math.min(12,amount);
+  n.members.slice(0,cap).forEach((m,j)=>{
+   const theta=.68+(j+.5)*4.92/cap+Math.PI/2,rad=r+19+9*(j%2);
+   const p={x:a.x+rad*Math.cos(theta),y:a.y+rad*Math.sin(theta)};
+   links.push('<line x1="'+a.x+'" y1="'+a.y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="'+a.color+'" opacity=".34"/>');
+   marks.push(tag(m.id,p,personOrJob(m),'<circle r="8" class="ring" stroke="var(--line)" fill="transparent"/><g fill="'+a.color+'">'+(m.kind==='P'?'<circle r="4.5"/>':'<rect x="-4.5" y="-4.5" width="9" height="9" transform="rotate(45)"/>')+'</g>'))
+  });
+  const title=n.title.length>16?n.title.slice(0,14)+'…':n.title;
+  heads.push(tag(n.id,a,n.title+' · '+amount,'<circle pointer-events="none" r="55" fill="'+a.color+'" opacity=".06"/><circle pointer-events="none" r="39" fill="'+a.color+'" opacity=".10"/><circle class="ring" r="'+(r+5)+'" stroke="'+a.color+'" stroke-width="'+(n.id===scope?4:1.5)+'" fill="none"/><circle r="'+r+'" fill="'+a.color+'"/><text text-anchor="middle" y="5" style="stroke:none;fill:var(--surface);font-size:13px">'+amount+'</text><text text-anchor="middle" y="48" style="font-size:15px">'+h(title)+'</text>'))
+ }
+ const index=all.map(g=>btn('node',g.title+' · '+g.members.length,g.id,'link')).join('');
+ const members=activeGroup?activeGroup.members:items;
+ const directory=list||scope==='U'?members.map(m=>block(btn('node',personOrJob(m),m.id,'link'))).join(''):'';
+ const controls=row(btn('overview','All worlds')+(pages>1?btn('atlasNext','Next worlds · '+(atlasPage%pages+1)+' of '+pages):'')+btn('list',list?'Map':'List')+(list?'':btn('minus','−')+btn('plus','+')+btn('fit','Fit')+btn('expand',wide?'Show details':'Full map')));
+ const graphic='<svg id="canvas" data-grouped="yes" aria-label="Shared people and projects" viewBox="0 0 840 630">'+links.join('')+heads.join('')+marks.join('')+'</svg>';
+ const side=activeGroup?(scope==='U'?group(band('Unassigned','No world yet')+directory):worldPane(activeGroup.title)):group(band('Your worlds','Follow a connection')+row(index));
+ return '<div class="split'+(wide&&!list?' wide':'')+'"><div class="stack"><div class="map"><div class="bar">'+controls+'</div>'+(list?group(row(index)+directory):graphic)+'</div>'+empty('Each number counts distinct people and projects in that world. Lines connect worlds that share them. Up to 12 examples appear around each circle. Choose a world for the full list.')+'</div><div id="story" class="stack">'+side+'</div></div>'
+}
+
 function mapPage(){
+ if(!selected){
+  const data=atlasData();
+  if(data.groups.size>12||data.items.length>32)return atlas(data)
+ }
  const {nodes,edges,worlds,pages}=selected?personGraph(selected):network();
  const focus=selected?'P'+selected:scope;
  const related=new Set(edges.flatMap(([a,b])=>a===focus?[b]:b===focus?[a]:[]));related.add(focus);
@@ -703,7 +767,7 @@ function dragMap(){
  if(!moved&&Math.hypot(dx,dy)<6)return;
  moved=true;
  const matrix=svg.getScreenCTM();
- if(!g||selected){cx=x-dx/matrix.a;cy=y-dy/matrix.d;fitSVG();return}
+ if(!g||selected||svg.dataset?.grouped){cx=x-dx/matrix.a;cy=y-dy/matrix.d;fitSVG();return}
  const a=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix.inverse());
  pos={id:g.dataset.id,x:Math.max(46,Math.min(794,a.x)),y:Math.max(36,Math.min(575,a.y))};
  g.setAttribute('transform','translate('+pos.x+' '+pos.y+')')
@@ -717,7 +781,7 @@ function dragMap(){
 function render(){
  document.title=db.name;$('#name').textContent=db.name;document.body.dataset.theme=db.theme;
  document.body.style.setProperty('--face',db.type==='Modern'?'system-ui,sans-serif':'Georgia,serif');
- $('#mode').textContent=(space==='practice'?'Fictional practice':'My workspace')+' · '+(local?'Local save':'Preview only · Reload resets changes');
+ $('#mode').textContent=document.documentElement.dataset.example?'Fictional example · Discarded on quit':(space==='practice'?'Fictional practice':'My workspace')+' · '+(local?'Local save':'Preview only · Reload resets changes');
  $('#swap').textContent=space==='practice'?'Open my workspace':'Back to practice';$('#undo').disabled=!undo;$('#rename').hidden=db.name!=='My second brain';
  $('nav').innerHTML=tabs.map(t=>'<button data-a="'+t+'" aria-pressed="'+(tab===t)+'">'+t+'</button>').join('');
  root.innerHTML=tab==='Home'?home():tab==='Map'?mapPage():tab==='People'?directory():workPage();
@@ -804,7 +868,7 @@ function libraryAction(action,id){
   const area=$('#historyResults');
   const max=Math.max(1,...r.series.map(b=>b.n));
   area.innerHTML='<h3>'+h(r.total)+' matches</h3>'+row(r.series.map(b=>'<button data-a="libYear" data-id="'+h(b.year)+'" '+(!b.year?'disabled':'')+'><span style="display:block;background:var(--cool);height:4px;width:'+Math.ceil(100*b.n/max)+'%"></span>'+h(b.year||'Undated')+' · '+b.n+'</button>').join(''))+
-   (r.span?empty('One last matching record per dated year, alternating newest and oldest. Unknown dates stay in All matches.'):'')+
+   (r.filter?empty('Looking for · '+r.filter):'')+(r.span?empty('First and last match per dated year, alternating recent and early years. Unknown dates stay in All matches.'):'')+
    (searchSpec.view==='promises'?empty('English wording to review. Check the speaker, quoted replies and later messages before making a reminder.'):'')+
    (r.themes.length?empty('Repeated words on this page')+row(r.themes.map(w=>btn('libTheme',w,w)).join('')):'')+
    (r.claims?group(band('Check the quotes','Draft interpretation')+(r.claims.map(c=>block(empty(c.text)+'<blockquote>'+h(c.quote)+'</blockquote>'+btn('libRead','Source '+c.id,c.id))).join('')||empty('No answer with a matching quote.'))):'')+
@@ -819,9 +883,9 @@ function libraryAction(action,id){
   searchSpec=spec;
   const {src='',who='',role='',text='',since='',until='',view=''}=spec;
   const options=sourceChoices();
-  form(state.prefs.name||'My library',back()+empty('Choose a source or a linked person. A person can span several accounts. Search by a few words, or leave them blank to see the years.')+
+  form(state.prefs.name||'My library',back()+empty('Choose a source or a linked person. A person can span several accounts. Try “What did I agree to bring?” or leave the words blank to see the years.')+
    select('src','Source',[['','All linked sources for one person'],...options],src)+personChoice(who)+
-   input('text','Words in the conversation',text)+select('view','Show me',[['','All matches'],['years','Across the years'],['promises','Possible promises I wrote']],view)+select('role','Whose words?',[['','Any speaker'],['me','My words'],['direct','Direct replies'],['group','Groups and uncertain senders'],['calendar','Calendar context'],['assistant','AI replies'],['context','Other context']],role)+
+   input('text','Words or a question, like What did I promise?',text)+select('view','Show me',[['','All matches'],['years','Across the years'],['promises','Possible promises I wrote']],view)+select('role','Whose words?',[['','Any speaker'],['me','My words'],['direct','Direct replies'],['group','Groups and uncertain senders'],['calendar','Calendar context'],['assistant','AI replies'],['context','Other context']],role)+
    row(input('since','From',since,'date')+input('until','Through',until,'date'))+
    '<section id="historyResults" aria-live="polite"></section>',v=>{
     if(!v.src&&!v.who)throw Error('Choose a person or source.');
@@ -830,7 +894,7 @@ function libraryAction(action,id){
   if(load)libraryAction('libFind','')
  }
  if(action==='library'){
-  if(!canReadHistory())return openDialog('Your private library',empty('Start the downloaded kit with start.py and open your own workspace. Practice and the online preview can’t read your library.')+empty('The setup guide is in CONNECTIONS.md. Start with its fictional example.'));
+  if(!canReadHistory())return openDialog('Your private library',empty('Try the downloaded kit with python3 -I start.py --example or start it normally and open your own workspace. Practice and the online preview can’t read your library.')+empty('The setup guide is in CONNECTIONS.md. Start with its fictional example.'));
   openDialog('Opening your library',empty('Reading local source labels.'));
   return run({op:'info'},r=>{
    libraryState=r;
@@ -848,7 +912,7 @@ function libraryAction(action,id){
  }
  if(action==='libAdd')return editWho('');
  if(action==='libSetup')return form('Your assistant',back()+input('name','What would you like to call your assistant?',state.prefs.name,'text',true)+input('style','How should it help? Shown here and included in optional model questions.',state.prefs.style)+
- input('model','Optional local model name',state.prefs.model)+empty('Search works without AI. Local drafts require a separate opt-in at launch. Never enter passwords here.'),v=>run({op:'setup',...v},()=>libraryAction('library','')));
+ input('terms','Words I use together, like fasteners screws bolts. Separate groups with a semicolon.',state.prefs.terms)+input('model','Optional local model name',state.prefs.model)+empty('Search works without AI. Local drafts require a separate opt-in at launch. Never enter passwords here.'),v=>run({op:'setup',...v},()=>libraryAction('library','')));
  if(action==='libHelp')return openDialog('Connect a source',back()+band('On this computer','Start with one week')+
   empty('Ask your coding assistant to follow CONNECTIONS.md. Choose a Gmail or primary Google Calendar read, or one file from Messenger, ChatGPT, Claude, a mailbox or a connected tool.')+
   empty('Run history.py in your own terminal with the same private save folder. Check the account and dates. Only you open the Google consent link. Reopen Library after the pull.')+
@@ -865,7 +929,7 @@ function libraryAction(action,id){
  if(action==='libYear')return librarySearch({...searchSpec,view:'',since:id+'-01-01',until:id+'-12-31',offset:0},true);
  if(action==='libThink'){
   const sample=searchPage.hits.filter(x=>['direct','me'].includes(x.role)).slice(0,8);
-  return form('Review the selected words',empty('Check that your model runs locally with cloud access off. Send these excerpts, dates, titles, roles, style and question to '+state.prefs.model+' on this device? Nothing will be saved as a fact.')+input('question','What would you like to know?','','text',true)+sample.map(show).join('')+btn('libReturn','Back to results'),v=>
+  return form('Review the selected words',empty('Check that your model runs locally with cloud access off. Send these excerpts, dates, titles, roles, style and question to '+state.prefs.model+' on this device? Nothing will be saved as a fact.')+input('question','What would you like to know?',searchSpec.text||'','text',true)+sample.map(show).join('')+btn('libReturn','Back to results'),v=>
    run({op:'search',...searchSpec,propose:true,question:v.question,selection:sample.map(x=>x.id)},r=>{librarySearch(searchSpec);results(r)}),'Send these excerpts')
  }
  if(action==='libReturn')return librarySearch(searchSpec,true);
@@ -944,6 +1008,7 @@ function act(a,id=''){
  if(a==='export')return backup();
  if(a==='restore'||a==='import')return importFile(a==='restore');
  if(a==='apply'&&staged){reset();return commit(o=>Object.assign(o,staged))}
+ if(a==='atlasNext'){scope='';atlasPage++;zoom=1;cx=420;cy=315;render();return}
  if(a==='overview'){reset();tab='Map'}
  if(a==='fit'){zoom=1;cx=420;cy=315}
  if(a==='plus'||a==='minus'){zoom=Math.max(1,Math.min(4,zoom*(a==='plus'?1.35:1/1.35)));return fitSVG()}

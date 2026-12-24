@@ -78,6 +78,9 @@ def ingest(db,name,origin,stream,replace=False):
                     continue
                 counts['changed']+=1
                 if not replace:
+                    if row[3]=='group' and old[2] in ('direct','me'):
+                        # Narrow the attribution on replay, preserving the saved wording.
+                        db.execute("UPDATE items SET role='group',party='' WHERE src=? AND ref=?",(name,ref))
                     continue
                 db.execute('DELETE FROM items WHERE src=? AND ref=?',(name,ref))
             db.execute('INSERT INTO items(src,ref,stamp,party,role,topic,words) VALUES(?,?,?,?,?,?,?)',(name,)+row)
@@ -139,7 +142,10 @@ def exports(path,kind,owner):
             except UnicodeError:
                 return s
         people=[repair(x['name']) for x in data['participants']]
-        direct=len(set(people))==len(people)==2 and owner in people and data.get('is_still_participant') is not False
+        kind=str(data.get('thread_type','')).strip().casefold()
+        group=(kind not in ('','regular','regularthread','one_to_one','one_to_one_thread','oneonone','direct')
+               or any(data.get(flag) for flag in ('is_group','is_group_thread','is_group_chat','group_id','group_name','is_group_conversation','is_community','former_participants')))
+        direct=not group and len(set(people))==len(people)==2 and owner in people and data.get('is_still_participant') is not False
         party=next((x for x in people if x!=owner),'') if direct else ''
         thread=data.get('thread_path') or key(sorted(people))
         repeat=collections.Counter()
@@ -149,7 +155,8 @@ def exports(path,kind,owner):
             t=x.get('timestamp_ms')
             ref=key(thread,t,sender,text)
             repeat[ref]+=1
-            role=('me' if sender==owner else 'direct') if direct and sender in people else 'group'
+            safe=direct and sender in people and not any(x.get(k) for k in ('is_group','is_group_thread','is_group_chat','is_unsent','users','group_id'))
+            role=('me' if sender==owner else 'direct') if safe else 'group'
             yield record(x.get('message_id') or key(ref,repeat[ref]),t,(party+' · '+key(thread)[:12]) if party else '',role,repair(data.get('title','')),text)
         return
     if not isinstance(data,list):
@@ -294,8 +301,8 @@ def service(db,v,people,model_enabled=False):
         raise ValueError('Unavailable identity.')
     if op=='setup':
         with db:
-            for k in ('name','style','model'):
-                value=v[k].strip()
+            for k in ('name','style','model','terms'):
+                value=v.get(k,'').strip()
                 if len(value)>180 or (k=='name' and not value):
                     raise ValueError('Check your preferences.')
                 db.execute('INSERT OR REPLACE INTO preferences VALUES (?,?)',(k,value))
@@ -349,42 +356,60 @@ def service(db,v,people,model_enabled=False):
             base+=" AND i.stamp<>'' AND i.stamp"+symbol+"?"
             params.append(day(v[field]))
     q=v.get('text','').strip()
-    if q:
-        words=re.findall(r'\w+',q)[:16]
-        if not words:
-            raise ValueError('Use words.')
-        base+=' AND i.id IN (SELECT rowid FROM lookup WHERE lookup MATCH ?)'
-        params.append(' AND '.join('"'+w+'"' for w in words))
+    # Plain words retain AND semantics. A small English question parser only proposes a filter.
     offset=max(0,int(v.get('offset',0)))
-    if v.get('view')=='promises':
-        base+=" AND i.role='me' AND (lower(i.words) LIKE '%i will %' OR lower(i.words) LIKE '%i’ll %' OR lower(i.words) LIKE '%i''ll %' OR lower(i.words) LIKE '%i promised %')"
+    tokens=re.findall(r'\w+',q.lower())[:16]
+    question=q.endswith('?') or bool(re.match(r'^(what|when|which|where|who|why|how|did|do|have|can)\s',q.lower()))
+    promise=question and 'i' in tokens and any(w in tokens for w in ['promise','promised','agree','agreed','owe','commit','committed'])
+    words=list(tokens)
+    if question:
+        stop=set('a an am i we you they me my our the did do have has had can could was is were in on for from it to about what when which where who why how tell remember please'.split())
+        if promise:
+            stop.update('agree agreed promised promise commit committed owe'.split())
+        words=[w for w in tokens if w not in stop]
+    if q and not words and not promise:
+        words=tokens or ['emptysearchterm']
+    aliases={}
+    for line in prefs(db).get('terms','').lower().split(';'):
+        family=list(dict.fromkeys(re.findall(r'\w+',line)))[:8]
+        for w in family:
+            aliases[w]=family
+    families=[aliases.get(w,[w]) for w in words]
+    if families:
+        base+=' AND i.id IN (SELECT rowid FROM lookup WHERE lookup MATCH ?)'
+        params.append(' AND '.join('('+' OR '.join('"'+w+'"' for w in family)+')' for family in families))
+    if v.get('view')=='promises' or promise:
+        base+=" AND i.role='me' AND (lower(i.words) LIKE '%i will %' OR lower(i.words) LIKE '%i’ll %' OR lower(i.words) LIKE '%i''ll %' OR lower(i.words) LIKE '%i promised %' OR lower(i.words) LIKE '%i agreed %' OR lower(i.words) LIKE '%i owe %')"
+    reason=('Possible promises in my words. ' if promise else '')+' + '.join(' or '.join(family) for family in families)
     series=[dict(x) for x in db.execute("SELECT substr(i.stamp,1,4) AS year,count(*) AS n"+base+" GROUP BY year ORDER BY year",params)]
     total=sum(x['n'] for x in series)
     def rows(order,n,skip=0):
         return list(db.execute('SELECT i.*'+base+' ORDER BY i.stamp '+order+', i.id '+order+' LIMIT ? OFFSET ?',params+[n,skip]))
     span=v.get('view')=='years'
     if span:
-        # Take the last matching passage in each dated year, then interleave the extremes.
-        anchors=list(db.execute("SELECT substr(i.stamp,1,4) AS yr, max(i.stamp||printf('%020d',i.id)) AS ticket"+base+
+        # Take both ends of each dated year, then interleave the extremes.
+        anchors=list(db.execute("SELECT substr(i.stamp,1,4) AS yr, min(i.stamp||printf('%020d',i.id)) AS first_id, max(i.stamp||printf('%020d',i.id)) AS ticket"+base+
            " AND i.stamp<>'' GROUP BY yr ORDER BY yr",params))
         indices=[]
         while anchors:
-            indices.append(int(anchors.pop()['ticket'][-20:]))
+            pair=[anchors.pop()]
             if anchors:
-                indices.append(int(anchors.pop(0)['ticket'][-20:]))
+                pair.append(anchors.pop(0))
+            for anchor in pair:
+                indices.extend(dict.fromkeys([int(anchor[k][-20:]) for k in ('ticket','first_id')]))
         page=[db.execute('SELECT * FROM items WHERE id=?',(i,)).fetchone() for i in indices[offset:offset+12]]
         available=len(indices)
     else:
         page=rows('DESC',12,offset)
         available=total
-    hits=[passage(x,q.split()[0] if q else '') for x in page]
+    hits=[passage(x,next((w for f in families for w in f if w in x['words'].lower()),'')) for x in page]
     early=rows('ASC',1) if total>12 and not offset and not span else []
     themes=collections.Counter()
     stop=set('that this what where when were will they there have with from about into could would should your their just then some been here them which sent message thanks email https http subject please more dont like know also from have than only still before after'.split())
     for row in page:
         if row['role'] in ('direct','me'):
             themes.update(set(re.findall(r'[^\W\d_]{4,}',row['words'][:1600].casefold()))-stop)
-    result=dict(total=total,available=available,span=span,series=series,hits=hits,earliest=passage(early[0]) if early else None,
+    result=dict(filter=reason,total=total,available=available,span=span,series=series,hits=hits,earliest=passage(early[0]) if early else None,
                 themes=[w for w,n in themes.most_common(8) if n>1])
     if v.get('propose'):
         if not model_enabled:

@@ -29,8 +29,8 @@ def check(tmp,large):
     assert a['total']==2 and 'red door' in a['hits'][0]['excerpt']
     assert len(call('search',src='Mail')['series'])==20
     samples=call('search',src='Mail',view='years')
-    assert samples['available']==20 and [x['stamp'][:4] for x in samples['hits'][:2]]==['2024','2005']
-    assert len(call('search',src='Mail',view='years',offset=12)['hits'])==8
+    assert samples['available']==40 and [x['stamp'][:4] for x in samples['hits'][:3:2]]==['2024','2005']
+    assert len(call('search',src='Mail',view='years',offset=36)['hits'])==4
     assert call('search',src='Mail',view='promises')['total']==0
     for name,party in [('one','sam@one.example'),('two','sam@two.example')]:
         call('link',who=name,src='Mail',party=party)
@@ -82,6 +82,17 @@ def check(tmp,large):
         return list(h.exports(f,kind,'Owner'))
     assert convert({'participants':[{'name':'Owner'},{'name':'Friend'}],'messages':[{'sender_name':'Friend','content':'hello','timestamp_ms':1650000000000}]},'messenger')[0][3]=='direct'
     assert convert({'participants':[{'name':'Owner'},{'name':'Sam'},{'name':'Sam'}],'messages':[{'sender_name':'Sam','content':'hello'}]},'messenger')[0][3]=='group'
+    for flag in ({'thread_type':'RegularGroup'},{'is_group_thread':True},{'is_group':True}):
+        msg=convert(dict(participants=[{'name':'Owner'},{'name':'Friend'}],messages=[dict(sender_name='Friend',content='hello')],**flag),'messenger')[0]
+        assert msg[3]=='group' and not msg[2]
+    h.ingest(db,'Club','file',[h.record('msg1','2017-04-01','friend','me','Build','I will bring the steel bolts.')])
+    assert call('search',src='Club',text='What did I agree to bring?')['total']==1
+    assert not call('search',src='Club',text='hardware')['total']
+    call('setup',name='Guide',style='Short',terms='hardware bolts screws',model='')
+    assert call('search',src='Club',text='hardware')['total']==1
+    h.ingest(db,'Club','file',[h.record('msg1','2017-04-01','','group','Build','Changed message')])
+    assert not call('search',src='Club',text='What did I agree to bring?')['total']
+    assert call('search',src='Club',role='group')['hits'][0]['excerpt']=='I will bring the steel bolts.'
     assert convert([dict(chat_messages=[dict(uuid='reply',sender='assistant',text='Draft')])],'claude')[0][3]=='assistant'
     assert len(convert([dict(current_node='a',mapping={'a':dict(message=dict(id='1',author=dict(role='user'),content=dict(parts=['Yes']))),'unused':{}})],'chatgpt'))==1
     msg=b'From: Sam <friend@example.org>\nTo: owner@example.org\nSubject: Club\nDate: Sat, 1 Jan 2022 10:00:00 +0000\n\nHi\n'
@@ -111,6 +122,14 @@ def check(tmp,large):
     db.close()
     print('Passed five export formats, simulated Gmail pagination, cap, calendar and preferences after restart.')
     app=load('start')
+    example=tmp/'linked-example'
+    app.guided_example(example)
+    with app.test_session(example) as server:
+        data=app.exchange(server,'personal')
+        assert data['rev']==1 and data['data']['people'][0]['id']=='sky'
+        linked=app.exchange(server,'personal',dict(rev=1,history=dict(op='search',who='sky',view='years')))
+        assert len(linked['hits'])==5
+        assert linked['total']==5 and len(linked['series'])==4
     with app.test_session(tmp) as server:
         app.exchange(server,'practice',{'rev':0,'history':{'op':'info'}},expected=403)
         app.exchange(server,'personal',{'rev':1,'history':{'op':'info'}},expected=409)

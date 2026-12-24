@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-24.4
+
+Messenger group flags take priority even in two-person threads. Replay any earlier Messenger files and check copied notes. The Library understands simple promise questions and words you teach it in Assistant settings. Large maps now group people and projects by world. Open a world to see its members or use List to reach every entry. The new browser-free test checks 450 fictional profiles across 26 worlds.
+
 ## 2026-12-24.3
 
 Name your assistant. Search across years of conversation exports, connect Gmail or primary Google Calendar with read-only consent, and choose what belongs on a person's map. The optional local model sees only the reviewed selection. Start with the fictional example in CONNECTIONS.md. Keep history.py beside start.py. Quit the app before backing up your entire private folder. A workspace JSON backup omits the separate history database.
