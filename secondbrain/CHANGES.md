@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-23.5
+
+The public page can count copies and downloads once per browser. The first successful save in your personal workspace offers an optional way to count your start. Only you can confirm it on Eric’s website. The launcher and app still work offline.
+
 ## 2026-12-23.4
 
 Build your own second brain at [ericfarewell.com/secondbrain](https://ericfarewell.com/secondbrain). Paper Plane is Eric’s name for his. You choose yours first and can change it in Settings. The launcher continues to use an existing save folder. Keep a private backup before updating.

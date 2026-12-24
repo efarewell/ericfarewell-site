@@ -23,6 +23,8 @@ There’s a little thing I’d love for you to try. Find Jo Finch on the map. Yo
 5. Use Map to see the worlds together. Pick a world, a person, a project or a source. Move a node to pin it. Use List for keyboard navigation. Open a profile or project for the full ordered history. To keep the picture readable the map draws up to ten recent notes per anchor. Unassigned notes are in People. Try an exact name and two identical names. Search matches literal text.
 6. Make a backup in **Settings → Files and recovery**. The JSON covers the current workspace including paused records. Quit, relaunch in another empty folder, choose the empty personal workspace and restore a personal backup there. Compare IDs, dates, people, projects, notes, follow-ups, settings and pins. Practice starts populated. For a practice backup, use an empty preview copy designed for testing or preserve the entire closed database separately. Always keep the working copy until recovery is verified. Undo covers one change in the current session.
 
+After the first change saves in your own workspace, you can choose to tell Eric you got started. The optional link opens a separate page with a confirmation button. You decide whether to press it. The app never reports a save on its own. You can dismiss the invitation and keep working.
+
 ### After the first morning
 
 Try Full map for a wider view. Select a world to see who shares it and who else is connected through a project. On a profile, choose a world to follow it back. Use Older notes in People to reach entries beyond the first six. A project may involve several people, so a new note from Work starts with no person selected. Select a person only when the source supports it.

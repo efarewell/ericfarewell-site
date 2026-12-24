@@ -33,7 +33,12 @@ summary{cursor:pointer;color:var(--accent);padding:9px 0}
 <body><header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M3 26 34 8 21 37 18 25 34 8M3 26l15-1"/></svg><span id="name">My second brain</span></div>
 <nav aria-label="Views"></nav><div class="tools"><input id="search" type="search" placeholder="Find a person or note" aria-label="Find a person or note"><button data-a="add" class="go">+ Add</button><button data-a="settings">Settings</button></div></header>
 <div class="status"><span id="mode"></span><div class="row"><button data-a="rename" id="rename" class="link" hidden>Name your second brain</button><button data-a="undo" id="undo" class="quiet">Undo</button><button data-a="switch" class="link" id="swap"></button></div></div>
-<div id="alert" role="status"></div><main tabindex="-1"></main>
+<div id="alert" role="status"></div>
+<aside id="count-invite" hidden style="width:min(1280px,92%);margin:10px auto;color:var(--ink2);line-height:1.6">
+  Your first change is saved here. Want to let Eric know you got started?
+  <a id="count-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="color:var(--accent)">Review the optional count on Eric’s site</a>.
+  Nothing is sent automatically. <button type="button" class="link" id="hide-invite">Dismiss</button>
+</aside><main tabindex="-1"></main>
 <dialog><div id="inside"></div></dialog>
 <script>
 "use strict";
@@ -131,7 +136,12 @@ async function request(payload){
  if(!res.ok)throw Error(res.status===409?'This copy is stale. Keep your text, then reopen before making changes.':'Couldn’t save this workspace. Check the launcher and file size.');
  return res.json()
 }
-function reset(){shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
+function hideInvite(){
+ $('#count-invite').hidden=true;
+ $('#count-link').removeAttribute('href');
+}
+$('#hide-invite').onclick=hideInvite;
+function reset(){hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
 async function openSpace(next){
  if(busy)return;busy=true;const old=space;space=next;
  try{
@@ -151,6 +161,10 @@ async function commit(change,message='Saved.',keep=true){
   db=copy;undo=keep?previous:null;dlg.close();staged=null;
   if(selected&&!active(selected))selected='';
   safe(local?message:'Preview only. Changes last until you reload.');render();
+  if(local && space==='personal' && rev===1){
+   $('#count-link').href='https://ericfarewell.com/secondbrain#first-save';
+   $('#count-invite').hidden=false;
+  }
  }catch(e){const p=dlg.open?$('#error'):$('#alert');p.textContent=e.message}
  finally{busy=false}
 }
