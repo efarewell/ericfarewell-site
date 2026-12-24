@@ -23,11 +23,13 @@ export async function onRequest({request}) {
   if (!eventName) return reply(400);
   if (action !== 'first_save' && (h.get('Sec-GPC')==='1' || h.get('DNT')==='1')) return reply(409);
   try {
-    const result = await fetch('https://tools.ericfarewell.com/api/journey/event', {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(6000),
-      headers:{'Content-Type':'application/json',Origin:'https://ericfarewell.com'},
+    const result = await fetch('https://royals-time-audit.ericfarewell.chatgpt.site/api/journey/event', {
+      method:'POST', redirect:'manual',
+      headers:{'Content-Type':'application/json',Origin:'https://ericfarewell.com','X-Forwarded-Host':'ericfarewell.com','X-Forwarded-Proto':'https'},
       body:JSON.stringify({eventName,toolId:'paper-plane',source:'sb1_'+action})
     });
-    return reply(result.status===204 ? 204 : 503);
+    const response=reply(result.status===204 ? 204 : 503);
+    if(action==='probe')response.headers.set('X-Count-Status',String(result.status));
+    return response;
   } catch { return reply(503) }
 }
