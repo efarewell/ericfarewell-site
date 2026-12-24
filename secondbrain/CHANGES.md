@@ -1,6 +1,10 @@
 # Release notes
 
-## 2026-12-24.1
+## 2026-12-24.2
+
+Find a person by name or click their dot. See shared projects, other people and original notes around them. Ask about a promise or a saved place using local filters. Search now finds project sections. The test kit supports a map-first app and a customized practice story. Existing saves keep their format.
+
+## 2026-12-24.2
 
 Try **What needs me today?** on Home. Save a moment on a quiet day. Keep separate places in a project. Compare two meeting notes and confirm one follow-up. Record what happened after a request. Check the last completed result when a later attempt fails.
 

@@ -6,7 +6,7 @@ I call mine Paper Plane. You get to name yours. Your AI will ask you what you’
 
 1. [Explore the map](https://ericfarewell.com/secondbrain/Second-Brain.html#map). Find Jo Finch and see what you might ask her on your next walk. The demo resets on reload.
 2. [Copy the prompt](https://ericfarewell.com/secondbrain#build) into a new chat. A coding assistant with internet access can get this whole folder itself.
-3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/secondbrain-full.txt?v=20261224-1) or the [ZIP](https://ericfarewell.com/secondbrain.zip?v=20261224-1). Keep your personal material out of this public folder.
+3. If your assistant needs an attachment, give it the [full text](https://ericfarewell.com/secondbrain-full.txt?v=20261224-2) or the [ZIP](https://ericfarewell.com/secondbrain.zip?v=20261224-2). Keep your personal material out of this public folder.
 
 ## Try one morning
 
@@ -31,3 +31,7 @@ Start with [the runnable app and recovery instructions](START.md). Second-Brain.
 ## Updates
 
 This folder is the public source for the kit. Bookmark [the tool](https://ericfarewell.com/secondbrain) for the current ZIP. Compare versions before adopting changes. Keep your edits, data, name, colors and privacy choices. Do not replace a working installation with the practice example.
+
+## Try a question
+
+Pick someone on the map. Choose **Ask about this person** and then **What did I promise?** Open a note to see who actually said what. You can also look for the spot where you left a project or find the invitation you meant to answer. It searches the notes you saved on this device. It doesn’t connect to an AI service.

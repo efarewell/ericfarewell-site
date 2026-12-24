@@ -133,3 +133,9 @@ Record the scheduled plan, actual attempt, result and last complete check separa
 ### A question for the next morning
 
 Could I pick up the right draft without reopening yesterday’s chat? Ask what the owner had to correct. Keep the answer private. Don’t measure the person or add tracking.
+
+## Make the map useful on the second visit
+
+Use the same ID for a person reached by name, dot and list. Ask the owner to choose between namesakes. Label projects when space allows. Keep pins on the overview. In a person's view put them in the center, label their connections, and page through the rest without dropping any history. A shared project explains why two people appear together. It cannot prove they talked. Keep tentative material clearly labeled in history and out of direct dots and personal prompts.
+
+Keep the chosen name and theme in fresh() and fictional records in demo(). Keep the name editable. Check the title, shortcut, guide, settings, personal workspace and empty restore. Try the Map first, then Home. Test the adapted app with its own data and preserve the original test in the clean kit. Call the local question picker a local search. It can show saved wording and confirmed reminders. It cannot infer a change of plan from arbitrary text.

@@ -80,3 +80,10 @@ Review and run `node morning-check.cjs` if Node 18 or newer is already present. 
 - Add a request and resolution to a specific invitation. Keep the original. Search for the update. Pause the person and verify the linked reminder, sources and projects disappear. Resume the person and recover the links.
 - Record a completed read, a partial read, a failure and a future schedule. The last complete result should survive. Log a successful retry. See it replace the earlier success while preserving history.
 - For any later connector, test interrupted pagination, a corrected ending under the same ID and a repeated title with a different time. Leave connector verification pending with no accounts attached.
+
+## Find it without the chat
+
+1. Give two fictional people the same name and different roles. Start on Map. Search, choose the right role and compare the centered view with the dot and list. Check a shared project. Page through seven links and come back to the overview. Saved pins should stay put.
+2. Record a changed plan and a confirmed reminder. Ask what you promised. Find the current reminder and both original passages. Try a date filter, an unknown phrase and a group message. Confirm the limits are clear and no new promise appears.
+3. Search for a phrase that occurs only in a project section. Find the exact place. Pause the person. Check the map, search and local questions again. Resume them. Open an empty personal workspace and check that the chosen name and style remain without practice data.
+4. Run the original morning check and the adapted check described in START.md. Record which assertions ran, which required changes, what the owner actually tried and what remains untested.

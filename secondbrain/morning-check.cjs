@@ -5,7 +5,7 @@ const html=fs.readFileSync(path.join(__dirname,'Second-Brain.html'),'utf8');
 const js=html.split('<script>').at(-1).split('</script>')[0];
 const fields=new Map();
 function field(key){
- if(!fields.has(key))fields.set(key,{style:{setProperty(){}},dataset:{},removeAttribute(){},showModal(){this.open=true},close(){this.open=false},focus(){},scrollIntoView(){}});
+ if(!fields.has(key))fields.set(key,{style:{setProperty(){}},dataset:{},setAttribute(){},removeAttribute(){},showModal(){this.open=true},close(){this.open=false},focus(){},scrollIntoView(){}});
  return fields.get(key)
 }
 const document={body:field('body'),documentElement:field('html'),querySelector:field,addEventListener(){}};
@@ -18,8 +18,49 @@ run(js);
 const click=(a,id='')=>ctx.act(a,id);
 const save=values=>field('#inside form').onsubmit({preventDefault(){},target:{values}});
 const dialog=()=>field('#inside').innerHTML,screen=()=>field('main').innerHTML;
+function paths(){
+ const saved=run('structuredClone(db)');
+ try{
+  const before=run('JSON.stringify(db)');
+  click('Map');assert.match(screen(),/id="canvas"/);
+  const person=run("people().find(p=>notes().some(n=>n.who===p.id&&directSource(n)))");
+  assert.ok(person,'Provide a fictional person with an assigned direct note.');
+  const pid=person.id;
+  ctx.testID=pid;
+  click('node','P'+pid);const graph=screen();
+  assert.equal(run('selected'),pid);assert.match(graph,/translate\(420 315\)/);
+  click('People');
+  const search=field('#search');
+  search.oninput({target:{value:person.name}});
+  search.onkeydown({key:'Enter',target:{value:person.name}});
+  if(run("people().filter(p=>clean(p.name)===clean(person(testID).name)).length")>1){
+   assert.equal(run('selected'),'');assert.ok(screen().includes('data-id="'+run("h(testID)")+'"'));click('person',pid)
+  }
+  assert.equal(screen(),graph);
+  click('ask',pid);
+  save({who:pid,kind:'Find a phrase',phrase:'',via:'',since:''});
+  assert.match(field('#answers').innerHTML,/Original note/);
+  click('dismiss');
+  assert.equal(run('JSON.stringify(db)'),before);
+  run("db=structuredClone(db);db.notes.push(...['Group','AI draft','Calendar'].map((via,i)=>({id:'context'+i,who:testID,work:'',via,day:date(),kind:'Promise',words:'NEVERDIRECT'})))");
+  assert.equal(run("network().nodes.concat(personGraph(testID).nodes).filter(n=>n.id.startsWith('Ncontext')).length"),0);
+  assert.doesNotMatch(ctx.findLocal({who:pid,kind:'What did I promise?'}),/NEVERDIRECT/);
+  assert.match(ctx.findLocal({who:pid,phrase:'NEVERDIRECT'}),/Context only/);
+  run("db.work.push({id:'trial',title:'A tiny exhibit',who:[testID],topics:'Studio',place:'',next:'Decide',tracks:[{name:'Panels',place:'Wall 917',day:date(),done:false}]});query='Wall 917'");
+  assert.match(ctx.directory(),/Wall 917/);
+  assert.match(ctx.findLocal({who:pid,kind:'Where did I leave off?',phrase:'Wall 917'}),/Wall 917/);
+  run("person(testID).topics='One,Two,Three,Four,Five,Six,Seven,Eight';view('person',testID)");
+  assert.match(screen(),/More connections/);const first=screen();click('paths');assert.notEqual(first,screen());
+  run("person(testID).paused=true");assert.equal(ctx.findLocal({who:pid}),'');
+  assert.doesNotMatch(ctx.directory(),/Wall 917/);
+  assert.equal(ctx.personGraph(pid).nodes.length,0);
+  assert.equal(run("network().nodes.some(n=>n.id==='P'+testID)"),false);
+  console.log('Passed person focus, search, note filters, saved places, page changes and pause.')
+ }finally{ctx.snapshot=saved;run("db=snapshot;view('Home')")}
+}
+
 function practice(){
- assert.match(screen(),/What needs me today/);
+ click('Home');assert.match(screen(),/What needs me today/);
  const legacy=run('structuredClone(db)');delete legacy.days;delete legacy.receipts;
  for(const p of legacy.work){delete p.mode;delete p.tracks}
  legacy.name='Daybook';legacy.theme='Forest';
@@ -68,8 +109,11 @@ function practice(){
  assert.equal(restored.reminders.filter(t=>t.sources).length,1);
  console.log('Passed quiet Home, independent places, undo, follow-ups, paired notes, relationship updates, pauses, receipts and backup validation.')
 }
-(async()=>{await new Promise(resolve=>setImmediate(resolve));practice();
+(async()=>{await new Promise(resolve=>setImmediate(resolve));
+ const initial=run('tab');
+ paths();
+ if(!process.argv.includes('--adapted')){click(initial);practice()}
  await click('switch');assert.equal(run('db.days.length+db.receipts.length+db.people.length'),0);
- assert.doesNotMatch(screen(),/herons|Finch|pump/);
+ assert.equal(run('db.work.length+db.reminders.length+db.notes.length'),0);
  console.log('Personal workspace stayed empty. Browser layout, manual opening and live accounts were not tested.')
 })().catch(err=>{console.error(err);process.exitCode=1})

@@ -1,17 +1,17 @@
 {
-  "version": "2026-12-24.1",
+  "version": "2026-12-24.2",
   "sha256": {
-    "README.md": "bc8576a31f8be1341d86569495db56c7279e2789d763742753dcb246dd4a6762",
-    "PROMPT.txt": "740f647a7ce3ec510aa82a6953052874282d44d5859636e641d52deb65ed87f5",
-    "BUILD.md": "c0626b241bd7f0b60ad6639ca203d83eec9b40a0dbc7274535fd5e2959ecd4b4",
-    "ACCEPTANCE.md": "76ac172b76090e950666a3f4520df344c7428e986ecdc571dedd7c850003151a",
+    "README.md": "48e899092828280402809e002c3546449ba9ce83e7bf4fd13e0957982cd09ef4",
+    "PROMPT.txt": "085d174baa8d5f54575ebdbbad40f48f149185c1bfadf0cea470e2b5eccf4097",
+    "BUILD.md": "00333c58d36cc4b968ba2c83b5d3a682da076d93ed5ecd967e13e0a5184b1e57",
+    "ACCEPTANCE.md": "ab7b0b2e9a1d0026aad8898622c52a6c40db442e9a1591726e6f1e0218958bac",
     "REFERENCE.md": "858a0f29abecb6eafcf570c3bd42dc2b0ab1900e399a119101e755c7e400201e",
-    "START.md": "2a4ad8c007c5c2a2aba0049b302098e3c7a554cc4ab1863b438e93ef54688317",
-    "Second-Brain.html": "c25a957c2edf9d5799f5da834c599b202965febc2e4bd7ef5dfe4eee81ee1a06",
+    "START.md": "4c8e81160c27cc95cc593eab13a45de58267a9db6bbfd5c9a167335b7a57aadc",
+    "Second-Brain.html": "35f86340c365df16716161a6c0e43e72c87926082d7c99f82e19a83fd6f4510b",
     "start.py": "b520fc40a5e6bd897f418ff558c3c747c6a8927f451b93788a0e42dfe6e7714f",
     "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
     "prepare.py": "2faa5cad002c5ae87ca43d9b552d637cbdb6d4ee119601cc8302d972bd4b1927",
-    "morning-check.cjs": "a92c6404b47311997b95100aaf13b10df3ed9bf0f34ef2e8a27d5da466b33fd7",
-    "CHANGES.md": "4e565004fa24e5ce5a572e4788b46ba5e2a374b4c3be75594c33aff50ec16b75"
+    "morning-check.cjs": "d6868d48e814904b8d4c22f08aa451c55afe517c14d35d2e13db97bad46d0745",
+    "CHANGES.md": "c4b7802fdf64c18860e045249a50e26e333fe2e9df9de25fb9fbda8826684a00"
   }
 }
