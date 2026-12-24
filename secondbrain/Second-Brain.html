@@ -153,7 +153,7 @@ function hideInvite(){
  $('#count-link').removeAttribute('href');
 }
 $('#hide-invite').onclick=hideInvite;
-function reset(){atlasPage=0;libraryState={};searchSpec={};searchPage=null;lookupRound++;pathPage=0;hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
+function reset(){dailyUndo=null;dailyVersion++;atlasPage=0;libraryState={};searchSpec={};searchPage=null;lookupRound++;pathPage=0;hideInvite();shownNotes=6;tab='Home';query='';$('#search').value='';selected='';scope='';list=false;zoom=1;cx=420;cy=315;wide=false}
 async function openSpace(next){
  if(busy)return;busy=true;const old=space;space=next;
  try{
@@ -472,6 +472,7 @@ function home(){
  (w?'<p>'+h([w.place,nextPlace(w),w.due?'Due '+w.due:''].filter(Boolean).join(' · '))+'</p>'+row(btn('project','Resume project',w.id,'go')+btn('later','Tomorrow',w.id)+btn('edit','Correct',w.id))+
  (n?'<div class="mt"><small>'+(n.recordedOnly?'Source':'Latest dated source')+' · '+h(n.via)+' · '+h(stamp(n))+(['Group','AI draft','Calendar'].includes(n.via)?' · Context only':'')+'</small><blockquote>'+h(n.words)+'</blockquote></div>':'')+(promise?btn('node','Original promise · '+stamp(promise),'N'+promise.id,'link'):''):later?empty('Your next project returns on '+later.later+'.')+btn('Work','See work'):empty('Add a project with one next step and the place to find it.')+btn('add','Add project','','go'))+'</section>';
  return '<div class="todayTools">'+row(btn('today','What needs me today?','','go')+intention())+'</div><div class="split"><div class="stack">'+(first?reminderLead(next)+(w?group(band('Next project',w.title)+empty(w.next)+empty(nextPlace(w)||w.place)+btn('project','Resume project',w.id)):''):projectLead)+group(band('Your worlds','Where life overlaps')+empty(people().length+(people().length===1?' person':' people')+' · '+jobs().length+(jobs().length===1?' project':' projects')+' · '+notes().length+(notes().length===1?' note':' notes'))+btn('Map','Explore the map'))+'</div><div class="stack">'+
+ (canReadHistory()?'<div class="stack" id="dailySlot"></div>':'')+
  (p?group(band('Before you talk',p.name)+empty(p.question||p.context||'Make room to listen.')+
  (memory?'<small>'+h(stamp(memory)+' · '+memory.via+' · '+memory.kind)+'</small><blockquote>'+h(memory.words.slice(0,220)+(memory.words.length>220?'…':''))+'</blockquote>'+(memory.steps?.length?story(memory):''):'')+btn('person','See the story',p.id,'link')):'')+
  group(band('Follow-ups',first?'Anything else?':'Still open')+(other.slice(0,3).map(followRow).join('')||empty(first?'No other open follow-ups.':'Nothing here yet.'))+row(btn('follow','Add follow-up')+btn('Work','See all','','link')))+'</div></div>'
@@ -482,6 +483,7 @@ function profile(id){
  const others=people().filter(q=>q.id!==id&&works.some(w=>w.who.includes(q.id)));
  return group(band(p.context||'Person',p.name)+(p.question?'<h3>'+h(p.question)+'</h3>':'')+
  personBrief(id)+row(split(p.topics).map(t=>btn('node',t,'T'+t,'link')).join(''))+row(btn('note','Add a source')+btn('follow','Add a follow-up')+btn('editperson','Edit',id)+btn('pause','Pause',id,'quiet')))+
+ (canReadHistory()?'<div class="stack" id="dailySlot"></div>':'')+
  group(band('Linked work','What we share')+works.map(workRow).join('')+row(others.map(q=>btn('person',label(q),q.id,'link')).join(''))+tasks().filter(t=>t.who===id).map(followRow).join(''))+
  group(band('Sources · '+timeline.length,'Our history')+(timeline.map(source).join('')||empty('No direct notes yet.')))
 }
@@ -785,7 +787,8 @@ function render(){
  $('#swap').textContent=space==='practice'?'Open my workspace':'Back to practice';$('#undo').disabled=!undo;$('#rename').hidden=db.name!=='My second brain';
  $('nav').innerHTML=tabs.map(t=>'<button data-a="'+t+'" aria-pressed="'+(tab===t)+'">'+t+'</button>').join('');
  root.innerHTML=tab==='Home'?home():tab==='Map'?mapPage():tab==='People'?directory():workPage();
- if(tab==='Map')dragMap()
+ if(tab==='Map')dragMap();
+ if(canReadHistory())refreshDaily()
 }
 
 function backup(){
@@ -839,6 +842,81 @@ function view(a,id){
  if(a==='person'){const s=$('#story');s.tabIndex=-1;s.focus({preventScroll:true})}
 }
 // The history service is reachable only in the local personal workspace.
+let dailyVersion=0,dailyUndo=null;
+const dailyButtons=(s)=>s.enabled?btn('dailyPause','Pause',s.src):btn('dailyResume','Resume',s.src);
+const dailyLabel={project:'From my own writing',memory:'From the archive · Historical only',change:'A possible change',promise:'Something I may have promised',question:'A question worth checking',pattern:'A subject that came up again'};
+function dailyMarkup(r){
+ const source=x=>block('<small>'+h([x.src,x.stamp,x.role==='me'?'My words':'Direct reply'].join(' · '))+'</small><blockquote>'+h(x.excerpt.slice(0,280))+(x.excerpt.length>280?'…':'')+'</blockquote>'+btn('dailyRead','Open original',x.id,'link'));
+ const entries=r.items.map(x=>group(band(dailyLabel[x.kind],x.project?project(x.project).title:label(person(x.who)))+
+  (x.prior?empty('A shared word to check · '+x.tag)+source(x.prior):'')+source(x.now)+
+  (x.claims||[]).map(c=>block('<small>Local draft · Check the interpretation</small>'+empty(c.text)+'<blockquote>'+h(c.quote)+'</blockquote>'+btn('dailyRead','Check quote',c.id,'link'))).join('')+
+  row((x.project?btn('project','Resume project',x.project):btn('person','See history',x.who))+btn('dailyUseful','Helpful',x.now.id)+btn('dailyLess','Less like this',x.now.id)+btn('dailyDismiss','Dismiss',x.now.id,'quiet')))).join('');
+ const attention=r.status.filter(s=>s.enabled&&s.state!=='Checked');
+ return (entries||attention.length||dailyUndo)?group(band('Daily learning',r.name)+empty('These are suggestions. Check the original before acting.')+
+  (attention.length?empty('Check source status · '+attention.map(x=>x.src+' · '+x.state).join(', ')):'')+
+  row(btn('dailyOpen','Review settings')+(dailyUndo?btn('dailyUndo','Undo feedback',dailyUndo):'')))+entries:''
+}
+async function refreshDaily(){
+ const version=++dailyVersion;
+ if(!canReadHistory()||!['Home','Map'].includes(tab)||tab==='Map'&&!selected||tab==='Home'&&db.rest>=date())return;
+ const slot=$('#dailySlot');if(!slot)return;
+ try{
+  const result=await libraryCall({op:'daily_status',who:selected});
+  if(version===dailyVersion&&slot===$('#dailySlot'))slot.innerHTML=dailyMarkup(result)
+ }catch(e){if(version===dailyVersion)slot.innerHTML=empty('Daily review unavailable. Check the local launcher and daily.py.')}
+}
+async function dailyAction(a,id){
+ if(!canReadHistory())return;
+ const prior=space,marker=++lookupRound;
+ const valid=()=>space===prior&&marker===lookupRound;
+ try{
+  if(a==='dailyRead'){
+   openDialog('Checking the original',empty('Opening your library…'));
+   const info=await libraryCall({op:'info'});
+   if(!valid()||!dlg.open)return;
+   libraryState=info;searchSpec={who:selected,offset:0};
+   return libraryAction('libRead',id)
+  }
+  if(a==='dailyOpen'){
+   openDialog('Daily learning',empty('Checking your local sources…'));
+   const info=await libraryCall({op:'info'}),result=await libraryCall({op:'daily_status'});
+   if(!valid()||!dlg.open)return;
+   const rows=info.sources.map(x=>{
+    const s=result.status.find(y=>y.src===x.name);
+    return block('<h3>'+h(x.name)+'</h3>'+(s?
+     empty([s.lane,s.enabled?s.state:'Paused','Last complete check · '+(s.success||'none'),'Last attempt · '+(s.tried||'none'),s.added+' added at last reported batch',s.detail].filter(Boolean).join(' · '))+
+     (s.model?empty('Local interpretation · '+s.model+' · '+(s.outcome||'Waiting'))+btn('dailyModelOff','Turn off interpretation',x.name):'')+row(dailyButtons(s)+btn('dailyStop','Stop and disconnect',x.name,'quiet')):
+     btn('dailyAllow','Learn from local copies',x.name)))
+   }).join('');
+   return openDialog('Daily learning',empty('Choose each source separately. The local option reads existing Library records only. For a changing file, recurring Google reads or a background schedule, follow DAILY.md.')+
+   empty('Review compares linked conversations and looks for project titles in your own writing. Helpful and Less like this adjust the order of future suggestions of that type. Dismiss hides one suggestion. No messages are sent.')+
+   empty('Last local review · '+(result.built||'none'))+(rows||empty('Start by adding a source in Library.'))+
+   row(btn('dailyCheck','Review now')+btn('library','Back to Library')))
+  }
+  if(['dailyUseful','dailyLess','dailyDismiss','dailyUndo'].includes(a)){
+   await libraryCall({op:'daily_vote',id,choice:a.slice(5).toLowerCase()});
+   if(valid()){dailyUndo=a==='dailyUndo'?null:id;await refreshDaily()}
+   return
+  }
+  const types={dailyModelOff:'modeloff',dailyAllow:'on',dailyPause:'pause',dailyStop:'stop',dailyResume:'resume',dailyCheck:'check'};
+  const act=types[a];if(!act)return;
+  const submit=async()=>{
+   try{
+    const result=await libraryCall({op:'daily_'+act,src:id});
+    if(!valid())return;
+    refreshDaily();
+    if(act==='check')return openDialog('Daily review',empty(result.message)+btn('dailyOpen','See status'));
+    return dailyAction('dailyOpen','')
+   }catch(e){if(valid())safe('Couldn’t change daily learning. Check the local setup.')}
+  };
+  if(act==='pause'||act==='check'||act==='modeloff')return submit();
+  const words=act==='on'?'Review linked conversations and my own writing about active projects each day while running. No new account or schedule.':
+   act==='stop'?'Remove daily access and the local grant. Imported originals and saved notes remain. Revoke Google access separately if appropriate.':
+   'Resume your earlier approval. File and Google sources can include new records since the pause.';
+  form(id,empty(words),submit,act==='on'?'Allow local review':act==='stop'?'Stop and disconnect':'Resume')
+ }catch(e){if(valid())safe('Daily review unavailable. Check your local files and reopen the app.')}
+}
+
 let libraryState={},searchSpec={},searchPage,lookupRound=0;
 const canReadHistory=()=>local&&space==='personal';
 async function libraryCall(payload){
@@ -904,7 +982,7 @@ function libraryAction(action,id){
     return block('<h3>'+h(s.name)+'</h3>'+empty('Last completed batch · '+s.latest.slice(0,10)+' · '+c.added+' saved · '+c.duplicate+' repeats · '+c.changed+' changed '+(c.replace?'(replaced)':'(kept previous)')+' · '+c.skipped+' skipped · '+c.ignored+' excluded · '+c.undated+' saved without dates')+row(btn('libSource','Explore',s.name)+btn('libLink','Match a person',s.name)))
    }).join('');
    openDialog(r.prefs.name||'Your private library',empty(r.prefs.style||'What would you like help remembering?')+
-   row(btn('libSetup',r.prefs.name?'Assistant settings':'Name my assistant','','go')+btn('libHelp','Connect a source')+(rows?btn('libSearch','Search history'):'')+btn('libAdd','Add a person'))+
+   row(btn('dailyOpen','Daily learning')+btn('libSetup',r.prefs.name?'Assistant settings':'Name my assistant','','go')+btn('libHelp','Connect a source')+(rows?btn('libSearch','Search history'):'')+btn('libAdd','Add a person'))+
    (id?empty('Match a source identity to this person first.'):'')+
    (rows||empty('Start with one small export. Your private folder holds the originals. Only the passages you choose become notes.'))+
    r.links.map((x,i)=>block(empty(identity(x))+row(btn('libPerson',label(person(x.person)),x.person)+btn('libUnlink','Unlink',i)))).join(''))
@@ -971,6 +1049,7 @@ function libraryAction(action,id){
 function act(a,id=''){
  if(!db||busy)return;
  safe('');
+ if(a.startsWith("daily"))return dailyAction(a,id);
  if(a.startsWith("lib"))return libraryAction(a,id);
  if(tabs.includes(a)||a==='person'||a==='project')return view(a,id);
  if(a==='dismiss'){lookupRound++;dlg.close();staged=null;return}
@@ -1043,6 +1122,7 @@ $('#search').onkeydown=e=>{
  else if(exact.length>1)safe('More than one person has that name. Choose the right one.')
  }
 };
+if(local&&typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&canReadHistory()&&!dlg.open&&!busy)refreshDaily()},90000);
 openSpace(local&&location.hash==='#personal'?'personal':'practice').then(()=>{if(db&&location.hash==='#map')view('Map')});
 
 </script></body></html>

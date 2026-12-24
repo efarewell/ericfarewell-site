@@ -29,9 +29,9 @@ def open_store(folder):
     return con
 
 
-def library():
+def library(file="history.py"):
     import importlib.util
-    path = ROOT / 'history.py'
+    path = ROOT / file
     if path.is_symlink() or not path.is_file():
         raise ValueError("Missing history module.")
     spec = importlib.util.spec_from_file_location("local_history", path)
@@ -100,7 +100,11 @@ class Page(BaseHTTPRequestHandler):
                     if rev != (saved[0] if saved else 0):
                         return self.reply({}, 409)
                     people = json.loads(saved[1])["people"] if saved else []
-                    result = library().handle(self.server.folder, item["history"], people, self.server.model_enabled)
+                    if item["history"]["op"].startswith("daily_"):
+                        data = json.loads(saved[1]) if saved else {}
+                        result = library('daily.py').api(self.server.folder,item['history'],data)
+                    else:
+                        result = library().handle(self.server.folder, item["history"], people, self.server.model_enabled)
                     return self.reply(result)
                 except Exception:
                     return self.reply({}, 400)
@@ -235,10 +239,25 @@ def guided_example(folder):
     finally:
         db.close()
 
-def demonstrate():
+def sample_review(folder):
+    d=library('daily.py')
+    db=d.open_db(folder)
+    try:
+        yesterday=(d.today()-d.dt.timedelta(days=1)).isoformat()
+        d.h.ingest(db,'Workshop','fiction',[
+            d.h.record('practice-1',yesterday,'sky-workshop','me','Saturday','I will bring the long ladder to the hangar.'),
+            d.h.record('practice-2',d.today().isoformat(),'sky-workshop','direct','Saturday','We found a ladder. Can you bring the wrench instead?')])
+        d.subscribe(db,folder,'Workshop')
+    finally:
+        db.close()
+    d.cycle(folder)
+
+def demonstrate(daily=False):
     with TemporaryDirectory(prefix='fictional-workshop-') as tmp:
         folder = Path(tmp)
         guided_example(folder)
+        if daily:
+            sample_review(folder)
         with local_server(folder) as server:
             server.page=server.page.replace(b'data-store="local"', b'data-store="local" data-example="yes"',1)
             print('Fictional example only. Changes are temporary. Do not add personal material.')
@@ -257,11 +276,12 @@ def main():
     args.add_argument("--personal", action="store_true", help="Open the personal workspace first")
     args.add_argument("--local-model", action="store_true", help="Allow reviewed excerpts to go to a local-only Ollama service")
     args.add_argument("--example",action="store_true",help="A temporary linked library with fictional records")
+    args.add_argument("--daily-example",action="store_true",help="A fictional morning with a changed plan")
     opts = args.parse_args()
-    if opts.example:
+    if opts.example or opts.daily_example:
         if opts.check or opts.folder or opts.personal or opts.local_model:
             args.error("Run --example separately, without a personal folder or model.")
-        demonstrate()
+        demonstrate(opts.daily_example)
         return
     if opts.check:
         if opts.folder or opts.personal or opts.local_model:
@@ -278,6 +298,8 @@ def main():
         if input("Create this private folder for your saves? [y/N] ").strip().lower() not in ("y", "yes"):
             return
     open_store(folder).close()
+    if (ROOT/'daily.py').is_file():
+        library('daily.py').background(folder)
     with local_server(folder) as server:
         if opts.local_model:
             print("Only use a trusted local Ollama service with cloud disabled. Review the excerpts before each request.")

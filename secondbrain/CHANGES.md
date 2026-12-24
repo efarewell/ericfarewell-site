@@ -1,6 +1,10 @@
 # Release notes
 
-## 2026-12-24.4
+## 2026-12-24.5
+
+Try a [daily review](DAILY.md) with a changed plan. The assistant can compare approved messages, surface writing about an open project and adjust priorities from your feedback. Continuing file or Google reads, a background schedule and local model drafts are separate options. All start off. A new fictional test covers missed days, account errors, pauses and recovery.
+
+## 2026-12-24.5
 
 Messenger group flags take priority even in two-person threads. Replay any earlier Messenger files and check copied notes. The Library understands simple promise questions and words you teach it in Assistant settings. Large maps now group people and projects by world. Open a world to see its members or use List to reach every entry. The new browser-free test checks 450 fictional profiles across 26 worlds.
 

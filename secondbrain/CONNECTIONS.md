@@ -74,7 +74,7 @@ python3 -m venv .reader
 
 4. Read the local confirmation. Type the source label exactly. Open the printed private Google consent URL yourself on the same computer. Select the expected account. The connector checks your mailbox address or primary calendar ID. OAuth uses a loopback callback. Only the owner should see that link. Close the consent tab after completion.
 5. Review permissions. Gmail uses [gmail.readonly](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list). It retrieves raw messages and indexes plain text, subject and limited identity details. Attachments aren't indexed. Calendar uses [calendar.events.readonly](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) and [calendar.calendars.readonly](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get). It keeps event starts and titles from the primary calendar only. Events are context, never proof of attendance. Permissions are broader than the date range. The connector restricts each pull. No send, edit or delete operations on the provider.
-6. Run `python3 -I start.py --folder ./private-data --personal` or reopen Library if the app is already running. Review the last completed batch. Retry a smaller window after a limit, timeout or consent failure. Reuse the same label and overlap a day when adding later windows. The program stores no OAuth tokens on disk. Each new pull requires manual authorization. There is no silent refresh. Revoke access in your Google account when finished.
+6. Run `python3 -I start.py --folder ./private-data --personal` or reopen Library if the app is already running. Review the last completed batch. Retry a smaller window after a limit, timeout or consent failure. Reuse the same label and overlap a day when adding later windows. The one-time history.py reader stores no OAuth tokens on disk. Each manual pull requires authorization. Recurring access is a separate opt-in with different storage requirements in [DAILY.md](DAILY.md). Revoke access in your Google account when finished.
 
 ## What the assistant can learn
 
@@ -94,3 +94,8 @@ Launch with `python3 -I start.py --folder ./private-data --personal --local-mode
 - Identical IDs and content replay safely. Changed IDs with the same text can still duplicate. With the same ID and changed content the saved original stays by default. Only after comparing a backup and obtaining approval, add --replace to update those originals. Provider deletions and cancellations do not propagate automatically.
 - To remove a source locally, run `python3 -I history.py forget --folder ./private-data --name Mail` and confirm the label. This removes its library records, links and exclusions. It doesn't erase provider data, saved notes, backups or every trace on disk.
 - Quit both launcher and importer before copying the entire private folder. Preserve history.sqlite and the workspace database together. Workspace JSON alone omits the library, assistant settings and identity links. Test recovery in an empty private folder. Never send these files to the public project.
+
+
+## Keep your library up to date
+
+Review [DAILY.md](DAILY.md) before approving any continuing permission. Manual model review and recurring local interpretation have separate controls. Stop daily access before moving the folder or forgetting a source. A pause on a person controls linked views. Pause the source to stop future account reads.

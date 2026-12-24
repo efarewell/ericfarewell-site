@@ -1,20 +1,23 @@
 {
-  "version": "2026-12-24.4",
+  "version": "2026-12-24.5",
   "sha256": {
-    "README.md": "d77a6411294338b6ec061e46a59dd2534fe3384839ae47c52cebd8cb27b1ef83",
-    "PROMPT.txt": "5406aa94e7db57e23bbee317d6da62f40126b97a525d12f3ffd1ae1835d3ed6d",
-    "BUILD.md": "a1230c4714b30a7c286939920843556e699afa35a187276a59e699db84fb7ef5",
-    "ACCEPTANCE.md": "5aae8b70e591b086a8c68a4682dd6c8c10389ed511db102372a3e585ef3eb83d",
+    "README.md": "01d17b2be1e118afff75a78ea1d5978c81065ce356120bf39d0112bc19a3d2b0",
+    "PROMPT.txt": "f9533221f3eaad9b624e363ae3cde295beb7cc38ca4009a257167500f14d71f2",
+    "BUILD.md": "23295f13989d710b0c778ce54e86a73714d4bbc9bbae310678da2f5a22e30171",
+    "ACCEPTANCE.md": "7c17e041658cae595fbb642b89ecd898e3f23b0317efd8d47a49e8aaa3deffb0",
     "REFERENCE.md": "858a0f29abecb6eafcf570c3bd42dc2b0ab1900e399a119101e755c7e400201e",
-    "START.md": "6a93d759eb8efec171427b1baab427828878a6e3174e4a4ce3344685072b8224",
-    "Second-Brain.html": "ce99d808f91e2f969569aa75ff96d6fe36a445794ee98e3227126ee11480eab9",
-    "start.py": "e72f283fcf80a2d09d9489bc61244cf16e7cc921694772690c631075db8f5bdb",
+    "START.md": "3de3eea6778da88016b639bc6cdd04611b706c8a6724f754807d787791953ba6",
+    "Second-Brain.html": "a2de07a7026801c44b7c55004e27f5822f20c0d1a62a00d1da4f45254ac7e755",
+    "start.py": "911a01a9326b2f126b3320e98f57d7c2ae1e0f8877ee4052608fd4d3220d0c16",
     "03-Start.html": "0a63395061c97e140adc9a67a55b3d8ce6bd45b749804f7e90cbad6362e4fe3f",
-    "prepare.py": "5caef6261e3ddd54c0cea6049f4566450f4554de4de674547fd51ac7b6869cf4",
+    "prepare.py": "077e19b3f0699f9111e33ff5eca2bd024ff00e8b0a95e133b09048e457a771e1",
     "morning-check.cjs": "62b8d0e7885ab1339617c7368c1b6290e2db17933adbeb5ff9b860aca9a90f65",
-    "CONNECTIONS.md": "5c92fdee7a6faa010a5dd1df357256523ac09d984ea727df87e6787a9a93d69d",
-    "history.py": "19589dd19747eeb462806543fd570a5a3b6ddb133a8faa9c98c872e3b0849d07",
+    "CONNECTIONS.md": "645adb8cad1ab3c9d38a68415624ac09c5a5fdeb774bb05a338a6b9791771e11",
+    "history.py": "e26f2d0171834ed6d4cdfac85c1b41b50c7b6171e591da132da7d467a1f1bad2",
     "history-check.py": "bf3fabfce4adf10fe91a259b449fd4cc1a9be4e701f4d0704b70ca8c16361253",
-    "CHANGES.md": "7efd06329b512abc4806759dd3fbbc51bc2de29497d5ca5b612d86beb14b5a5c"
+    "DAILY.md": "71a7b8eaee5ac4797844f36b96773c6770d9a0b12f6970070e72dbcadad3ee8e",
+    "daily.py": "b6011d81b061ecdb68307860ef58850cbb78d31cdac8bc85702caf540ae77653",
+    "daily-check.py": "bf7b2d37154263b4c8e4f6f7100eae7eb76732872b9e285215d4ca66c0bf0f94",
+    "CHANGES.md": "8b1bf66e7f30a8884360121a40aad569e435c2afa13ac4f9e99ee8b3cfee3542"
   }
 }

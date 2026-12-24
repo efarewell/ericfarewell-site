@@ -144,3 +144,8 @@ Keep the chosen name and theme in fresh() and fictional records in demo(). Keep 
 ## A memory the owner can check
 
 Implement the personal Library in [CONNECTIONS.md](CONNECTIONS.md). The offline exercises come first. Keep the private index, exact source IDs, original wording and explicit identity links separate from the small map. Use the same private folder for the launcher and reader. Connect one source only on request. Show the owner the difference between yesterday's guess and a fact they confirmed. Give them a way to change it, pause a relationship, remove an import and test recovery. Keep credentials outside the build and any conversation.
+
+
+## Come back tomorrow
+
+Preserve the optional daily routine in [DAILY.md](DAILY.md). Test a changed plan first, then a quiet day. A local review, a recurring account permission, a scheduled task and an unattended model are separate owner decisions. Never install a schedule or request an actual account in a fictional trial. Use a dated successful run as evidence of a read. Keep a missed day, a failed day and an empty day distinct. Retain the previous successful date after a failure. Protect feedback and pauses.

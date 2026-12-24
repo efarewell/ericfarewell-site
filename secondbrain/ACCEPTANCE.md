@@ -92,3 +92,8 @@ Review and run `node morning-check.cjs` if Node 18 or newer is already present. 
 ## A conversation that spans years
 
 Run python3 -I history-check.py and the fictional journey in CONNECTIONS.md. Test missing dates and conflicting messages. Check the owner’s words separately from a model reply, then confirm a second account identity. Prove that a namesake and a paused person stay out. Save a reviewed excerpt, open it on the map and compare its source. Restart and restore both files together. Record whether Google consent, real read access and local model generation were exercised separately. Simulated responses count only as interface tests.
+
+
+## A week of mornings
+
+Run python3 -I daily-check.py. Confirm the default is off, a duplicate run is harmless, incomplete reads retry from the last good window, quiet days stay quiet, a namesake stays separate and feedback affects the next review. Check the date of a successful result. Test paused and removed access. Record which scheduler definitions were inspected, which tasks were installed with permission and whether any real unattended run was observed. Simulations never prove a live account or a functioning schedule.

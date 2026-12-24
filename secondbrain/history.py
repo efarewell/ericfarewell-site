@@ -461,7 +461,10 @@ def main():
                 for table in ('items','links','hidden'):
                     db.execute('DELETE FROM '+table+' WHERE src=?',(a.name,))
                 db.execute('DELETE FROM sources WHERE name=?',(a.name,))
-            print('Removed this source from the library.')
+            permissions=Path.home()/'.secondbrain-permissions'/key(str(a.folder.expanduser().resolve()))[:24]/key(a.name)
+            if permissions.is_file() and not permissions.is_symlink() and not permissions.parent.is_symlink() and not permissions.parent.parent.is_symlink():
+                permissions.unlink()
+            print('Removed this source from the library. Revoke any Google permission separately.')
         elif a.kind in ('gmail','calendar'):
             print(google(a,db))
         else:
