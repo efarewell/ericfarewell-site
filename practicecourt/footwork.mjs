@@ -1,7 +1,7 @@
-import {FeetTracker,visibleFeet} from './feet-rules.mjs';
+import {FeetTracker,visibleFeet} from './feet-rules.mjs?v=4';
 const $=id=>document.getElementById(id),tracker=new FeetTracker();
 const curriculum={basketball:[['step-slide','Step and slide','Take one or two small slides right, pause, then return left. Lead with the foot in the direction of travel. Keep the feet apart.','Keep space between your feet.'],['front-pivot','Front pivot','Start stationary. Keep your chosen pivot foot in place as you make a small quarter-turn with the free foot. Return slowly. Swap pivot foot next round.','Turn around the foot on the marker.'],['jab-reset','Jab and reset','Choose a pivot foot. Take a short jab with the other foot, then return to your starting stance. Begin without the ball.','Show the step. Find your base again.']],soccer:[['inside-exchange','Inside-foot exchange','Begin with small side steps without the ball. Add gentle inside-foot touches when ready, repositioning the supporting foot to stay within reach.','Move your feet with the ball.'],['sole-roll','Sole roll and follow','Roll the ball a short distance across your body with the sole. Follow with your feet, settle, then reverse. Walk through without a ball first.','Roll, follow, settle.'],['v-pull','V-pull footwork','Pull the ball back with the sole, adjust your supporting foot, then push diagonally away with the inside of that same foot. Pause between parts.','Pull it in. Open the next lane.']]};
-let worker,ready=false,stream,sourceUrl,sessionToken=0,pending=false,raf,run,lastSend=0,lastResult=0,lastPoses=[],modelWait,lastSample=0,latency=0;
+let awaySince=0,solo=false,autoTime=0,frameEpoch=0,openingTimer,worker,ready=false,stream,sourceUrl,sessionToken=0,pending=false,raf,run,lastSend=0,lastResult=0,lastPoses=[],modelWait,lastSample=0,latency=0;
 const inputCanvas=document.createElement('canvas'),inputCtx=inputCanvas.getContext('2d');
 const video=$('footFeed'),canvas=$('footView'),ctx=canvas.getContext('2d'),key='practice-court-feet-v1';
 let history=[];try{history=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(history))history=[];}catch{}
@@ -14,9 +14,12 @@ function pick(){const options=curriculum[$('footSport').value];$('footDrill').re
 function selected(){return curriculum[$('footSport').value].find(d=>d[0]===$('footDrill').value);}
 function describe(){const d=selected();$('footInstruction').textContent=d[2];$('footCue').textContent='Optional cue: '+d[3];}
 $('footSport').onchange=pick;$('footDrill').onchange=describe;pick();renderHistory();
-function lock(on){for(const id of ['footSport','footDrill','footCamera','footFile','footTimer'])$(id).disabled=on;}
+function lock(on){for(const id of ['footSport','footDrill','footCamera','footFile','footTimer','footSide'])$(id).disabled=on;}
 function stopResources(){
- sessionToken++;cancelAnimationFrame(raf);clearTimeout(modelWait);worker?.terminate();worker=null;ready=false;pending=false;lastPoses=[];lastResult=0;lastSend=0;lastSample=0;tracker.calibrating=false;tracker.baseline=null;
+ sessionToken++;clearTimeout(openingTimer);solo=false;autoTime=0;frameEpoch=0;
+ $('footSolo').textContent='Hands-free start';$('footSeek').disabled=false;
+ video.onloadeddata=video.onerror=null;tracker.active=false;
+ cancelAnimationFrame(raf);clearTimeout(modelWait);worker?.terminate();worker=null;ready=false;pending=false;lastPoses=[];lastResult=0;lastSend=0;lastSample=0;tracker.calibrating=false;tracker.baseline=null;
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.pause();video.srcObject=null;video.removeAttribute('src');video.load();if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=null;$('footFile').value='';
  $('footStage').hidden=true;$('footCalibrate').disabled=true;$('footStart').disabled=true;lock(false);
 }
@@ -27,12 +30,12 @@ function finish(){
  history.unshift({id:Date.now(),sport:run.sport,drill:run.drill,title:run.title,mode:run.mode,seconds,...result,inferenceMs:Math.round(latency)});history=history.slice(0,100);
  $('footResult').textContent=run.mode==='timer'?seconds+' seconds of guided footwork. No camera measurement.':result.leftReturns+' left and '+result.rightReturns+' right foot returns observed. Estimated coverage '+result.coverage+'%.'+(result.coverage<75?' Incomplete tracking. Do not compare this round with a fully tracked round.':' These are movement observations, not technique scores.');
  $('footHistoryStatus').textContent=persist()?'Saved on this device.':'Device storage is unavailable. Export before leaving.';
- run=null;tracker.active=false;$('footStop').hidden=true;stopResources();renderHistory();
+ $('footStatus').textContent='Round complete. Choose another video or start a new round.';run=null;tracker.active=false;$('footStop').hidden=true;stopResources();renderHistory();
 }
 function fail(message){if(run)finish();else stopResources();$('footStatus').textContent=message+' Timer practice is still available.';}
 function draw(){
- if(video.readyState<2)return;
- canvas.height=Math.round(canvas.width*video.videoHeight/video.videoWidth);ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ if(video.readyState<2||!video.videoWidth||!video.videoHeight)return;
+ const h=Math.round(canvas.width*video.videoHeight/video.videoWidth);if(canvas.height!==h)canvas.height=h;ctx.drawImage(video,0,0,canvas.width,canvas.height);
  const feet=visibleFeet(lastPoses),fresh=performance.now()-lastResult<500;
  if(tracker.baseline){for(const [side,p] of Object.entries(tracker.baseline)){ctx.strokeStyle=side==='left'?'#89efd2':'#ffb15f';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x*canvas.width,p.y*canvas.height,tracker.threshold*canvas.width,tracker.threshold*canvas.height,0,0,Math.PI*2);ctx.stroke();}}
  if(!feet||!fresh)return;
@@ -51,45 +54,115 @@ function updateDisplay(){
 function loop(now){
  updateDisplay();if(!worker)return;
  draw();
- if(lastResult&&now-lastResult>500){tracker.update(null,now);lastPoses=[];$('footStart').disabled=true;$('footSignal').textContent='Tracking paused. Bring both legs and shoes into view, then return to the starting stance.';}
- if(ready&&!pending&&video.readyState>=2&&now-lastSend>=100){
+ if(solo&&ready){
+  const wait=autoTime?Math.ceil((autoTime-now)/1000):0;
+  ctx.font='bold 24px system-ui';ctx.fillStyle='#102834';ctx.fillRect(0,0,canvas.width,44);ctx.fillStyle='#adffea';
+  ctx.fillText(wait>0?'Starting in '+wait:visibleFeet(lastPoses)?'Stand still':'Show both shoes',12,31);
+  if(autoTime&&!awaySince&&now>=autoTime&&visibleFeet(lastPoses)&&now-lastResult<500){solo=false;start('pose')}
+ }
+ if(ready&&now-Math.max(lastSend,frameEpoch)>10000){fail('No video frames arrived. Close other camera apps and reopen the tracker.');return;}
+
+ if(lastResult&&now-lastResult>500){lastResult=0;autoTime=0;if(solo)tracker.calibrate();tracker.update(null,now);lastPoses=[];$('footStart').disabled=true;$('footSignal').textContent='Tracking paused. Bring both legs and shoes into view, then return to the starting stance.';}
+ if(ready&&!pending&&!video.seeking&&video.readyState>=2&&video.videoWidth&&now-lastSend>=100){
   pending=true;lastSend=now;const ticket=sessionToken;
-  inputCanvas.width=640;inputCanvas.height=Math.round(640*video.videoHeight/video.videoWidth);inputCtx.drawImage(video,0,0,inputCanvas.width,inputCanvas.height);
-  createImageBitmap(inputCanvas).then(frame=>{if(ticket!==sessionToken||!worker){frame.close();return;}worker.postMessage({type:'frame',t:now,frame},[frame]);}).catch(error=>{console.warn('Frame read/transfer:',String(error));fail('This browser could not read a video frame.');});
+  const width=Math.round(640*Math.min(1,video.videoWidth/video.videoHeight)),height=Math.round(width*video.videoHeight/video.videoWidth);
+  if(inputCanvas.width!==width||inputCanvas.height!==height){inputCanvas.width=width;inputCanvas.height=height}inputCtx.drawImage(video,0,0,inputCanvas.width,inputCanvas.height);
+  const active=worker;
+  if(active.model){
+   try{active.onmessage({data:{type:'pose',t:now,poses:active.model.detectForVideo(inputCanvas,now).landmarks}})}
+   catch{fail('This browser could not analyze frames. Try a different browser.');return}
+  }else createImageBitmap(inputCanvas).then(frame=>{
+   if(ticket!==sessionToken||worker!==active){frame.close();return;}
+   active.postMessage({type:'frame',t:now,frame},[frame]);
+  }).catch(()=>{if(ticket===sessionToken&&worker===active)active.onerror()});
  }
  raf=requestAnimationFrame(loop);
 }
 async function initialize(file){
- if(run)finish();stopResources();lock(true);$('footResult').textContent='';$('footStatus').textContent='Loading the on-device pose model…';$('footStage').hidden=false;
+ if(run)finish();stopResources();lock(true);
  const ticket=sessionToken;
+ $('footResult').textContent='';$('footStatus').textContent=file?'Reading local video…':'Allow camera access to see your live preview.';
+ $('footSignal').textContent='Leave room around both shoes and keep your hips in view.';
+ $('footStage').hidden=false;$('footSolo').hidden=!!file;$('seekWrap').hidden=true;
+ $('footStatus').scrollIntoView({block:'start'});
+ openingTimer=setTimeout(()=>{if(ticket===sessionToken)fail(file?'Video load timed out. Try an MP4.':cameraHelp())},30000);
  try{
-  if(file){sourceUrl=URL.createObjectURL(file);video.src=sourceUrl;await new Promise((resolve,reject)=>{const wait=setTimeout(()=>reject(Error('Video load timed out')),15000);video.onloadeddata=()=>{clearTimeout(wait);resolve();};video.onerror=()=>{clearTimeout(wait);reject(Error('Video format is not supported'));};});video.onloadeddata=null;await video.play();await new Promise(resolve=>{if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(resolve);else setTimeout(resolve,100);});video.pause();}
-  else {const acquired=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});if(ticket!==sessionToken){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;video.srcObject=stream;await video.play();}
+  video.muted=true;
+  if(file){
+   sourceUrl=URL.createObjectURL(file);video.src=sourceUrl;
+   await video.play();if(ticket!==sessionToken)return;video.pause();
+   if(Number.isFinite(video.duration)){$('footSeek').max=Math.max(0,video.duration-.1);$('footSeek').value=0;$('seekWrap').hidden=false}
+  }else{
+   const acquired=await openPracticeCamera($('footSide').value);
+   if(ticket!==sessionToken){acquired.getTracks().forEach(t=>t.stop());return;}
+   stream=acquired;stream.getVideoTracks()[0].onended=()=>{if(ticket===sessionToken)fail('Camera disconnected. Try reopening it.')};
+   video.srcObject=stream;await video.play();
+  }
   if(ticket!==sessionToken)return;
-  worker=new Worker(new URL('./pose-worker.mjs',import.meta.url));
-  modelWait=setTimeout(()=>fail('The pose model did not load in time. Check your connection and retry.'),45000);
-  worker.onerror=()=>fail('The pose model could not start in this browser.');
-  worker.onmessage=({data})=>{
-   if(data.type==='ready'){clearTimeout(modelWait);ready=true;$('footStatus').textContent=file?'Local video review. Calibrate on a clear standing frame; the video plays when the round begins.':'Live foot tracking. Stand where both feet are visible, then calibrate.';}
-   else if(data.type==='error'){console.warn('Pose startup/inference error:',data.message);fail('Foot tracking encountered a model error.');}
+  clearTimeout(openingTimer);$('footStatus').textContent='Starting the foot tracker. The first download can take a moment.';
+  modelWait=setTimeout(()=>{if(ticket===sessionToken)fail('The tracker timed out. Check your connection and reload.')},45000);
+  const handle=({data})=>{
+   if(ticket!==sessionToken)return;
+   if(data.type==='ready'){
+    clearTimeout(modelWait);ready=true;frameEpoch=performance.now();lastSend=0;
+    $('footStatus').textContent=file?'Choose a clear starting frame and calibrate. The video will play from there.':'Choose Hands-free start, then step back until both shoes are visible. Or have a helper calibrate.';
+   }else if(data.type==='error'){fallback()}
    else if(data.type==='pose'){
-    pending=false;lastResult=performance.now();latency=lastResult-data.t;lastPoses=data.poses;
+    pending=false;if(data.t<frameEpoch||video.seeking)return;
+    lastResult=performance.now();latency=lastResult-data.t;lastPoses=data.poses;
     const feet=visibleFeet(lastPoses),state=tracker.update(feet,data.t);
-    $('footCalibrate').disabled=!!run||!feet||tracker.calibrating;
-    $('footStart').disabled=!!run||!feet||!tracker.baseline||tracker.calibrating;
-    $('footSignal').textContent=!feet?(data.poses.length>1?'More than one person detected. Practise alone in the frame.':'Both feet are not confidently visible. Move back, improve lighting, and keep both shoes in frame.'):state.calibrating?'Hold your starting stance… '+Math.round(state.progress*100)+'%':state.calibrated?'Starting stance saved. Take a slow step out and back after starting.':state.reacquiring?'Return both feet to the start and hold still.':tracker.baseline?'Feet visible. Mint is your left foot; amber is your right.':'Both feet visible. Calibrate your starting stance.';
+    if(solo){
+     if(!feet){autoTime=awaySince=0;tracker.calibrate()}
+     else if(state.calibrated){awaySince=0;autoTime=performance.now()+2500;}
+     else if(autoTime&&['left','right'].some(side=>Math.hypot(feet[side].x-tracker.baseline[side].x,feet[side].y-tracker.baseline[side].y)>tracker.threshold*.55)){
+      awaySince||=data.t;
+      if(data.t-awaySince>=250){autoTime=awaySince=0;tracker.calibrate()}
+     }else awaySince=0;
+    }
+    $('footCalibrate').disabled=!!run||!feet||tracker.calibrating||solo;
+    $('footStart').disabled=!!run||!feet||!tracker.baseline||tracker.calibrating||solo;
+    $('footSignal').textContent=!feet?(data.poses.length>1?'More than one person detected. Practice alone in the frame.':file?'Try moving the slider to a frame showing hips, knees and both shoes.':'Show your hips, knees and both shoes. Step back and leave floor visible below your feet.'):state.calibrating?'Hold your starting stance… '+Math.round(state.progress*100)+'%':autoTime?'Stay still for the countdown.':state.reacquiring?'Return both feet to the start and hold still.':tracker.baseline?(run?'Step out, then pause back at home. Mint marks your left foot.':'Starting stance saved. Start when ready.'):'Both feet visible. Calibrate your starting stance.';
    }
   };
-  worker.postMessage({type:'init'});raf=requestAnimationFrame(loop);
- }catch{if(ticket===sessionToken)fail('Camera or video unavailable. Check access and try again.');}
+  async function fallback(){
+   if(ticket!==sessionToken||worker?.fallback)return;
+   worker?.terminate();ready=pending=false;
+   const local={fallback:true,onmessage:handle,terminate(){this.model?.close()}};worker=local;
+   $('footStatus').textContent='Trying the alternate on-device tracker…';
+   try{
+    const model=await (await import('./pose-engine.mjs?v=3')).loadPose();
+    if(ticket!==sessionToken){model.close();return}
+    local.model=model;handle({data:{type:'ready'}});
+   }catch{if(ticket===sessionToken)fail('Foot tracking could not load. Open in Safari or Chrome with hardware acceleration available.')}
+  }
+  try{
+   if(!window.createImageBitmap||!window.Worker||!window.OffscreenCanvas)throw Error();
+   const active=new Worker(new URL('./pose-worker.mjs?v=3',import.meta.url));worker=active;
+   worker.onerror=()=>{if(worker===active)fallback()};
+   worker.onmessage=e=>{if(worker===active)handle(e)};
+   worker.postMessage({type:'init'});
+  }catch{fallback()}
+  raf=requestAnimationFrame(loop);
+ }catch(e){if(ticket===sessionToken)fail(file?'Video could not play. Try an MP4.':cameraHelp(e))}
 }
-$('footCamera').onclick=()=>initialize();$('footFile').onchange=()=>{const file=$('footFile').files[0];if(file)initialize(file);};
+$('footCamera').onclick=()=>initialize();$('footFile').onchange=()=>{const file=$('footFile').files[0];if(file)initialize(file)};
+$('footSeek').oninput=()=>{
+ if(run||!sourceUrl)return;
+ frameEpoch=performance.now();lastPoses=[];tracker.calibrating=false;tracker.baseline=null;
+ $('footCalibrate').disabled=$('footStart').disabled=true;video.currentTime=Number($('footSeek').value);
+};
+$('footSolo').onclick=()=>{
+ solo=!solo;autoTime=0;tracker.calibrate();tracker.calibrating=solo;
+ $('footSolo').textContent=solo?'Cancel hands-free start':'Hands-free start';
+ $('footStart').disabled=true;
+ $('footSignal').textContent=solo?'Stand still with both shoes in frame. The round starts automatically.':'Hands-free start canceled.';
+};
 $('footCalibrate').onclick=()=>{if(!visibleFeet(lastPoses))return;tracker.calibrate();$('footStart').disabled=true;$('footSignal').textContent='Hold both feet still for calibration.';};
-function start(mode){const d=selected(),t=performance.now();run={mode,start:t,sport:$('footSport').value,drill:d[0],title:d[1]};$('footSeconds').textContent=30;$('footLeft').textContent='0';$('footRight').textContent='0';$('footCoverage').textContent='Unavailable';$('footStop').hidden=false;$('footResult').textContent='';lock(true);if(mode==='pose'){tracker.start(t);$('footCalibrate').disabled=true;$('footStart').disabled=true;if(sourceUrl)video.play().catch(()=>fail('The local video could not play.'));}else{const tick=()=>{if(!run||run.mode!=='timer')return;updateDisplay();raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}}
+function start(mode){const d=selected(),t=performance.now();run={mode,start:t,sport:$('footSport').value,drill:d[0],title:d[1]};$('footSeconds').textContent=30;$('footLeft').textContent='0';$('footRight').textContent='0';$('footCoverage').textContent='Unavailable';$('footStop').hidden=false;$('footResult').textContent='';lock(true);if(mode==='pose'){$('footSolo').hidden=true;$('footSeek').disabled=true;$('footStatus').textContent='Tracking your foot returns.';tracker.start(t);$('footCalibrate').disabled=true;$('footStart').disabled=true;if(sourceUrl)video.play().catch(()=>fail('The local video could not play.'));}else{const tick=()=>{if(!run||run.mode!=='timer')return;updateDisplay();raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}}
 $('footStart').onclick=()=>{if(tracker.baseline&&visibleFeet(lastPoses))start('pose');};
 $('footTimer').onclick=()=>{stopResources();start('timer');$('footStatus').textContent='Guided footwork. Count your own repetitions if you want to.';};
 $('footStop').onclick=finish;$('footClose').onclick=()=>{if(run)finish();else stopResources();$('footStatus').textContent='Tracker closed. Camera released.';};
 video.onended=()=>{if(run)finish();};
 function exportHistory(){const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,rounds:history},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='practice-court-footwork.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('footExport').onclick=exportHistory;$('footClear').onclick=()=>{history=[];persist();renderHistory();$('footHistoryStatus').textContent='Footwork history cleared on this device.';};
-window.addEventListener('pagehide',stopResources);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(run)finish();else stopResources();}});
+window.addEventListener('pagehide',stopResources);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(run)finish();else if(worker||stream||sourceUrl){stopResources();$('footStatus').textContent='Tracker closed while the page was hidden. Start again when ready.'}}});

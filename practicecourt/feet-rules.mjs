@@ -1,5 +1,5 @@
 // Image-space movement observations only. Not joint mechanics or technique assessment.
-export const FEET_RULESET='feet-return-1';
+export const FEET_RULESET='feet-return-2';
 export function visibleFeet(poses){
  if(!Array.isArray(poses)||poses.length!==1)return null;
  const p=poses[0], indices=[23,24,25,26,27,28,29,30,31,32];
@@ -9,19 +9,34 @@ export function visibleFeet(poses){
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export class FeetTracker{
- constructor(){this.baseline=null;this.calibrating=false;this.stillSince=null;this.candidate=null;this.lastT=null;this.resetRound();}
+ constructor(){this.baseline=null;this.calibrating=false;this.samples=[];this.lastT=null;this.resetRound();}
  resetRound(){this.counts={left:0,right:0};this.events=[];this.validMs=0;this.active=false;this.lastT=null;this.reacquireSince=null;this.resetPhases();}
  resetPhases(){this.phases={left:{armed:false,outSince:null,homeSince:null},right:{armed:false,outSince:null,homeSince:null}};}
- calibrate(){this.baseline=null;this.calibrating=true;this.stillSince=null;this.candidate=null;this.resetRound();}
+ calibrate(){this.baseline=null;this.calibrating=true;this.samples=[];this.resetRound();}
  start(t){if(!this.baseline)throw Error('Calibrate first');this.resetRound();this.active=true;this.startT=t;}
  update(feet,t){
   if(!Number.isFinite(t)||(this.lastT!==null&&t<=this.lastT))return {valid:false,reason:'stale'};
   const gap=this.lastT===null?0:t-this.lastT;this.lastT=t;
-  if(!feet){this.stillSince=null;this.candidate=null;this.reacquireSince=null;this.resetPhases();return {valid:false,reason:'visibility'};}
+  if(!feet){this.samples=[];this.reacquireSince=null;this.resetPhases();return {valid:false,reason:'visibility'};}
   if(this.calibrating){
-   if(gap>350||!this.candidate||['left','right'].some(k=>distance(feet[k],this.candidate[k])>.018)){this.candidate={left:{...feet.left},right:{...feet.right}};this.stillSince=t;}
-   if(t-this.stillSince>=1500){this.baseline={...this.candidate};this.calibrating=false;this.threshold=Math.max(.045,distance(feet.left,feet.right)*.38);return {valid:true,calibrated:true};}
-   return {valid:true,calibrating:true,progress:Math.min(1,(t-this.stillSince)/1500)};
+   // Use the middle of the recent samples. A single mislocated ankle
+   // should not erase an otherwise stable stance.
+   if(gap>350)this.samples=[];
+   const samples=this.samples;
+   samples.push({t,left:{...feet.left},right:{...feet.right}});
+   while(samples.length>1&&samples[1].t<=t-1500)samples.shift();
+   const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+   const sides=['left','right'],center={};
+   for(const side of sides)center[side]={x:median(samples.map(s=>s[side].x)),y:median(samples.map(s=>s[side].y))};
+   const stable=s=>sides.every(side=>distance(s[side],center[side])<=.026);
+   const ratio=samples.filter(stable).length/samples.length;
+   const elapsed=t-samples[0].t;
+   if(elapsed>=1500&&samples.length>=6&&ratio>=.75&&stable(feet)){
+    this.baseline=center;this.calibrating=false;
+    this.threshold=Math.max(.045,distance(center.left,center.right)*.38);
+    return {valid:true,calibrated:true};
+   }
+   return {valid:true,calibrating:true,progress:Math.min(.99,elapsed/1500,ratio)};
   }
   if(!this.active)return {valid:true};
   if(gap>350){this.reacquireSince=null;this.resetPhases();}

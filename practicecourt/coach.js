@@ -21,7 +21,7 @@ $('speak').onclick=()=>{
  if(audioEnabled)say($('message').textContent);else speechSynthesis.cancel();
 };
 $('choose').onclick=()=>$('practice').scrollIntoView();
-$('again').onclick=()=>{const last=practiceHistory.find(r=>r.id===lastId);$(last?.camera?'camera':'guided').click();};
+$('again').onclick=()=>{const last=practiceHistory.find(r=>r.id===lastId);$(last?.trace?.localFile?'ballFile':last?.camera?'camera':'guided').click();};
 for(const name of Object.keys(sports))$(name).addEventListener('click',()=>{index=0;if($('voice').value!=='quiet')offer();});
 $('go').addEventListener('click',()=>{if(game && $('focus').value!=='recall' && $('voice').value!=='quiet')say($('cue').value.trim()?'Your cue is '+$('cue').value.trim()+'. Begin when you see the target.':tips[sport][0]);});
 new MutationObserver(()=>{

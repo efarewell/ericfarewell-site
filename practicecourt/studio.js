@@ -17,7 +17,11 @@ for(const id of ['basketball','soccer'])$(id).addEventListener('click',listDrill
 new MutationObserver(()=>{$('drillPicker').disabled=$('camera').disabled;}).observe($('camera'),{attributes:true,attributeFilter:['disabled']});
 const sample={version:1,source:'synthetic',sport:'basketball',drill:'cross',frames:Array.from({length:181},(_,i)=>[i*50,...(i>72&&i<81?[null,null]:[.5+.34*Math.cos(i*Math.PI/15),.55+.19*Math.sin(i/17)])])};
 let replay;
-function refreshSessions(){const value=$('session').value;$('session').replaceChildren(...practiceHistory.filter(r=>r.trace).map(r=>new Option((drills.find(d=>d.sport===r.sport&&d.id===r.drill)?.title||r.sport)+' · '+new Date(+r.id).toLocaleString(),r.id)),new Option('Sample crossover · simulated','sample'));if([...$('session').options].some(o=>o.value===value))$('session').value=value;}
+let latestTraceId;
+function refreshSessions(){const head=practiceHistory.find(r=>r.trace)?.id;const value=$('session').value;$('session').replaceChildren(...practiceHistory.filter(r=>r.trace).map(r=>new Option((drills.find(d=>d.sport===r.sport&&d.id===r.drill)?.title||r.sport)+' · '+new Date(+r.id).toLocaleString(),r.id)),new Option('Sample crossover · simulated','sample'));if(head&&head!==latestTraceId){
+ $('session').value=head;$('labReport').hidden=true;$('labStatus').textContent='Latest tracked round selected. Choose Analyze movement to review it.';
+}else if([...$('session').options].some(o=>o.value===value))$('session').value=value;
+latestTraceId=head;}
 refreshSessions();new MutationObserver(refreshSessions).observe($('entries'),{childList:true});
 function selectedTrace(){return practiceHistory.find(r=>r.id===$('session').value)?.trace||sample;}
 $('session').onchange=()=>{$('labReport').hidden=true;$('labStatus').textContent='';};
@@ -34,7 +38,7 @@ $('analyze').onclick=async()=>{
  try{const data=analyze(trace);
  replay=trace;$('scrub').max=trace.frames.length-1;$('scrub').value=0;$('labReport').hidden=false;plot();
  $('breakdown').replaceChildren();for(const [label,value] of [['Crossings',data.attempts],['On target',data.hits],['Frames tracked',data.coverage+'%'],['Left arrivals',data.left],['Right arrivals',data.right],['Tracking gaps',data.gaps]]){const d=document.createElement('div'),n=document.createElement('strong'),l=document.createElement('small');n.textContent=value;l.textContent=label;d.append(n,l);$('breakdown').append(d);}
- $('labStatus').textContent=(trace.source==='synthetic'?'Simulated sample':'Camera round')+' · rules '+data.rules;
+ $('labStatus').textContent=(trace.source==='synthetic'?'Simulated sample':trace.localFile?'Local video':'Camera round')+' · rules '+data.rules;
  }catch{$('labStatus').textContent='The report could not run. You can export the trace and retry.';}finally{$('analyze').disabled=false;$('session').disabled=false;}
 };
 

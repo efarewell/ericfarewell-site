@@ -1,0 +1,5 @@
+Practice Court uses Google MediaPipe Tasks Vision 0.10.21 and Pose Landmarker Lite.
+The library and runtime files come from https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/
+The pose model comes from https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+Project and license information at https://github.com/google-ai-edge/mediapipe
+The runtime files are distributed unchanged. See LICENSE.txt.
