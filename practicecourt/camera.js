@@ -1,12 +1,19 @@
-// Identity is calibrated from a tap on a distinctive patch of the ball.
+// Live basketball can lock onto a centered ball. Other colors use a sampled patch.
 const canvas = $('view'), ctx = canvas.getContext('2d',{willReadFrequently:true}), feed = $('feed');
 let stream, token = 0, signature, previous, pixels, frameId, lastFrame, game, current, locked;
 let ballUrl,soloAt=0,stableAt=0,waitingAt=0,missingSince=0,tapFailed=false,playTimer;
+let autoAt=0,holdAnchor=null;
 const ballControls=['camera','guided','demo','basketball','soccer','cameraSide','ballFile'];
-function detect(data,w,h,color,prior) {
+function detect(data,w,h,color,prior,acquiring=false) {
   const mask = new Uint8Array(w*h), queue = new Int32Array(w*h);
+  const orange=color==='orange',short=Math.min(w,h);
   for(let i=0;i<mask.length;i++){
     const k=i*4;
+    if(orange){
+      const r=data[k],g=data[k+1],b=data[k+2],warm=r-g;
+      if(warm>26 && r>1.61*g && g<153 && g>=b-4 && g-b<warm*.9 && r-b>30)mask[i]=1;
+      continue;
+    }
     const d=(data[k]-color[0])**2+(data[k+1]-color[1])**2+(data[k+2]-color[2])**2;
     if(d<57*57) mask[i]=1;
   }
@@ -25,6 +32,15 @@ function detect(data,w,h,color,prior) {
     const bw=maxX-minX+1,bh=maxY-minY+1,ratio=bw/bh;
     if(n<9 || n>w*h*.09 || ratio<.38 || ratio>2.5 || n/(bw*bh)<.25) continue;
     const x=sx/n/w,y=sy/n/h,dist=prior?Math.hypot(x-prior.x,y-prior.y):0;
+    if(orange){
+      const d=Math.round((bw+bh)/2),fill=n/(bw*bh);
+      if(d<short*.038||d>short*.22||fill<.40||ratio<.48||ratio>2)continue;
+      if(acquiring&&(Math.abs(x-.5)>.09||y<.40||y>.71||d<short*.052||d>short*.14||ratio<.70||ratio>1.5||fill<.53||fill>.94))continue;
+      if(prior&&(dist>.31||d<prior.d*.48||d>prior.d*1.8))continue;
+      const score=Math.sqrt(n)*Math.min(ratio,1/ratio)/(1+14*(prior?dist:Math.hypot(x-.5,y-.56)));
+      if(score>bestScore){bestScore=score;best={x,y,size:n,d};}
+      continue;
+    }
     if(prior?.tap){
       const dx=Math.max(minX-prior.x*w,prior.x*w-maxX,0),dy=Math.max(minY-prior.y*h,prior.y*h-maxY,0);
       if(Math.hypot(dx,dy)>3||dist>.13)continue;
@@ -39,7 +55,7 @@ function releaseCam(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   clearTimeout(playTimer);feed.onended=null;feed.onerror=null;feed.pause();stream=null;feed.srcObject=null;feed.removeAttribute('src');feed.load();
   if(ballUrl)URL.revokeObjectURL(ballUrl);ballUrl=null;soloAt=stableAt=waitingAt=missingSince=0;tapFailed=false;
-  game=null;signature=null;pixels=null;previous=null;current=null;locked=0;
+  game=null;signature=null;pixels=null;previous=null;current=null;locked=autoAt=0;holdAnchor=null;
   $('camPanel').hidden=true;
   for(const id of ballControls)$(id).disabled=false;
 }
@@ -47,13 +63,17 @@ function finishCamera(){
   const g=game,seconds=Math.min(30,Math.round((performance.now()-g.start)/1000));
   const coverage=Math.round(100*g.seen/Math.max(1,g.frames));
   lastId=String(Date.now());
-  practiceHistory.unshift({id:lastId,sport,drill:g.id,trace:{version:1,source:"camera",localFile:!!ballUrl,sport,drill:g.id,frames:g.trace},seconds,cue:$('cue').value.trim(),note:'',camera:true,focus:$('focus').value,interval:g.times.length?g.times.reduce((a,b)=>a+b,0)/g.times.length/1000:null,hits:g.hits,attempts:g.attempts,coverage});
+  const trace={version:1,source:"camera",localFile:!!ballUrl,sport,drill:g.id,frames:g.trace};
+  if(g.autoBall){trace.autoBall=true;trace.edge=g.edge;}
+  practiceHistory.unshift({id:lastId,sport,drill:g.id,trace,seconds,cue:$('cue').value.trim(),note:'',camera:true,focus:$('focus').value,interval:g.times.length?g.times.reduce((a,b)=>a+b,0)/g.times.length/1000:null,hits:g.hits,attempts:g.attempts,coverage});
   const local=!!ballUrl;
   releaseCam();$('result').hidden=false;$('note').value='';$('figures').replaceChildren();$('debrief').textContent='';
   $('summary').textContent=g.hits+' on target out of '+g.attempts+' observed crossings. Target accuracy: '+(g.attempts?Math.round(100*g.hits/g.attempts)+'%':'unavailable')+'. Tracking coverage: '+coverage+'%.'+(coverage<75?' Partial tracking. Some movements may be missing.':'');
   if(local)$('summary').textContent='Local video. '+$('summary').textContent;
+  if(!g.attempts)$('summary').textContent+=' Start in one green gate and move all the way to the other. A bounce in place does not count.';
   $('saved').textContent=persist()?'Round saved.':'Device storage unavailable.';renderHistory();
   $('mode').textContent='COMPLETE';$('coach').textContent='What helped you reach the target?';
+  $('result').scrollIntoView({block:'start'});
 }
 
 function ballFailure(message){
@@ -61,9 +81,43 @@ function ballFailure(message){
  $('cameraError').hidden=false;$('cameraError').textContent=message+' You can also track a saved video or use the timer.';
  $('cameraError').scrollIntoView({block:'center'});
 }
-function resetSelection(){
- current=previous=signature=null;locked=stableAt=soloAt=missingSince=0;tapFailed=false;
- $('go').disabled=true;$('solo').textContent='Hands-free start';lastFrame=-1;
+function resetSelection(auto=false){
+ current=previous=signature=holdAnchor=null;locked=stableAt=soloAt=missingSince=0;tapFailed=false;
+ autoAt=auto?performance.now()+3000:0;
+ $('go').disabled=true;$('go').hidden=!!game||auto;
+ $('go').textContent=auto?'Start now':'Begin measured round';
+ $('solo').textContent=auto?'Center a different ball':'Hands-free start';
+ $('resetBall').textContent=auto?'Select by tapping':stream&&sport==='basketball'?'Try auto start':'Select ball again';
+ lastFrame=-1;
+}
+function banner(text,go=false){
+ const w=canvas.width;
+ ctx.fillStyle=go?'#99ffcf':'#062432';ctx.fillRect(0,0,w,34);
+ ctx.fillStyle=go?'#062432':'#f0ffed';ctx.font='bold 19px system-ui';ctx.textAlign='center';
+ ctx.fillText(text,w/2,24,w-16);
+}
+function ballEdge(drill,ball){
+ if(drill.id!=='cross'||drill.sport!=='basketball'||!ball?.d)return drill.edge;
+ // Give a player farther from the camera two reachable gates.
+ return Math.max(drill.edge,Math.min(.415,.5-1.3*ball.d/canvas.width));
+}
+function autoSetup(t,w,h){
+ if(!current){
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.arc(w*.5,h*.555,Math.min(.095*w,.15*h),0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);
+  $('go').hidden=true;
+  banner(t<autoAt?'Step back with the ball':t-autoAt<8500?'Hold ball at waist in circle':'No ball · center or tap it');
+  $('setup').textContent=t-autoAt<8500?'Hold an orange or brown basketball still in the circle. The round starts on its own.':'No ball found. Try brighter light, move closer or tap the ball in the picture.';
+  return;
+ }
+ if(!holdAnchor||Math.hypot(current.x-holdAnchor.x,current.y-holdAnchor.y)>.055||Math.abs(current.d/holdAnchor.d-1)>.32){
+  holdAnchor=current;stableAt=t;
+ }
+ $('go').hidden=false;$('go').disabled=locked<3;
+ const left=Math.max(1,Math.ceil((stableAt+2000-t)/1000));
+ banner('Hold still · '+left);
+ $('setup').textContent='Amber ring on the ball? Wait for GO. If it picked something else, tap the ball.';
+ if(t-stableAt>=2000&&locked>=3)beginBall();
 }
 function sampleBall(x,y){
  const w=canvas.width,h=canvas.height;
@@ -86,38 +140,52 @@ function paint(t){
  if(feed.readyState>=2&&feed.videoWidth&&feed.videoHeight&&!feed.seeking&&(feed.currentTime!==lastFrame||ballUrl&&!game&&lastFrame===-1)){
   lastFrame=feed.currentTime;waitingAt=ballUrl&&!game?0:t;
   const w=canvas.width,h=Math.round(w*feed.videoHeight/feed.videoWidth);
-  if(canvas.height!==h)canvas.height=h;
+  if(canvas.height!==h){
+   canvas.height=h;
+   canvas.style.setProperty('--camera-ratio',w/h);
+   if(autoAt)resetSelection(true);
+  }
   ctx.drawImage(feed,0,0,w,h);pixels=ctx.getImageData(0,0,w,h).data;
-  const {y,edge,height:band}=game||activeDrill();
+  const drill=game||activeDrill();
+  const {y,height:band}=drill;
   if(soloAt&&t>=soloAt&&!signature)sampleBall(.5,y);
   const prior=previous;
-  current=signature?detect(pixels,w,h,signature,previous):null;
+  if(autoAt&&t>=autoAt)signature='orange';
+  current=signature?detect(pixels,w,h,signature,previous,!!autoAt||signature==='orange'&&!previous):null;
   if(current){
    if(soloAt&&prior&&Math.hypot(current.x-prior.x,current.y-prior.y)>.045)stableAt=0;
    previous=current;locked++;missingSince=0;
   }else{
-   locked=stableAt=0;missingSince||=t;
+   locked=stableAt=0;holdAnchor=null;missingSince||=t;
    if(t-missingSince>350)previous=null;
   }
+  const edge=autoAt?ballEdge(drill,current):drill.edge;
   ctx.strokeStyle='#d5ee86';ctx.lineWidth=2;
   ctx.strokeRect(1,(y-band)*h,edge*w-1,2*band*h);ctx.strokeRect((1-edge)*w,(y-band)*h,edge*w-1,2*band*h);
   if(current){ctx.beginPath();ctx.arc(current.x*w,current.y*h,Math.max(6,Math.sqrt(current.size/Math.PI)+3),0,2*Math.PI);ctx.strokeStyle='#ffbb51';ctx.stroke()}
   if(game){
-   game.trace.push([Math.max(0,Math.round(t-game.start)),current?+current.x.toFixed(4):null,current?+current.y.toFixed(4):null]);
-   scoreFrame(game,current,t);$('seconds').textContent=Math.min(30,Math.ceil(Math.max(0,30000-t+game.start)/1000));
+   const elapsed=Math.max(0,Math.round(t-game.start));
+   const point=current?{x:+current.x.toFixed(4),y:+current.y.toFixed(4)}:null;
+   game.trace.push([elapsed,point?.x??null,point?.y??null]);
+   scoreFrame(game,point,elapsed);$('seconds').textContent=Math.min(30,Math.ceil(Math.max(0,30000-t+game.start)/1000));
    $('metrics').textContent=game.attempts+' crossings · '+game.hits+' on target';
-   $('setup').textContent=current?'Move from one green gate to the other.':'Lost the ball. Show the selected color again or tap the ball to reacquire.';
+   const lost=!current&&t-missingSince>350;
+   banner(lost?'Lost · center or tap ball':'GO · '+$('seconds').textContent+'s · '+game.attempts+(game.attempts===1?' crossing':' crossings'),!lost);
+   $('setup').textContent=lost?'Lost the ball. Hold it in the middle again or tap it in the picture.':'Move from one green gate to the other.';
+  }else if(autoAt){
+   autoSetup(t,w,h);
   }else if(soloAt){
    ctx.beginPath();ctx.arc(w/2,y*h,17,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.stroke();
    if(!current||Math.hypot(current.x-.5,current.y-y)>.065){signature=previous=null;stableAt=locked=0}
    else stableAt||=t;
    const countdown=stableAt?Math.ceil((stableAt+2200-t)/1000):0;
    const prompt=t<soloAt?'Step back · '+Math.ceil((soloAt-t)/1000):stableAt?'Hold still · '+Math.max(1,countdown):'Center the ball';
-   ctx.font='bold 19px system-ui';ctx.fillStyle='#102834';ctx.fillRect(0,0,w,32);ctx.fillStyle='#adffea';ctx.fillText(prompt,10,23);
+   banner(prompt);
    $('setup').textContent=prompt+'. Keep a bright patch inside the white circle. The round starts automatically.';
    if(stableAt&&t-stableAt>=2200&&locked>=3)beginBall();
   }else{
    $('go').disabled=!current||(!ballUrl&&locked<3);
+   banner(current?'Ring on ball? Press Begin':tapFailed||signature?'Try another spot on ball':'Tap the ball to select it');
    $('setup').textContent=current?'Check the amber ring is on your ball. Begin when ready.':tapFailed||signature?'No clear match. Tap a solid patch away from seams or reflections.':ballUrl?'Find a clear frame and tap the ball.':'Choose Hands-free start or tap the ball in the picture.';
   }
  }
@@ -126,12 +194,15 @@ function paint(t){
 canvas.onclick=e=>{
  if(!pixels||feed.seeking)return;
  const rect=canvas.getBoundingClientRect();
- if(game){game.trace.push([Math.round(performance.now()-game.start),null,null]);scoreFrame(game,null,performance.now())}
+ if(game){
+  const elapsed=Math.round(performance.now()-game.start);
+  game.trace.push([elapsed,null,null]);scoreFrame(game,null,elapsed);
+ }
  resetSelection();sampleBall((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
 };
-$('resetBall').onclick=resetSelection;
+$('resetBall').onclick=()=>resetSelection(!!stream&&sport==='basketball'&&!autoAt);
 $('solo').onclick=()=>{
- const cancel=!!soloAt;resetSelection();
+ const cancel=!!soloAt;resetSelection(cancel&&sport==='basketball');
  if(!cancel){soloAt=performance.now()+5000;$('solo').textContent='Cancel hands-free start'}
 };
 $('ballSeek').oninput=()=>{if(!game&&ballUrl){resetSelection();pixels=null;feed.currentTime=Number($('ballSeek').value)}};
@@ -164,6 +235,7 @@ async function openBall(file){
    await feed.play();
   }
   if(ticket!==token)return;
+  if(!file&&sport==='basketball')resetSelection(true);
   clearTimeout(playTimer);lastFrame=-1;waitingAt=performance.now();frameId=requestAnimationFrame(paint);
  }catch(e){if(ticket===token)ballFailure(file?'This file could not play. Try an MP4.':cameraHelp(e))}
 }
@@ -173,7 +245,8 @@ function beginBall(){
  if(!current||(!ballUrl&&locked<3)||game)return;
  const ticket=token;
  game={start:performance.now(),...activeDrill(),trace:[],seen:0,frames:0,side:null,pending:null,hits:0,attempts:0,times:[]};
- soloAt=0;waitingAt=performance.now();
+ if(autoAt){game.autoBall=true;game.edge=ballEdge(game,current)}
+ soloAt=autoAt=0;holdAnchor=null;waitingAt=performance.now();
  for(const id of ['go','solo','resetBall','guideBall','ballSeekWrap'])$(id).hidden=true;
  $('mode').textContent=ballUrl?'VIDEO ROUND':'CAMERA ROUND';$('closeCam').textContent='Finish round';$('seconds').textContent=30;
  if(ballUrl)feed.play().catch(()=>{if(ticket===token)ballFailure('Video playback failed.')});
@@ -181,5 +254,8 @@ function beginBall(){
 $('go').onclick=beginBall;
 $('closeCam').onclick=()=>game?finishCamera():releaseCam();
 window.addEventListener('pagehide',releaseCam);
+matchMedia('(orientation: portrait)').addEventListener?.('change',e=>{
+ if(e.matches&&!$('camPanel').hidden)requestAnimationFrame(()=>$('camPanel').scrollIntoView({block:'start'}));
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('camPanel').hidden){if(game)finishCamera();else releaseCam()}});
 new MutationObserver(()=>{$('ballFile').disabled=$('camera').disabled}).observe($('camera'),{attributes:true,attributeFilter:['disabled']});

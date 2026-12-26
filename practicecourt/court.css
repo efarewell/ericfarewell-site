@@ -19,3 +19,16 @@
 #cameraSide,#footSide{margin-bottom:10px;max-width:100%}
 #view,#footView{width:auto;max-width:100%;max-height:55vh;margin:8px auto;object-fit:fill}
 #view{cursor:crosshair}
+#camPanel #view{max-height:62dvh;max-width:100%;height:auto;width:auto;width:min(100%,640px,calc(62dvh * var(--camera-ratio,1.333)))}
+#camPanel #setup{line-height:1.35;margin:8px 0}
+#camPanel #metrics:empty{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  #camPanel{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr) clamp(195px,30vw,290px);align-items:center;gap:10px;background:#062432;height:100vh;height:100dvh;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  body:has(#camPanel:not([hidden])){overflow:hidden}
+  #camPanel #view{display:block;width:auto;width:min(100%,calc((100dvh - 16px) * var(--camera-ratio,1.333)));height:auto;max-width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;justify-self:center}
+  #ballTools{max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  #ballTools .row{gap:6px;margin:6px 0}
+  #ballTools button{flex:1 0 100%;padding:9px 6px;font-size:14px;min-height:43px}
+  #camPanel #setup,#camPanel #metrics{font-size:15px;margin:6px 0;min-height:0}
+  #camPanel #guideBall{display:none}
+}
