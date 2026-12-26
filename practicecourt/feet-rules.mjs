@@ -13,7 +13,13 @@ export class FeetTracker{
  resetRound(){this.counts={left:0,right:0};this.events=[];this.validMs=0;this.active=false;this.lastT=null;this.reacquireSince=null;this.resetPhases();}
  resetPhases(){this.phases={left:{armed:false,outSince:null,homeSince:null},right:{armed:false,outSince:null,homeSince:null}};}
  calibrate(){this.baseline=null;this.calibrating=true;this.samples=[];this.resetRound();}
- start(t){if(!this.baseline)throw Error('Calibrate first');this.resetRound();this.active=true;this.startT=t;}
+ start(t,verifiedStance=false){
+  if(!this.baseline)throw Error('Calibrate first');
+  this.resetRound();this.active=true;this.startT=t;
+  // The live countdown has already verified a still stance. Count the first
+  // step immediately, but require a fresh stance after any tracking loss.
+  if(verifiedStance)this.reacquireSince=t-500;
+ }
  update(feet,t){
   if(!Number.isFinite(t)||(this.lastT!==null&&t<=this.lastT))return {valid:false,reason:'stale'};
   const gap=this.lastT===null?0:t-this.lastT;this.lastT=t;

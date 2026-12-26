@@ -9,11 +9,13 @@ function showDrill(){const d=activeDrill();$('drill').textContent=d.title;$('ins
  const player=$('lesson'),asset=d.sport+'-'+d.id;
  setupFilm(asset);$('gateGuide').open=false;player.pause();player.poster=asset+'.webp';player.src=asset+'.mp4';
  player.setAttribute('aria-label',d.title+' animated demonstration');player.load();
- $('sportSetup').textContent=d.sport==='soccer'?'Keep both feet and the floor in view.':'Leave room for the bounce at floor level and the return to your hand.';
+ $('sportSetup').textContent=d.sport==='soccer'?'Set the ball on the ground in the white circle. Keep both shoes clear of the ball for two seconds.':'Hold an orange or brown ball still in the white circle at waist height for two seconds.';
+ for(const link of document.querySelectorAll('a[href^="footwork"]'))link.href='footwork?sport='+d.sport;
  }
 function listDrills(){const options=drills.filter(d=>d.sport===sport).map(d=>new Option(d.title+' · '+d.focus,d.id));$('drillPicker').replaceChildren(...options);showDrill();}
 listDrills();$('drillPicker').onchange=showDrill;
 for(const id of ['basketball','soccer'])$(id).addEventListener('click',listDrills);
+if(new URLSearchParams(location.search).get('sport')==='soccer')$('soccer').click();
 new MutationObserver(()=>{$('drillPicker').disabled=$('camera').disabled;}).observe($('camera'),{attributes:true,attributeFilter:['disabled']});
 const sample={version:1,source:'synthetic',sport:'basketball',drill:'cross',frames:Array.from({length:181},(_,i)=>[i*50,...(i>72&&i<81?[null,null]:[.5+.34*Math.cos(i*Math.PI/15),.55+.19*Math.sin(i/17)])])};
 let replay;
