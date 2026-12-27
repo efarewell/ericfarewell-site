@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Cabin map | Teshhla</title><link rel="icon" href="../icon.svg"><link rel="stylesheet" href="lab.css">
+</head><body>
+<header><div class="brand"><a href="../" aria-label="Teshhla home"><img src="../teshhla.svg" alt="Teshhla"></a><span>Cabin map</span></div>
+<div class="actions"><button id="help">Guide</button><button id="new">New case</button><button id="saveTop" class="sand">Get report <span>↗</span></button></div></header>
+<main>
+<section class="workspace">
+<div class="intro"><div><div class="eyebrow" id="status"></div><h1>Where do you hear it?</h1></div><label class="car"><span>Vehicle</span><select id="car" aria-label="Vehicle"></select></label></div>
+<div class="schematic">
+<div class="views" aria-label="Camera views"><button data-view="iso">3D</button><button data-view="front">Cockpit</button><button data-view="rear">Rear</button><button data-view="plan">Top</button></div>
+<div class="planlabel">Overhead map &nbsp; / &nbsp; Front ↑</div>
+<div id="model"></div><div class="markers"></div>
+<div class="viewtools"><button data-zoom=".15" aria-label="Zoom in">+</button><button data-zoom="-.15" aria-label="Zoom out">−</button><button id="explode" aria-label="Separate trim in illustration" aria-pressed="false" title="Separate trim"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 6 8-4 8 4-8 4z M2 10l8 4 8-4M2 14l8 4 8-4"/></svg></button></div>
+<div id="focus"></div><div class="legend"><span><i></i>Heard here</span><span><i></i>Compare</span></div>
+<small class="move">Drag to rotate &nbsp; / &nbsp; Tap to mark</small>
+</div>
+<div class="loc"><div id="heard"></div><select id="pick" aria-label="Mark an additional area"></select><button class="link" id="clear">Clear</button><button class="link" id="mobileCheck">View checks ↓</button></div>
+<div class="conditions"><h2>When does it happen?</h2><div id="flags"></div></div>
+<label class="safety"><input id="stop" type="checkbox"><span>There’s a safety concern, a warning, a loose seat, a belt or latch issue, or unusual steering.</span></label>
+<p class="fine">Record the drive hands-free. Use this screen only when parked. Leave trim and safety systems intact. <a href="https://service.tesla.com/en-US/vin-recall-search" target="_blank" rel="noopener noreferrer">Check recalls ↗</a></p>
+</section>
+<section class="desk">
+<nav aria-label="Case tools"><button data-page="drive">Drive</button><button data-page="check">Checks</button><button data-page="listen">Mic</button><button data-page="phones">Lab</button><button data-page="case">Log</button></nav>
+<div id="drive" class="page" hidden></div><div id="alert" role="alert" hidden></div>
+<div id="phones" class="page" hidden></div><div id="check" class="page"></div>
+<div id="listen" class="page" hidden>
+<div class="eyebrow">Optional · Stationary noises only</div><h2>Compare two short samples.</h2>
+<p>In Park, repeat the same sound twice with the same device, angle and settings. Hold the phone in open air near each listening position. Keep clear of trim and airbags. Use only with everyone’s consent.</p>
+<div class="capture"><div id="samples"></div><details id="pairbox"><summary>Compare a synchronized recording</summary><p>For a shop recording with two separate microphones on one recorder, set position A to channel 1 and B to channel 2. Use matching gains and no automatic processing. A stereo mix from a phone won’t tell us how the back seat compares.</p><label class="file">Load two-channel file<input id="pair" type="file" accept="audio/*"></label><p class="fine">Replaces both readings. Compares the same 100 ms interval in both channels at the loudest combined event in the first six seconds.</p></details><p id="audioMsg" role="status"></p><progress max="6" value="0" id="bar" hidden></progress><button id="cancel" hidden>End sample</button></div>
+<div id="diff"></div>
+<p>One microphone measures level at one point. Reflections, voice, wind, gain and microphone processing can all change the reading. A louder sample cannot tell you which part rattled. Use Drive for full road recordings.</p>
+<details><summary>What can the shop measure?</summary><div id="shopAudio"></div></details>
+</div>
+<div id="case" class="page" hidden>
+<div class="eyebrow">Private record</div><h2>What changed?</h2><p id="caseInfo"></p><button id="adopt" hidden>Copy example to a new case</button><div id="history"></div>
+<details id="roadContext"><summary>Add speed and road context</summary><p>Review saved Dashcam clips in Park if your car shows speed. Speeds are approximate. Log the road surface, steering, climate and event time after the drive. No driver filming or device operation.</p>
+<div class="pairFields"><label>Speed, mph<input id="roadSpeed" type="number" min="0" max="250" step="1" placeholder="Optional"></label><label>Clip offset<input id="roadTime" maxlength="12" placeholder="mm:ss"></label></div>
+<label>Conditions<input id="roadDetail" maxlength="180" placeholder="Surface, steering, fan, occupancy"></label><button id="addRoad">Add to case notes</button><p id="roadMsg" role="status"></p></details>
+<label>Describe the sound and the last repair<textarea id="notes" maxlength="1800" rows="4" placeholder="Speed, road, fan, occupancy, what changed after service…"></textarea></label>
+<label>Result<select id="result"><option value="open">Open / still investigating</option><option value="same">Repair made / sound remains</option><option value="fixed">Quiet so far / source uncertain</option><option value="verified">Source confirmed and retested</option></select></label>
+<div id="verified" hidden><label>Confirmed source<select id="actual"></select></label><label>How was it isolated and retested?<textarea id="proof" rows="3" maxlength="900" placeholder="Part, intervention and result on the same trigger"></textarea></label></div>
+<label>Actual shop time, if known (minutes)<input type="number" min="0" max="100000" id="spent" placeholder="Optional"></label>
+<div class="buttonrow"><button id="save" class="primary">Save on device</button><button id="report">Get report ↗</button></div><div role="status" id="msg"></div>
+<p class="fine">Skip names, VINs and phone numbers. Saved records stay in this browser unless you export them. Local file storage can be temporary.</p>
+<div class="rule"></div><h3>What have we learned?</h3><label>Filter by condition<select id="historyFilter"></select></label><div id="learn"></div>
+<div class="buttonrow"><button id="export">Export log</button><label class="file">Import log<input id="import" type="file" accept="application/json,.json"></label></div>
+<div id="records"></div></div>
+</section>
+</main>
+<footer><span>Independent owner tool in beta. No Tesla affiliation. Cabin geometry is illustrative.</span><button id="demo" class="link">Load example</button><button id="refs" class="link">Evidence library ↗</button></footer>
+<dialog id="modal"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
+<section id="print"></section><script src="lab.js"></script>
+</body></html>

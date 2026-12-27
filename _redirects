@@ -39,3 +39,6 @@
 /paper-plane/03-Start.html    /secondbrain/03-Start    301
 /paper-plane/*    /secondbrain/:splat    301
 /assets/images/paper-plane-map.png    /assets/images/secondbrain-map.png    301
+/Teshhla    /Teshhla/    301
+/teshhla    /Teshhla/    301
+/teshhla/    /Teshhla/    301
