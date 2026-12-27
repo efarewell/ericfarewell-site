@@ -32,3 +32,19 @@
   #camPanel #setup,#camPanel #metrics,#footStage #footSignal{font-size:15px;margin:6px 0;min-height:0}
   #camPanel #guideBall{display:none}
 }
+.patternCard{margin:16px 0;padding:15px 18px;background:#0b2831;border-left:3px solid #8aefd1;border-radius:5px}
+.patternCard small{color:#8aefd1}
+.patternCard strong{display:block;font-size:21px;margin:4px 0}
+.patternCard p{margin:4px 0;font-size:16px}
+.soundControl{margin:18px 0}
+.soundRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.soundRow select{flex:1;min-width:150px;padding-inline:8px}
+.soundRow button{padding-inline:12px}
+#audioStatus{color:#c6dee2;letter-spacing:0;font-size:14px}
+#footMetrics:empty{display:none}
+#liveMute{color:#b7efe0;background:#0b2831}
+#liveMute[aria-pressed=true]{color:#ffcf84}
+@media (orientation:landscape) and (max-height:560px){
+ #ballTools #closeCam,#footTools #footClose,#ballTools #liveMute,#footTools #liveMute,#footTools #footStop{flex:1 1 auto;font-size:13px}
+ #footMetrics,#metrics{font-size:14px;margin:3px 0}
+}

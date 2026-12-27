@@ -3,6 +3,7 @@ const canvas = $('view'), ctx = canvas.getContext('2d',{willReadFrequently:true}
 let stream, token = 0, signature, previous, pixels, frameId, lastFrame, game, current, locked;
 let ballUrl,soloAt=0,stableAt=0,waitingAt=0,missingSince=0,tapFailed=false,playTimer;
 let autoAt=0,holdAnchor=null,soccerIdentity=null;
+let shoes=null;
 const ballControls=['camera','guided','demo','basketball','soccer','cameraSide','ballFile'];
 function detect(data,w,h,color,prior,acquiring=false) {
   const mask = new Uint8Array(w*h), queue = new Int32Array(w*h);
@@ -51,6 +52,8 @@ function detect(data,w,h,color,prior,acquiring=false) {
   return best;
 }
 function releaseCam(){
+  shoes?.close();shoes=null;
+  if(PracticeCoach.active())PracticeCoach.end();
   token++;cancelAnimationFrame(frameId);
   if(stream)stream.getTracks().forEach(t=>t.stop());
   clearTimeout(playTimer);feed.onended=null;feed.onerror=null;feed.pause();stream=null;feed.srcObject=null;feed.removeAttribute('src');feed.load();
@@ -67,11 +70,16 @@ function finishCamera(){
   lastId=String(Date.now());
   const trace={version:1,source:"camera",localFile:!!ballUrl,sport,drill:g.id,frames:g.trace};
   if(g.autoBall){trace.autoBall=true;trace.edge=g.edge;}
-  practiceHistory.unshift({id:lastId,sport,drill:g.id,trace,seconds,cue:$('cue').value.trim(),note:'',camera:true,focus:$('focus').value,interval:g.times.length?g.times.reduce((a,b)=>a+b,0)/g.times.length/1000:null,hits:g.hits,attempts:g.attempts,coverage});
+  const pattern=g.pattern.report(),touches=g.touches?.report();
+  if(g.shoeSamples)trace.shoeSamples=g.shoeSamples;
+  practiceHistory.unshift({id:lastId,sport,drill:g.id,trace,pattern,touches,seconds,cue:$('cue').value.trim(),note:'',camera:true,focus:$('focus').value,interval:g.times.length?g.times.reduce((a,b)=>a+b,0)/g.times.length/1000:null,hits:g.hits,attempts:g.attempts,coverage});
+  PracticeCoach.finish(coverage>=75?pattern.count:null);
   const local=!!ballUrl;
   releaseCam();$('result').hidden=false;$('note').value='';$('figures').replaceChildren();$('debrief').textContent='';
   $('summary').textContent=g.hits+' on target out of '+g.attempts+' observed crossings. Target accuracy: '+(g.attempts?Math.round(100*g.hits/g.attempts)+'%':'unavailable')+'. Tracking coverage: '+coverage+'%.'+(coverage<75?' Partial tracking. Some movements may be missing.':'');
   if(local)$('summary').textContent='Local video. '+$('summary').textContent;
+  $('summary').textContent+=' '+PracticeMotion.plan(g.id,sport)[1];
+  if(touches)$('summary').textContent+=touches.observed>=3?' Estimated touches near each shoe · '+touches.left+' left and '+touches.right+' right.':' Touch estimate unavailable. Keep both shoes and the ball visible together.';
   if(!g.attempts)$('summary').textContent+=' Start in one green gate and move all the way to the other.'+(sport==='soccer'?' Small touches in the middle do not count.':' A bounce in place does not count.');
   $('saved').textContent=persist()?'Round saved.':'Device storage unavailable.';renderHistory();
   $('mode').textContent='COMPLETE';$('coach').textContent='What helped you reach the target?';
@@ -84,6 +92,7 @@ function ballFailure(message){
  $('cameraError').scrollIntoView({block:'center'});
 }
 function resetSelection(auto=false){
+ if(!game)PracticeCoach.wait(0);
  current=previous=signature=holdAnchor=soccerIdentity=null;locked=stableAt=soloAt=missingSince=0;tapFailed=false;
  autoAt=auto?performance.now()+3000:0;
  $('go').disabled=true;$('go').hidden=!!game||auto;
@@ -106,6 +115,7 @@ function ballEdge(drill,ball){
 function autoSetup(t,w,h,y){
  const soccer=sport==='soccer';
  if(!current){
+  if(!stableAt)PracticeCoach.wait(0,'Bring the ball into the circle.');
   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.arc(w*.5,h*(soccer?y:.555),Math.min(.095*w,.15*h),0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);
   $('go').hidden=true;
@@ -119,6 +129,7 @@ function autoSetup(t,w,h,y){
  $('go').hidden=false;$('go').disabled=locked<3;
  const left=Math.max(1,Math.ceil((stableAt+2000-t)/1000));
  banner('Hold still · '+left);
+ PracticeCoach.wait(left);
  $('setup').textContent='Amber ring on the ball? Wait for GO. If it picked something else, tap the ball.';
  if(t-stableAt>=2000&&locked>=3)beginBall();
 }
@@ -185,9 +196,18 @@ function paint(t){
    const point=current?{x:+current.x.toFixed(4),y:+current.y.toFixed(4)}:null;
    game.trace.push([elapsed,point?.x??null,point?.y??null]);
    scoreFrame(game,point,elapsed);$('seconds').textContent=Math.min(30,Math.ceil(Math.max(0,30000-t+game.start)/1000));
-   $('metrics').textContent=game.attempts+' crossings · '+game.hits+' on target';
+   game.pattern.update(game,point,elapsed);
+   if(shoes){
+    const ball=point&&current.d?{...point,d:current.d}:null;
+    shoes.sample(game,feed,t,elapsed,ball,w,h);
+   }
+   const drillCount=game.pattern.count;
+   const touchStatus=shoes?(shoes.status()||(elapsed-game.lastShoes>1100?'Show both shoes for touches':game.touches.events.length+' estimated touches')):'';
+   const text=game.attempts+' crossings · '+game.hits+' on target'+(touchStatus?' · '+touchStatus:'');
+   if($('metrics').textContent!==text)$('metrics').textContent=text;
+   PracticeCoach.progress(elapsed,drillCount,!!point);
    const lost=!current&&t-missingSince>350;
-   banner(lost?'Lost · center or tap ball':'GO · '+$('seconds').textContent+'s · '+game.attempts+(game.attempts===1?' crossing':' crossings'),!lost);
+   banner(lost?'Lost · center or tap ball':'GO · '+$('seconds').textContent+'s · '+drillCount+' '+game.pattern.label.toLowerCase(),!lost);
    $('setup').textContent=lost?'Lost the ball. Hold it in the middle again or tap it in the picture.':'Move from one green gate to the other.';
   }else if(autoAt){
    autoSetup(t,w,h,y);
@@ -196,6 +216,7 @@ function paint(t){
    if(!current||Math.hypot(current.x-.5,current.y-y)>.065){signature=previous=null;stableAt=locked=0}
    else stableAt||=t;
    const countdown=stableAt?Math.ceil((stableAt+2200-t)/1000):0;
+   PracticeCoach.wait(stableAt?Math.max(1,countdown):0,'Center the ball.');
    const prompt=t<soloAt?'Step back · '+Math.ceil((soloAt-t)/1000):stableAt?'Hold still · '+Math.max(1,countdown):'Center the ball';
    banner(prompt);
    $('setup').textContent=prompt+'. Keep a bright patch inside the white circle. The round starts automatically.';
@@ -214,6 +235,11 @@ canvas.onclick=e=>{
  if(game){
   const elapsed=Math.round(performance.now()-game.start);
   game.trace.push([elapsed,null,null]);scoreFrame(game,null,elapsed);
+  game.pattern.update(game,null,elapsed);
+  if(game.touches){
+   game.shoeEpoch++;game.shoeSamples.push([elapsed,null]);game.touches.clear();
+   shoes?.close();shoes=null;
+  }
  }
  resetSelection();sampleBall((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
 };
@@ -225,6 +251,7 @@ $('solo').onclick=()=>{
 $('ballSeek').oninput=()=>{if(!game&&ballUrl){resetSelection();pixels=null;feed.currentTime=Number($('ballSeek').value)}};
 async function openBall(file){
  if(round||stream||ballUrl)return;
+ PracticeCoach.arm('ball',activeDrill().id,sport,!!file);
  const ticket=++token;
  for(const id of ballControls)$(id).disabled=true;
  for(const id of ['cameraError','result'])$(id).hidden=true;
@@ -253,6 +280,7 @@ async function openBall(file){
   }
   if(ticket!==token)return;
   if(!file)resetSelection(true);
+  if(sport==='soccer'&&typeof shoeSensor==='function')shoes=shoeSensor();
   clearTimeout(playTimer);lastFrame=-1;waitingAt=performance.now();frameId=requestAnimationFrame(paint);
  }catch(e){if(ticket===token)ballFailure(file?'This file could not play. Try an MP4.':cameraHelp(e))}
 }
@@ -262,6 +290,11 @@ function beginBall(){
  if(!current||(!ballUrl&&locked<3)||game)return;
  const ticket=token;
  game={start:performance.now(),...activeDrill(),trace:[],seen:0,frames:0,side:null,pending:null,hits:0,attempts:0,times:[]};
+ game.pattern=new PracticeMotion.Ball(game);
+ if(sport==='soccer'){
+  game.touches=new PracticeMotion.Touches();game.shoeSamples=[];game.shoeEpoch=0;game.lastShoes=-Infinity;
+  if(signature!=='soccer'){shoes?.close();shoes=null;}
+ }
  if(autoAt){
   game.autoBall=true;game.edge=ballEdge(game,current);
   if(sport==='soccer')soccerIdentity=current;
@@ -269,6 +302,7 @@ function beginBall(){
  soloAt=autoAt=0;holdAnchor=null;waitingAt=performance.now();
  for(const id of ['go','solo','resetBall','guideBall','ballSeekWrap'])$(id).hidden=true;
  $('mode').textContent=ballUrl?'VIDEO ROUND':'CAMERA ROUND';$('closeCam').textContent='Finish round';$('seconds').textContent=30;
+ PracticeCoach.go($('focus').value==='recall');
  if(ballUrl)feed.play().catch(()=>{if(ticket===token)ballFailure('Video playback failed.')});
 }
 $('go').onclick=beginBall;

@@ -6,6 +6,9 @@ function setupFilm(asset){
 }
 function activeDrill(){return drills.find(d=>d.sport===sport && d.id===$('drillPicker').value)||drills.find(d=>d.sport===sport);}
 function showDrill(){const d=activeDrill();$('drill').textContent=d.title;$('instructions').textContent=d.instruction;
+ const plan=PracticeMotion.plan(d.id,d.sport);
+ $('patternTitle').textContent=plan[0];$('patternGuide').textContent=plan[1];
+ $('shoeNote').hidden=d.sport!=='soccer';
  const player=$('lesson'),asset=d.sport+'-'+d.id;
  setupFilm(asset);$('gateGuide').open=false;player.pause();player.poster=asset+'.webp';player.src=asset+'.mp4';
  player.setAttribute('aria-label',d.title+' animated demonstration');player.load();
@@ -40,6 +43,12 @@ $('analyze').onclick=async()=>{
  try{const data=analyze(trace);
  replay=trace;$('scrub').max=trace.frames.length-1;$('scrub').value=0;$('labReport').hidden=false;plot();
  $('breakdown').replaceChildren();for(const [label,value] of [['Crossings',data.attempts],['On target',data.hits],['Frames tracked',data.coverage+'%'],['Left arrivals',data.left],['Right arrivals',data.right],['Tracking gaps',data.gaps]]){const d=document.createElement('div'),n=document.createElement('strong'),l=document.createElement('small');n.textContent=value;l.textContent=label;d.append(n,l);$('breakdown').append(d);}
+ const extra=[[data.pattern.label,data.pattern.count]];
+ if(data.touches?.observed>=3)extra.push(['Estimated left touches',data.touches.left],['Estimated right touches',data.touches.right]);
+ for(const [label,value] of extra){
+  const div=document.createElement('div'),num=document.createElement('strong'),caption=document.createElement('small');
+  num.textContent=value;caption.textContent=label;div.append(num,caption);$('breakdown').append(div);
+ }
  $('labStatus').textContent=(trace.source==='synthetic'?'Simulated sample':trace.localFile?'Local video':'Camera round')+' · rules '+data.rules;
  }catch{$('labStatus').textContent='The report could not run. You can export the trace and retry.';}finally{$('analyze').disabled=false;$('session').disabled=false;}
 };
