@@ -127,7 +127,9 @@ function autoSetup(t,w,h,y){
   holdAnchor=current;stableAt=t;
  }
  $('go').hidden=false;$('go').disabled=locked<3;
- const left=Math.max(1,Math.ceil((stableAt+2000-t)/1000));
+ // Subtract timestamps first. Rounding an absolute timestamp can announce
+ // a spurious "three" for a single frame on high-resolution clocks.
+ const left=Math.max(1,Math.ceil((2000-(t-stableAt))/1000));
  banner('Hold still · '+left);
  PracticeCoach.wait(left);
  $('setup').textContent='Amber ring on the ball? Wait for GO. If it picked something else, tap the ball.';
@@ -215,7 +217,7 @@ function paint(t){
    ctx.beginPath();ctx.arc(w/2,y*h,17,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.stroke();
    if(!current||Math.hypot(current.x-.5,current.y-y)>.065){signature=previous=null;stableAt=locked=0}
    else stableAt||=t;
-   const countdown=stableAt?Math.ceil((stableAt+2200-t)/1000):0;
+   const countdown=stableAt?Math.min(2,Math.ceil((2200-(t-stableAt))/1000)):0;
    PracticeCoach.wait(stableAt?Math.max(1,countdown):0,'Center the ball.');
    const prompt=t<soloAt?'Step back · '+Math.ceil((soloAt-t)/1000):stableAt?'Hold still · '+Math.max(1,countdown):'Center the ball';
    banner(prompt);
