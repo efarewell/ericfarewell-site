@@ -40,7 +40,8 @@
 .soundRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .soundRow select{flex:1;min-width:150px;padding-inline:8px}
 .soundRow button{padding-inline:12px}
-#audioStatus{color:#c6dee2;letter-spacing:0;font-size:14px}
+#audioStatus,#tempoHelp{color:#c6dee2;letter-spacing:0;font-size:14px}
+#metronome{border-left:3px solid var(--teal);padding-left:12px}
 #footMetrics:empty{display:none}
 #liveMute{color:#b7efe0;background:#0b2831}
 #liveMute[aria-pressed=true]{color:#ffcf84}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#134f5c"><link rel="canonical" href="https://ericfarewell.com/practicecourt/"><title>Practice Court · A field journal for better practice</title><link rel="stylesheet" href="court.css?v=tracking-6"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#134f5c"><link rel="canonical" href="https://ericfarewell.com/practicecourt/"><title>Practice Court · A field journal for better practice</title><link rel="stylesheet" href="court.css?v=tracking-7"></head><body>
 <header><a class="brand" href="#top"><i aria-hidden="true">✧</i> Practice Court</a><button id="historyToggle" aria-controls="history" aria-expanded="false">Practice journal</button></header>
 <main id="top">
 <section class="hero"><img src="otter-cart.webp" alt="Cartoon portrait of Coach Otter"><div><small>Practice with Coach Otter</small><h1>Find your<br><em>rhythm.</em></h1><p>Bring a ball. I’ll watch the crossings.<br>You decide what feels worth repeating.</p><button class="primary" id="choose">Choose a practice ↓</button> <a href="footwork" class="practiceLink" style="display:inline-block;padding:12px">Track feet</a><p style="font-size:1rem"><a href="/practicecourt/share" style="display:inline-block;background:#134f5c;color:white;border-radius:6px;padding:12px 18px;font-weight:650;text-decoration:none">Join the free alpha</a><br><span style="display:block;margin-top:8px;font-size:.93rem">Adults can share a clip to help train our trackers.</span></p></div></section>
@@ -6,7 +6,21 @@
 <div class="layout"><section class="paper" id="practice"><small>Training floor</small><div class="row sport" aria-label="Sport"><button id="basketball" aria-pressed="true">Basketball</button><button id="soccer" aria-pressed="false">Soccer</button></div><label for="drillPicker">Choose a drill</label><select id="drillPicker"></select><h2 id="drill">Crossover gates</h2><p id="instructions">Place two markers a step apart. Cross the ball from one side to the other at a pace you can repeat.</p>
 <figure class="lesson liveLesson"><video id="studyFilm" controls muted playsinline preload="none" aria-label="Practice Court technique study"></video><figcaption>Practice Court original · AI-illustrated technique sequence</figcaption></figure><details id="gateGuide"><summary>See the six-second gate pattern</summary><figure class="lesson"><video id="lesson" controls muted playsinline loop preload="none" aria-label="Animated drill demonstration"></video><figcaption>Practice Court movement diagram</figcaption></figure></details>
 <p><strong>Start hands-free.</strong> Turn on the camera and step back. <span id="sportSetup"></span> Wait for GO, then move the ball between the green gates.</p><p class="fineprint">Look for an amber ring around the ball. If it misses, move closer or choose Use center color instead. A crossing counts when the ball goes from one gate to the other.</p><p><a class="practiceLink" href="#camera-guide">See illustrated camera setup for phone, tablet or laptop</a></p><p><a class="practiceLink" href="footwork">Track your feet instead</a></p>
-<div class="patternCard"><small>What counts</small><strong id="patternTitle"></strong><p id="patternGuide"></p><p class="fineprint" id="shoeNote" hidden>For estimated touches, keep both shoes visible and start with the ball between them. A nearby shoe and a change in ball movement suggest contact. The camera can miss touches.</p></div><div class="soundControl"><label for="audioMode">Round audio</label><div class="soundRow"><select id="audioMode"><option value="voice">Spoken coaching</option><option value="tones">Signals only</option><option value="off">Sound off</option></select><button type="button" id="testAudio">Test sound</button></div><small id="audioStatus" role="status"></small></div><label for="focus">Round focus</label><select id="focus"><option value="control">Control · land in the gates</option><option value="rhythm">Rhythm · keep an even pace</option><option value="recall">Quiet recall · try it on your own</option></select><label for="cameraSide">Camera</label> <select id="cameraSide"><option value="user">Front / webcam</option><option value="environment">Rear camera</option></select><div class="row actions"><button id="camera" class="primary">Start camera practice</button><button id="guided">Timer only</button><button id="demo">Try screen demo</button></div><label class="fileLabel pc-file">Track a saved video on this device<input type="file" accept="video/*" id="ballFile"></label><p class="fineprint">Video analysis stays here. Joining the alpha sends a clip separately and does not score it.</p><p id="cameraError" role="alert" hidden></p></section>
+<div class="patternCard"><small>What counts</small><strong id="patternTitle"></strong><p id="patternGuide"></p><p class="fineprint" id="shoeNote" hidden>For estimated touches, keep both shoes visible and start with the ball between them. A nearby shoe and a change in ball movement suggest contact. The camera can miss touches.</p></div><div class="soundControl"><label for="audioMode">Round audio</label><div class="soundRow"><select id="audioMode"><option value="voice">Spoken coaching</option><option value="tones">Signals only</option><option value="off">Sound off</option></select><button type="button" id="testAudio">Test sound</button></div><small id="audioStatus" role="status"></small></div><label for="focus">Round focus</label><select id="focus"><option value="control">Control · land in the gates</option><option value="rhythm">Rhythm · keep an even pace</option><option value="recall">Quiet recall · try it on your own</option></select>
+<div class="soundControl" id="metronome" hidden>
+  <label for="tempo">Metronome</label>
+  <div class="soundRow">
+    <select id="tempo" aria-describedby="tempoHelp">
+      <option value="60">60 BPM</option>
+      <option value="80">80 BPM</option>
+      <option value="100" selected>100 BPM</option>
+      <option value="120">120 BPM</option>
+    </select>
+    <button type="button" id="previewBeat">Hear 4 beats</button>
+  </div>
+  <small id="tempoHelp" role="status"></small>
+</div>
+<label for="cameraSide">Camera</label> <select id="cameraSide"><option value="user">Front / webcam</option><option value="environment">Rear camera</option></select><div class="row actions"><button id="camera" class="primary">Start camera practice</button><button id="guided">Timer only</button><button id="demo">Try screen demo</button></div><label class="fileLabel pc-file">Track a saved video on this device<input type="file" accept="video/*" id="ballFile"></label><p class="fineprint">Video analysis stays here. Joining the alpha sends a clip separately and does not score it.</p><p id="cameraError" role="alert" hidden></p></section>
 <section class="coachCard"><div class="portrait" aria-hidden="true"></div><small>Your corner</small><h2 id="coachName">Coach Otter</h2><blockquote id="message">“Try one slow crossing and one quick one. Which would you take into a game?”</blockquote>
 <label for="voice">Coaching style</label><select id="voice"><option value="direct">Direct</option><option value="playful">Playful</option><option value="quiet">Quiet</option></select><div class="row"><button id="hint">Give me a cue</button></div>
 <label for="cue">My cue word</label><input id="cue" maxlength="50" placeholder="e.g. steady"><button id="reuse" class="reuse" hidden></button></section></div>
@@ -33,7 +47,7 @@ function renderHistory() {
   $('entries').replaceChildren();
   for (const item of practiceHistory) {
     const li = document.createElement('li');
-    li.textContent = (drills.find(d=>d.sport===item.sport && d.id===item.drill)?.title || sports[item.sport][0]) + ' · ' + new Date(Number(item.id)).toLocaleDateString() + ' · ' + item.seconds + ' sec' + (item.camera ? ' · Camera: ' + item.hits + '/' + item.attempts + ' on target · coverage ' + item.coverage + '%' : '') + (item.pattern?' · '+item.pattern.count+' '+item.pattern.label.toLowerCase():'') + (item.touches?.observed>=3?' · '+item.touches.count+' estimated touches':'') + (item.cue ? ' · Cue: ' + item.cue : '') + (item.note ? ' · ' + item.note : '') + ' ';
+    li.textContent = (drills.find(d=>d.sport===item.sport && d.id===item.drill)?.title || sports[item.sport][0]) + ' · ' + new Date(Number(item.id)).toLocaleDateString() + ' · ' + item.seconds + ' sec' + (item.bpm?' · '+item.bpm+' BPM':'') + (item.camera ? ' · Camera: ' + item.hits + '/' + item.attempts + ' on target · coverage ' + item.coverage + '%' : '') + (item.pattern?' · '+item.pattern.count+' '+item.pattern.label.toLowerCase():'') + (item.touches?.observed>=3?' · '+item.touches.count+' estimated touches':'') + (item.cue ? ' · Cue: ' + item.cue : '') + (item.note ? ' · ' + item.note : '') + ' ';
     const remove = document.createElement('button');
     remove.textContent = 'Delete';
     remove.onclick = () => { practiceHistory = practiceHistory.filter(entry => entry.id !== item.id); persist(); renderHistory(); };
@@ -59,7 +73,8 @@ function start(demo) {
   $('count').textContent = '0';
   $('seconds').textContent = '30';
   $('roundTitle').scrollIntoView({block:'start'});
-  if(!demo){PracticeCoach.arm('ball',round.drill,sport,true);PracticeCoach.go($('focus').value==='recall');}
+  if(demo)PracticeCoach.end();
+  else{PracticeCoach.arm('ball',round.drill,sport,true);PracticeCoach.go($('focus').value==='recall');}
   $(demo ? 'right' : 'stop').focus({preventScroll:true});
   timer = setInterval(() => {
     const remaining = Math.max(0, 30 - Math.floor((performance.now() - round.start) / 1000));
@@ -90,7 +105,7 @@ function finish() {
   if (!demo) {
     lastId = String(Date.now());
     const seconds = Math.min(30, Math.round((performance.now() - began) / 1000));
-    practiceHistory.unshift({id:lastId,sport,drill,cue,seconds,focus:$('focus').value,note:''});
+    practiceHistory.unshift({id:lastId,sport,drill,cue,seconds,bpm:PracticeCoach.tempo(),focus:$('focus').value,note:''});
     $('summary').textContent = seconds + ' seconds of guided practice. This round has no camera score.';
     $('note').value = '';
     $('saved').textContent = persist() ? 'Round saved on this device.' : 'Storage is unavailable in this browser.';
@@ -120,4 +135,4 @@ $('historyToggle').onclick = () => {
 };
 $('exportJournal').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),rounds:practiceHistory},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='practice-court-journal.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 renderHistory();
-</script><script src="rules.js?v=4"></script><script src="camera-help.js?v=3"></script><script src="soccer-ball.js?v=5"></script><script src="movement.js?v=6"></script><script src="live-coach.js?v=6"></script><script src="shoe-sensor.js?v=6"></script><script src="camera.js?v=6"></script><script src="coach.js?v=6"></script><script src="analysis.js?v=6"></script><script src="studio.js?v=6"></script></body></html>
+</script><script src="rules.js?v=4"></script><script src="camera-help.js?v=3"></script><script src="ball-background.js?v=7"></script><script src="soccer-ball.js?v=7"></script><script src="movement.js?v=6"></script><script src="live-coach.js?v=7"></script><script src="shoe-sensor.js?v=6"></script><script src="camera.js?v=7"></script><script src="coach.js?v=7"></script><script src="analysis.js?v=6"></script><script src="studio.js?v=6"></script></body></html>

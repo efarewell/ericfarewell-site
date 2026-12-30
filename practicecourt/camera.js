@@ -3,9 +3,9 @@ const canvas = $('view'), ctx = canvas.getContext('2d',{willReadFrequently:true}
 let stream, token = 0, signature, previous, pixels, frameId, lastFrame, game, current, locked;
 let ballUrl,soloAt=0,stableAt=0,waitingAt=0,missingSince=0,tapFailed=false,playTimer;
 let autoAt=0,holdAnchor=null,soccerIdentity=null;
-let shoes=null;
+let shoes=null,foreground=null;
 const ballControls=['camera','guided','demo','basketball','soccer','cameraSide','ballFile'];
-function detect(data,w,h,color,prior,acquiring=false) {
+function detect(data,w,h,color,prior,acquiring=false,accept=null,initialDiameter=0) {
   const mask = new Uint8Array(w*h), queue = new Int32Array(w*h);
   const orange=color==='orange',short=Math.min(w,h);
   for(let i=0;i<mask.length;i++){
@@ -36,8 +36,17 @@ function detect(data,w,h,color,prior,acquiring=false) {
     if(orange){
       const d=Math.round((bw+bh)/2),fill=n/(bw*bh);
       if(d<short*.038||d>short*.22||fill<.40||ratio<.48||ratio>2)continue;
-      if(acquiring&&(Math.abs(x-.5)>.09||y<.40||y>.71||d<short*.052||d>short*.14||ratio<.70||ratio>1.5||fill<.53||fill>.94))continue;
+      // Centering is only required at setup. Recover at either gate when
+      // the player keeps dribbling through a brief occlusion.
+      if(acquiring){
+        if(ratio<.70||ratio>1.5||fill<.53||fill>.94)continue;
+        if(initialDiameter){
+          if(y<.27||d<initialDiameter*.72||d>initialDiameter*1.42)continue;
+        }else if(Math.abs(x-.5)>.09||y<.40||y>.71||d<short*.052||d>short*.14)continue;
+      }
+      if(initialDiameter&&(d<initialDiameter*.57||d>initialDiameter*1.65))continue;
       if(prior&&(dist>.31||d<prior.d*.48||d>prior.d*1.8))continue;
+      if(accept&&!accept(data,x*w,y*h,d))continue;
       const score=Math.sqrt(n)*Math.min(ratio,1/ratio)/(1+14*(prior?dist:Math.hypot(x-.5,y-.56)));
       if(score>bestScore){bestScore=score;best={x,y,size:n,d};}
       continue;
@@ -46,12 +55,14 @@ function detect(data,w,h,color,prior,acquiring=false) {
       const dx=Math.max(minX-prior.x*w,prior.x*w-maxX,0),dy=Math.max(minY-prior.y*h,prior.y*h-maxY,0);
       if(Math.hypot(dx,dy)>3||dist>.13)continue;
     }else if(prior && (dist>.35 || n/prior.size>5 || n/prior.size<.18))continue;
+    if(accept&&!accept(data,x*w,y*h,2*Math.sqrt(n/Math.PI)))continue;
     const score=Math.sqrt(n)/(1+(prior?.tap?95:24)*dist);
     if(score>bestScore){bestScore=score;best={x,y,size:n};}
   }
   return best;
 }
 function releaseCam(){
+  foreground=null;
   shoes?.close();shoes=null;
   if(PracticeCoach.active())PracticeCoach.end();
   token++;cancelAnimationFrame(frameId);
@@ -72,7 +83,7 @@ function finishCamera(){
   if(g.autoBall){trace.autoBall=true;trace.edge=g.edge;}
   const pattern=g.pattern.report(),touches=g.touches?.report();
   if(g.shoeSamples)trace.shoeSamples=g.shoeSamples;
-  practiceHistory.unshift({id:lastId,sport,drill:g.id,trace,pattern,touches,seconds,cue:$('cue').value.trim(),note:'',camera:true,focus:$('focus').value,interval:g.times.length?g.times.reduce((a,b)=>a+b,0)/g.times.length/1000:null,hits:g.hits,attempts:g.attempts,coverage});
+  practiceHistory.unshift({id:lastId,sport,drill:g.id,trace,pattern,touches,seconds,cue:$('cue').value.trim(),note:'',camera:true,focus:$('focus').value,bpm:PracticeCoach.tempo(),interval:g.times.length?g.times.reduce((a,b)=>a+b,0)/g.times.length/1000:null,hits:g.hits,attempts:g.attempts,coverage});
   PracticeCoach.finish(coverage>=75?pattern.count:null);
   const local=!!ballUrl;
   releaseCam();$('result').hidden=false;$('note').value='';$('figures').replaceChildren();$('debrief').textContent='';
@@ -92,6 +103,7 @@ function ballFailure(message){
  $('cameraError').scrollIntoView({block:'center'});
 }
 function resetSelection(auto=false){
+ foreground=null;
  if(!game)PracticeCoach.wait(0);
  current=previous=signature=holdAnchor=soccerIdentity=null;locked=stableAt=soloAt=missingSince=0;tapFailed=false;
  autoAt=auto?performance.now()+3000:0;
@@ -144,7 +156,9 @@ function sampleBall(x,y){
   const i=4*((b+dy)*w+a+dx),color=Array.from(pixels.slice(i,i+3));
   const hit=detect(pixels,w,h,color,{x,y,tap:true});
   if(hit&&(!soloAt||hit.size>=35&&hit.size<w*h*.035&&Math.hypot(hit.x-x,hit.y-y)<.055)){
-   previous=current=hit;signature=color;locked=1;tapFailed=false;return true;
+   previous=current=hit;signature=color;locked=1;tapFailed=false;
+   if(game)foreground=ballBackground(pixels,w,h,hit);
+   return true;
   }
  }
  tapFailed=true;return false;
@@ -162,6 +176,8 @@ function paint(t){
   lastFrame=feed.currentTime;waitingAt=ballUrl&&!game?0:t;
   const w=canvas.width,h=Math.round(w*feed.videoHeight/feed.videoWidth);
   if(canvas.height!==h){
+   foreground=null;
+   if(game){previous=null;game.diameter=0;soccerIdentity=null;}
    canvas.height=h;
    canvas.style.setProperty('--camera-ratio',w/h);
    if(autoAt)resetSelection(true);
@@ -173,15 +189,20 @@ function paint(t){
   const prior=previous;
   if(autoAt&&t>=autoAt)signature=sport==='soccer'?'soccer':'orange';
   if(signature==='soccer'&&typeof soccerBall==='function'){
-   current=soccerBall(pixels,w,h,y,autoAt?null:previous,soccerIdentity);
+   current=soccerBall(pixels,w,h,y,autoAt?null:previous,soccerIdentity,foreground);
   }else if(signature==='soccer'){
    resetSelection();
    $('setup').textContent='Automatic soccer tracking did not load. Tap the ball or use hands-free color matching.';
    banner('Tap ball or reload to retry');frameId=requestAnimationFrame(paint);return;
   }else{
-   current=signature?detect(pixels,w,h,signature,previous,!!autoAt||signature==='orange'&&!previous):null;
+   current=signature?detect(pixels,w,h,signature,previous,!!autoAt||signature==='orange'&&!previous,foreground,game?.diameter):null;
   }
   if(current){
+   if(game&&!foreground){
+    foreground=ballBackground(pixels,w,h,current);
+    if(signature==='soccer')soccerIdentity=current;
+    if(signature==='orange')game.diameter=current.d;
+   }
    if(soloAt&&prior&&Math.hypot(current.x-prior.x,current.y-prior.y)>.045)stableAt=0;
    previous=current;locked++;missingSince=0;
   }else{
@@ -293,6 +314,8 @@ function beginBall(){
  const ticket=token;
  game={start:performance.now(),...activeDrill(),trace:[],seen:0,frames:0,side:null,pending:null,hits:0,attempts:0,times:[]};
  game.pattern=new PracticeMotion.Ball(game);
+ foreground=ballBackground(pixels,canvas.width,canvas.height,current);
+ if(signature==='orange')game.diameter=current.d;
  if(sport==='soccer'){
   game.touches=new PracticeMotion.Touches();game.shoeSamples=[];game.shoeEpoch=0;game.lastShoes=-Infinity;
   if(signature!=='soccer'){shoes?.close();shoes=null;}

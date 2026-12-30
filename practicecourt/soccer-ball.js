@@ -38,13 +38,14 @@ const soccerBall = (()=>{
   if(support<(strict?13:11)||visible<(strict?8:5)||strength<(strict?990:710))return null;
   return {score:support+strength/160,r:rr/visible,g:gg/visible,b:bb/visible};
  }
- return function locate(data,w,h,yGoal,prior,identity){
+ return function locate(data,w,h,yGoal,prior,identity,accept=null){
   const short=Math.min(w,h),strict=!prior,ref=identity||prior;
   const low=ref?Math.max(4,Math.floor(ref.d*.38)):Math.max(5,Math.round(short*.025));
   const high=ref?Math.ceil(ref.d*.62):Math.round(short*.085);
   const cx=prior?prior.x*w:w/2,cy=prior?prior.y*h:yGoal*h;
-  const dx=prior?Math.min(w*.30,Math.max(46,prior.d*3.5)):w*.095;
-  const dy=prior?Math.min(h*.205,Math.max(28,prior.d*2)):h*.115;
+  const recovering=!prior&&identity&&accept;
+  const dx=prior?Math.min(w*.30,Math.max(46,prior.d*3.5)):w*(recovering ? .5 : .095);
+  const dy=prior?Math.min(h*.205,Math.max(28,prior.d*2)):h*(recovering ? .25 : .115);
   let best=null,bestScore=0;
   function search(r,x0,x1,y0,y1,step){
    const offsets=ring(w,r),pad=Math.ceil(1.18*r)+1;
@@ -56,6 +57,7 @@ const soccerBall = (()=>{
      if(!shape)continue;
      const diff=ref?Math.max(Math.abs(ref.r-shape.r),Math.abs(ref.g-shape.g),Math.abs(ref.b-shape.b)):0;
      if(diff>85)continue;
+     if(accept&&!accept(data,x,y,2*r))continue;
      // Prefer the outer circle over one bright panel inside it.
      const score=shape.score-diff*.044+(ref?-Math.abs(r*2/ref.d-1)*13:4*Math.log(Math.min(1.9,r/low)))
        -Math.hypot((x-cx)/dx,(y-cy)/dy)*(strict?2:4);
@@ -67,7 +69,7 @@ const soccerBall = (()=>{
    }
   }
   // A one-pixel shift in a small ball can otherwise miss the whole rim.
-  for(let r=low;r<=high;r+=r<14?1:2)search(r,cx-dx,cx+dx,cy-dy,cy+dy,strict&&r<=14?1:2);
+  for(let r=low;r<=high;r+=r<14?1:2)search(r,cx-dx,cx+dx,cy-dy,cy+dy,strict&&!recovering&&r<=14?1:2);
   if(best){
    const x=Math.round(w*best.x),y=Math.round(h*best.y),r=best.d/2;
    for(let j=Math.max(low,r-1);j<=Math.min(high,r+1);j++)search(j,x-2,x+2,y-2,y+2,1);

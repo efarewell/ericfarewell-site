@@ -5,10 +5,81 @@ const PracticeCoach=(()=>{
  let mode='voice',previousMode='voice',context,voiceFailed=false,active=null,voiceTimer,session;
  let lastPrompt=-Infinity,style=byId('voice');
  const synth=window.speechSynthesis,tones=new Set();
+ const focus=byId('focus'),speed=byId('tempo'),preview=byId('previewBeat');
+ const tempo=()=>focus?.value==='rhythm'&&speed ? Number(speed.value) : null;
+ let beat=null;
+ function syncTempo(){
+  if(!speed)return;
+  byId('metronome').hidden=!tempo();
+  speed.disabled=byId('camera').disabled;
+  preview.disabled=quiet()||speed.disabled;
+  const seconds=60/Number(speed.value);
+  const interval=seconds===1?'One click per second.':'One click every '+seconds+' seconds.';
+  byId('tempoHelp').textContent=quiet()?'Choose Signals only or Spoken coaching to hear the beat.':
+   interval+' The beat starts after GO in camera and timer rounds.';
+ }
+ function stopBeat(){
+  if(!beat)return;
+  const source=beat;beat=null;
+  source.disconnect();
+  try{source.stop()}catch{}
+  preview.textContent='Hear 4 beats';
+ }
+ // The audio clock repeats the click independently of camera frame rate,
+ // speech and tracking alerts. On unmute, rejoin the original beat.
+ function startBeat(test=false){
+  stopBeat();
+  const bpm=test?tempo():session?.bpm;
+  if(!bpm||quiet()||document.hidden)return;
+  const period=60/bpm,elapsed=test?0:(performance.now()-session.began)/1000;
+  const delay=test?0:period-elapsed%period;
+  const remaining=test?3*period+.1:30-elapsed;
+  if(remaining<=delay+.01)return;
+  try{
+   const rate=context.sampleRate;
+   const buffer=context.createBuffer(1,Math.round(rate*period),rate);
+   const samples=buffer.getChannelData(0);
+   for(let i=0;i<rate*.065;i++){
+    const t=i/rate;
+    samples[i]=.38*Math.min(1,1200*t)*Math.exp(-95*t)*Math.sin(2*Math.PI*1450*t);
+   }
+   const source=context.createBufferSource();
+   source.buffer=buffer;source.loop=true;source.connect(context.destination);
+   source.onended=()=>{
+    if(beat===source){beat=null;preview.textContent='Hear 4 beats'}
+    source.disconnect();
+   };
+   beat=source;
+   const now=context.currentTime;
+   source.start(now+delay);source.stop(now+remaining);
+   if(test)preview.textContent='Stop preview';
+  }catch{
+   stopBeat();
+   byId('tempoHelp').textContent='Metronome unavailable. Try Test sound, then preview again.';
+  }
+ }
+ if(speed){
+  const key='practice-court-tempo-v1';
+  try{
+   const saved=localStorage.getItem(key);
+   if([...speed.options].some(o=>o.value===saved))speed.value=saved;
+  }catch{}
+  speed.onchange=()=>{
+   stopBeat();syncTempo();
+   try{localStorage.setItem(key,speed.value)}catch{}
+  };
+  focus.addEventListener('change',()=>{stopBeat();syncTempo()});
+  preview.onclick=()=>{
+   if(beat){stopBeat();return}
+   silence();unlock();startBeat(true);
+  };
+  new MutationObserver(syncTempo).observe(byId('camera'),{attributes:true,attributeFilter:['disabled']});
+ }
  try{mode=localStorage.getItem(pref)||'voice'}catch{}
  if(!['voice','tones','off'].includes(mode))mode='voice';
  const quiet=()=>mode==='off'||style?.value==='quiet';
  function sync(){
+  syncTempo();
   modeSelect.value=mode;
   mute.textContent=quiet()?'Turn sound on':'Mute';
   mute.setAttribute('aria-pressed',String(quiet()));
@@ -80,18 +151,20 @@ const PracticeCoach=(()=>{
   }catch{stopSpeech();voiceFailed=true;sync();signal(kind)}
  }
  function select(value,preview=false){
-  silence();
+  stopBeat();silence();
   if(value==='off'&&mode!=='off')previousMode=mode;
   mode=value;
   if(mode!=='off'&&style?.value==='quiet')style.value='direct';
   try{localStorage.setItem(pref,mode)}catch{}
   if(mode==='voice')voiceFailed=false;
   sync();unlock();
+  if(session?.bpm)startBeat();
   if(preview)tell('Sound on. Listen for go.','go',true);
  }
  modeSelect.onchange=()=>select(modeSelect.value,true);
  mute.onclick=()=>select(quiet()?previousMode:'off',true);
  byId('testAudio').onclick=()=>{
+  if(!session)stopBeat();
   if(quiet())select('voice');
   voiceFailed=false;sync();unlock();tell('Coach ready. Wait for go.','go',true);
  };
@@ -99,7 +172,7 @@ const PracticeCoach=(()=>{
   if(style.value==='quiet')select('off');
   else if(mode==='off')select('voice');
  });
- function end(){session=null;silence()}
+ function end(){session=null;stopBeat();silence()}
  function arm(kind,id,sport,manual=false){
   end();unlock();
   session={kind,plan:PracticeMotion.plan(id,sport),countdown:null,armed:performance.now(),next:0};
@@ -119,8 +192,11 @@ const PracticeCoach=(()=>{
  }
  function go(recall=false){
   if(!session)return;
+  session.bpm=session.kind==='ball'&&!recall?tempo():null;
+  session.began=performance.now();
   Object.assign(session,{running:true,recall,next:4400,scheduled:0,lastCount:0,lastRep:-6000,missing:null,lost:false,final:false});
   tell('Go!','go',true);
+  if(session.bpm){unlock();startBeat()}
  }
  function progress(elapsed,count,visible=true,help){
   const s=session;
@@ -139,7 +215,8 @@ const PracticeCoach=(()=>{
   s.missing=null;
   if(!s.final&&elapsed>=25000){s.final=true;tell('Five seconds.','tick',true);return;}
   if(s.recall||elapsed>24400)return;
-  if(count>s.lastCount){
+  // Keep signal-only reps from introducing off-beat clicks.
+  if(count>s.lastCount&&(!s.bpm||mode==='voice'&&!voiceFailed&&synth&&window.SpeechSynthesisUtterance)){
    s.lastCount=count;
    if(elapsed-s.lastRep>=3900){
     s.lastRep=elapsed;
@@ -163,5 +240,5 @@ const PracticeCoach=(()=>{
   window.addEventListener(event,()=>{if(event==='pagehide'||document.hidden)end()});
  }
  sync();
- return {arm,wait,go,progress,finish,end,unlock,tell,active:()=>!!session};
+ return {arm,wait,go,progress,finish,end,unlock,tell,tempo,active:()=>!!session};
 })();

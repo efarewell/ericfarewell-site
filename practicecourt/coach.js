@@ -25,6 +25,7 @@ new MutationObserver(()=>{
  const stats=item.camera?[[item.attempts,'Crossings'],[item.attempts?Math.round(100*item.hits/item.attempts)+'%':'—','On target'],[item.coverage+'%','Tracking coverage']]:[[item.seconds+'s','Time practiced']];
  if(item.pattern)stats.unshift([item.pattern.count,item.pattern.label]);
  if(item.touches?.observed>=3)stats.push([item.touches.count,'Estimated touches']);
+ if(item.bpm)stats.push([item.bpm+' BPM','Selected tempo']);
  if(item.interval && item.focus==='rhythm')stats.push([item.interval.toFixed(2)+'s','Mean crossing interval']);
  for(const [value,label] of stats){const cell=document.createElement('div'),number=document.createElement('strong'),caption=document.createElement('small');number.textContent=value;caption.textContent=label;cell.append(number,caption);$('figures').append(cell);}
  updateReminder();
@@ -39,7 +40,7 @@ function updateReminder(){
  $('reuse').hidden=!last;
  if(last){$('reuse').textContent='Use last cue · '+last.cue;$('reuse').onclick=()=>{$('cue').value=last.cue;};}
 }
-$('focus').onchange=()=>say({control:'Pick one spot inside each gate. Send the ball there.',rhythm:'Try to leave the same space between crossings. Find a beat you can keep.',recall:'Choose your own rhythm. I’ll keep the count.'}[$('focus').value]);
+$('focus').onchange=()=>say({control:'Pick one spot inside each gate. Send the ball there.',rhythm:'Pick a beat you can keep. Try a few slow crossings before you speed up.',recall:'Choose your own rhythm. I’ll keep the count.'}[$('focus').value]);
 for(const name of Object.keys(sports))$(name).addEventListener('click',updateReminder);
 new MutationObserver(()=>{$('focus').disabled=$('camera').disabled;$('cue').disabled=$('camera').disabled;$('reuse').disabled=$('camera').disabled;}).observe($('camera'),{attributes:true,attributeFilter:['disabled']});
 updateReminder();

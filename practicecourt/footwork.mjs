@@ -3,18 +3,19 @@ const $=id=>document.getElementById(id),tracker=new FeetTracker();
 const curriculum={basketball:[['step-slide','Step and slide','Take one or two small slides right, pause, then return left. Lead with the foot in the direction of travel. Keep the feet apart.','Keep space between your feet.'],['front-pivot','Front pivot','Start stationary. Keep your chosen pivot foot in place as you make a small quarter-turn with the free foot. Return slowly. Swap pivot foot next round.','Turn around the foot on the marker.'],['jab-reset','Jab and reset','Choose a pivot foot. Take a short jab with the other foot, then return to your starting stance. Begin without the ball.','Show the step. Find your base again.']],soccer:[['inside-exchange','Inside-foot exchange','Begin with small side steps without the ball. Add gentle inside-foot touches when ready, repositioning the supporting foot to stay within reach.','Move your feet with the ball.'],['sole-roll','Sole roll and follow','Roll the ball a short distance across your body with the sole. Follow with your feet, settle, then reverse. Walk through without a ball first.','Roll, follow, settle.'],['v-pull','V-pull footwork','Pull the ball back with the sole, adjust your supporting foot, then push diagonally away with the inside of that same foot. Pause between parts.','Pull it in. Open the next lane.']]};
 let solo=false,autoTime=0,frameEpoch=0,openingTimer,worker,ready=false,stream,sourceUrl,sessionToken=0,pending=false,raf,run,lastSend=0,lastResult=0,lastPoses=[],modelWait,lastSample=-1,latency=0;
 let poseState={},lastCapture=0,awaySince=0;
-let groundFrame=null,groundBall=null,groundRef=null,groundSeen=0;
+let groundFrame=null,groundBall=null,groundRef=null,groundSeen=0,foreground=null;
 const ground=document.createElement('canvas'),groundCtx=ground.getContext('2d',{willReadFrequently:true});
 // Match the ball and shoes from the same frame, including in worker mode.
 function sampleGround(t){
  groundFrame=null;
  if(!tracker.baseline||$('footSport').value!=='soccer'||typeof soccerBall!=='function')return;
  const w=320,h=Math.round(w*inputCanvas.height/inputCanvas.width);
- if(ground.width!==w||ground.height!==h){ground.width=w;ground.height=h;groundBall=groundRef=null;groundSeen=0;}
+ if(ground.width!==w||ground.height!==h){ground.width=w;ground.height=h;groundBall=groundRef=foreground=null;groundSeen=0;}
  groundCtx.drawImage(inputCanvas,0,0,w,h);
  const y=Math.min(.85,Math.max(.64,(tracker.baseline.left.y+tracker.baseline.right.y)/2-.035));
- const p=soccerBall(groundCtx.getImageData(0,0,w,h).data,w,h,y,groundRef?groundBall:null,groundRef);
- groundFrame={t,w,h,p};
+ const pixels=groundCtx.getImageData(0,0,w,h).data;
+ const p=soccerBall(pixels,w,h,y,groundRef?groundBall:null,groundRef,foreground);
+ groundFrame={t,w,h,p,pixels};
 }
 function confirmGround(t,feet){
  if(!groundFrame||groundFrame.t!==t)return null;
@@ -36,6 +37,7 @@ function confirmGround(t,feet){
   groundBall=p;
   if(++groundSeen<4)return null;
   groundRef=p;
+  foreground??=ballBackground(groundFrame.pixels,w,h,p);
  }
  groundBall=p;
  return p;
@@ -82,7 +84,7 @@ function setupMode(automatic){
 }
 function stopResources(){
  if(PracticeCoach.active())PracticeCoach.end();
- groundBall=groundFrame=groundRef=null;groundSeen=0;groundCtx.clearRect(0,0,ground.width,ground.height);
+ groundBall=groundFrame=groundRef=foreground=null;groundSeen=0;groundCtx.clearRect(0,0,ground.width,ground.height);
  sessionToken++;clearTimeout(openingTimer);solo=false;autoTime=0;frameEpoch=0;
  lastSample=-1;lastCapture=0;poseState={};$('footSeek').disabled=false;
  video.onloadeddata=video.onerror=null;tracker.active=false;
