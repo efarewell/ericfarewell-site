@@ -44,7 +44,7 @@ assert.match(videoPage, /href="#start">Start my first edit</);
 assert.match(videoPage, /id="start"[\s\S]*?href="my-first-edit.zip" download/);
 assert.match(videoPage, /id="first-message">Help me edit my video\.</);
 const starterArchive = readFileSync(join(root, 'vibe-video/my-first-edit.zip'));
-for (const path of ['CLAUDE.md', 'Footage/', 'setup.sh', 'shared/SPINE.md', 'reel/SKILL.md', 'longform/SKILL.md', 'testimonial/SKILL.md', 'LICENSE', 'LICENSE-CC-BY-4.0.txt']) {
+for (const path of ['CLAUDE.md', 'Footage/', 'setup.sh', 'shared/SPINE.md', 'shared/NOTES-template.md', 'reel/SKILL.md', 'reel/tools/check_short.py', 'longform/SKILL.md', 'longform/tools/check_episode.py', 'testimonial/SKILL.md', 'LICENSE', 'LICENSE-CC-BY-4.0.txt']) {
   assert(starterArchive.includes(Buffer.from('My First Edit/' + path)), 'Starter archive missing ' + path);
 }
 for (const id of ['chat-message', 'prompt']) {
